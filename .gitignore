@@ -1,0 +1,14 @@
+node_modules/
+sound-source/
+soundtrack/
+*.log
+*.zip
+*.exe
+*.dat
+*.tmp
+*.wav
+*.pdb
+.env*
+.vscode/
+.DS_Store
+Thumbs.db
