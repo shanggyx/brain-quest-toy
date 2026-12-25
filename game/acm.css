@@ -170,3 +170,37 @@
 #editor-keys dd{margin:0}
 @media(max-width:460px){#editor-keys{padding:12px}#editor-keys dl{gap:10px;grid-template-columns:40% 1fr}#editor-keys dt{font-size:12px}}
 .pair-tip{position:absolute;pointer-events:none;z-index:2;padding:5px 9px;color:#e9f8ff;background:#0c1a30;border:1px solid #78cfff;border-radius:5px;box-shadow:0 3px 9px #09122480;font:13px/1.5 "Microsoft YaHei",sans-serif;white-space:nowrap}
+/* Adjustable editor and console. Keep the hit targets wider than the visible grips. */
+.statement p>code,.statement strong code,.statement li code{white-space:nowrap}
+.statement blockquote p>code{white-space:normal}
+.desk .columns{gap:0;grid-template-columns:minmax(0,calc(var(--paper-width,43%) - 8px)) 16px minmax(0,1fr)}
+.desk .io-grid{gap:0;grid-template-columns:minmax(0,calc(var(--input-width,50%) - 7px)) 14px minmax(0,1fr);flex:none}
+.desk .source{min-height:160px}
+.desk #stdin,.desk #result{height:var(--io-size,clamp(100px,14vh,170px))}
+.split{display:flex;align-items:center;justify-content:center;cursor:col-resize;touch-action:none;user-select:none;flex:none;outline-offset:-2px}
+.split::before{content:'';height:36px;width:4px;border-radius:4px;background:#a1b0c9;transition:background .12s}
+.split-columns::before{background:#fff;border:1px solid #22335066}
+.split[aria-orientation=horizontal]{cursor:row-resize;height:11px}
+.split[aria-orientation=horizontal]::before{width:40px;height:4px}
+.split:hover::before,.split:focus-visible::before,.split.moving::before{background:#3265de}
+.split:hover,.split.moving{background:#5481d91a}
+.split-console+.commands{padding-top:1px;flex-wrap:wrap}
+#task-list{min-width:0;max-width:70%;border:1px solid #b6c4dd;border-radius:5px;padding:3px;font:600 12px system-ui;color:#263b62;background:#f3f6ff}
+.output-pane .oj-line{gap:4px}
+.output-pane .oj-line b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.output-pane:has(#result-label.good) #result[data-verdict]{background:#eafaf1;color:#0a7551;border-color:#a6d8c1}
+.output-pane:has(#result-label.bad) #result[data-verdict]{background:#fff2ee;color:#b2382e;border-color:#efc1b7}
+.desk #result[data-verdict]{display:grid;place-items:center;font:bold 16px/1.45 system-ui;text-align:center}
+@media(max-width:960px){
+ .desk .columns{grid-template-columns:minmax(0,1fr);gap:16px}
+ .split-columns{display:none}
+ .desk .source{height:var(--source-size,345px)}
+}
+@media(max-width:760px){
+ .desk .io-grid{grid-template-columns:minmax(0,1fr)}
+ .desk #stdin{height:calc(var(--io-size,260px) * var(--input-ratio,.5))}
+ .desk #result{height:calc(var(--io-size,260px) * (1 - var(--input-ratio,.5)))}
+ .split-io{margin:4px 0}
+ .commands .oj-flex{gap:5px}
+ .commands .oj-btn{padding:5px 7px}
+}

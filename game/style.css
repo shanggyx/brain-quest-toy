@@ -111,6 +111,32 @@ dialog::backdrop{background:#17244299}
 dialog p,dialog li{line-height:1.7;margin:10px 0}
 dialog ol{padding-left:24px}
 dialog .primary{width:100%;margin-top:20px}
+dialog:has(.wrong-book){width:min(96vw,680px);padding:20px;max-height:92svh}
+.wrong-book{margin-top:12px}
+.wrong-tabs,.wrong-filter,.wrong-action,.wrong-title{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.wrong-tabs button,.wrong-filter select{min-width:0;flex:1;border:2px solid #acb8ce;background:#f1f5ff;color:var(--ink);border-radius:8px;font:inherit;font-weight:700;padding:7px 4px}
+.wrong-tabs button[aria-pressed=true]{background:#315cb8;color:white;border-color:var(--ink);box-shadow:0 3px var(--ink)}
+.wrong-tabs button:disabled,.wrong-action button:disabled{opacity:.5;cursor:default}
+.wrong-tabs b{font-variant-numeric:tabular-nums}
+.wrong-filter{margin:13px 0 10px}
+.wrong-filter select{background:white;font-size:14px}
+.wrong-filter select:first-child{flex:1.5}
+.wrong-action{padding-bottom:12px;border-bottom:2px solid #ded4b8}
+.wrong-action span,.wrong-title span{font-size:13px;color:#465675}
+.wrong-list{max-height:clamp(140px,calc(88svh - 318px),540px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:8px;overflow-wrap:anywhere}
+.wrong-list .review{padding:14px 0}
+.wrong-list details{margin-top:9px;font-size:14px;line-height:1.65}
+.wrong-list summary{color:#2852a2;cursor:pointer;font-weight:700}
+.wrong-list details[open] summary{margin-bottom:6px}
+@media(max-width:520px){
+ dialog:has(.wrong-book){padding:12px}
+ .wrong-tabs,.wrong-filter{gap:4px}
+ .wrong-tabs button,.wrong-filter select{font-size:13px}
+ .wrong-filter{flex-wrap:wrap}
+ .wrong-filter select:first-child{flex-basis:100%}
+ .wrong-action span{font-size:12px}
+ .wrong-action button{font-size:14px;padding:6px 9px}
+}
 .review{font-size:15px;padding:10px 0;border-bottom:2px dashed #dacdb4}
 .review p{margin:4px 0}
 .review .icon{display:inline-block;vertical-align:middle}
@@ -368,3 +394,10 @@ dialog .primary{width:100%;margin-top:20px}
  .home{gap:8px;padding:5px 0}.title h1{width:51%}
  .lobby{padding-block:6px 12px}.lobby .headline{display:none}
 }
+.slot-picker{max-width:min(440px,94vw);color:var(--ink);background:var(--paper);border:4px solid var(--ink);border-radius:16px;padding:20px}
+.slot-picker::backdrop{background:#152444aa}
+.slot-picker>div{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.slot-picker button:disabled{opacity:.5}
+.slot-picker .primary{width:100%}
+.save-warning{position:fixed;bottom:0;left:0;right:0;background:#ffeda6;color:#452200;text-align:center;z-index:20;font-size:13px}
+@media(max-width:600px){.menu .tool[data-act=slots] span{display:none}.menu .tool[data-act=slots]{min-width:30px}.menu .tool[data-act=slots]::before{content:'档'}}

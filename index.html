@@ -118,6 +118,32 @@ dialog::backdrop{background:#17244299}
 dialog p,dialog li{line-height:1.7;margin:10px 0}
 dialog ol{padding-left:24px}
 dialog .primary{width:100%;margin-top:20px}
+dialog:has(.wrong-book){width:min(96vw,680px);padding:20px;max-height:92svh}
+.wrong-book{margin-top:12px}
+.wrong-tabs,.wrong-filter,.wrong-action,.wrong-title{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.wrong-tabs button,.wrong-filter select{min-width:0;flex:1;border:2px solid #acb8ce;background:#f1f5ff;color:var(--ink);border-radius:8px;font:inherit;font-weight:700;padding:7px 4px}
+.wrong-tabs button[aria-pressed=true]{background:#315cb8;color:white;border-color:var(--ink);box-shadow:0 3px var(--ink)}
+.wrong-tabs button:disabled,.wrong-action button:disabled{opacity:.5;cursor:default}
+.wrong-tabs b{font-variant-numeric:tabular-nums}
+.wrong-filter{margin:13px 0 10px}
+.wrong-filter select{background:white;font-size:14px}
+.wrong-filter select:first-child{flex:1.5}
+.wrong-action{padding-bottom:12px;border-bottom:2px solid #ded4b8}
+.wrong-action span,.wrong-title span{font-size:13px;color:#465675}
+.wrong-list{max-height:clamp(140px,calc(88svh - 318px),540px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:8px;overflow-wrap:anywhere}
+.wrong-list .review{padding:14px 0}
+.wrong-list details{margin-top:9px;font-size:14px;line-height:1.65}
+.wrong-list summary{color:#2852a2;cursor:pointer;font-weight:700}
+.wrong-list details[open] summary{margin-bottom:6px}
+@media(max-width:520px){
+ dialog:has(.wrong-book){padding:12px}
+ .wrong-tabs,.wrong-filter{gap:4px}
+ .wrong-tabs button,.wrong-filter select{font-size:13px}
+ .wrong-filter{flex-wrap:wrap}
+ .wrong-filter select:first-child{flex-basis:100%}
+ .wrong-action span{font-size:12px}
+ .wrong-action button{font-size:14px;padding:6px 9px}
+}
 .review{font-size:15px;padding:10px 0;border-bottom:2px dashed #dacdb4}
 .review p{margin:4px 0}
 .review .icon{display:inline-block;vertical-align:middle}
@@ -375,6 +401,13 @@ dialog .primary{width:100%;margin-top:20px}
  .home{gap:8px;padding:5px 0}.title h1{width:51%}
  .lobby{padding-block:6px 12px}.lobby .headline{display:none}
 }
+.slot-picker{max-width:min(440px,94vw);color:var(--ink);background:var(--paper);border:4px solid var(--ink);border-radius:16px;padding:20px}
+.slot-picker::backdrop{background:#152444aa}
+.slot-picker>div{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.slot-picker button:disabled{opacity:.5}
+.slot-picker .primary{width:100%}
+.save-warning{position:fixed;bottom:0;left:0;right:0;background:#ffeda6;color:#452200;text-align:center;z-index:20;font-size:13px}
+@media(max-width:600px){.menu .tool[data-act=slots] span{display:none}.menu .tool[data-act=slots]{min-width:30px}.menu .tool[data-act=slots]::before{content:'档'}}
 
 .launch{display:flex;gap:15px;width:91%;justify-content:center}
 .launch .start{width:56%;font-size:25px;letter-spacing:2px}
@@ -548,6 +581,40 @@ dialog .primary{width:100%;margin-top:20px}
 #editor-keys dd{margin:0}
 @media(max-width:460px){#editor-keys{padding:12px}#editor-keys dl{gap:10px;grid-template-columns:40% 1fr}#editor-keys dt{font-size:12px}}
 .pair-tip{position:absolute;pointer-events:none;z-index:2;padding:5px 9px;color:#e9f8ff;background:#0c1a30;border:1px solid #78cfff;border-radius:5px;box-shadow:0 3px 9px #09122480;font:13px/1.5 "Microsoft YaHei",sans-serif;white-space:nowrap}
+/* Adjustable editor and console. Keep the hit targets wider than the visible grips. */
+.statement p>code,.statement strong code,.statement li code{white-space:nowrap}
+.statement blockquote p>code{white-space:normal}
+.desk .columns{gap:0;grid-template-columns:minmax(0,calc(var(--paper-width,43%) - 8px)) 16px minmax(0,1fr)}
+.desk .io-grid{gap:0;grid-template-columns:minmax(0,calc(var(--input-width,50%) - 7px)) 14px minmax(0,1fr);flex:none}
+.desk .source{min-height:160px}
+.desk #stdin,.desk #result{height:var(--io-size,clamp(100px,14vh,170px))}
+.split{display:flex;align-items:center;justify-content:center;cursor:col-resize;touch-action:none;user-select:none;flex:none;outline-offset:-2px}
+.split::before{content:'';height:36px;width:4px;border-radius:4px;background:#a1b0c9;transition:background .12s}
+.split-columns::before{background:#fff;border:1px solid #22335066}
+.split[aria-orientation=horizontal]{cursor:row-resize;height:11px}
+.split[aria-orientation=horizontal]::before{width:40px;height:4px}
+.split:hover::before,.split:focus-visible::before,.split.moving::before{background:#3265de}
+.split:hover,.split.moving{background:#5481d91a}
+.split-console+.commands{padding-top:1px;flex-wrap:wrap}
+#task-list{min-width:0;max-width:70%;border:1px solid #b6c4dd;border-radius:5px;padding:3px;font:600 12px system-ui;color:#263b62;background:#f3f6ff}
+.output-pane .oj-line{gap:4px}
+.output-pane .oj-line b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.output-pane:has(#result-label.good) #result[data-verdict]{background:#eafaf1;color:#0a7551;border-color:#a6d8c1}
+.output-pane:has(#result-label.bad) #result[data-verdict]{background:#fff2ee;color:#b2382e;border-color:#efc1b7}
+.desk #result[data-verdict]{display:grid;place-items:center;font:bold 16px/1.45 system-ui;text-align:center}
+@media(max-width:960px){
+ .desk .columns{grid-template-columns:minmax(0,1fr);gap:16px}
+ .split-columns{display:none}
+ .desk .source{height:var(--source-size,345px)}
+}
+@media(max-width:760px){
+ .desk .io-grid{grid-template-columns:minmax(0,1fr)}
+ .desk #stdin{height:calc(var(--io-size,260px) * var(--input-ratio,.5))}
+ .desk #result{height:calc(var(--io-size,260px) * (1 - var(--input-ratio,.5)))}
+ .split-io{margin:4px 0}
+ .commands .oj-flex{gap:5px}
+ .commands .oj-btn{padding:5px 7px}
+}
 
 </style>
 
@@ -805,6 +872,109 @@ dialog:has(#plan-form),dialog:has(#records){width:min(94vw,630px);padding:18px 2
 <canvas id="world" aria-hidden="true"></canvas>
 <main id="app"></main>
 <dialog aria-labelledby="dialogtitle" id="modal"></dialog>
+<script>
+// Hold one browser lock per local profile, covering all keys including deletions.
+// Anonymous local slots never serve as a platform account identifier.
+const Saves=(()=>{
+ // Optional host-provided identity, fixed for the lifetime of this document.
+ // A Toy host must resolve consent before loading the game. Never read IDs from the URL.
+ const profile=globalThis.brainQuestProfile;
+ const identified=typeof profile?.toyOpenId==='string'&&profile.toyOpenId.trim()&&
+  typeof profile.toy==='string'&&profile.toy.trim();
+ const owner=identified?'brain-quest-toy:'+encodeURIComponent(profile.toy)+':'+encodeURIComponent(profile.toyOpenId)+':':'';
+ const slotKey=owner?owner+'slot':'brain-quest-local-slot';
+ let slot=1,store;
+ try{
+  slot=Number(sessionStorage.getItem(slotKey))||1;
+  if(!Number.isInteger(slot)||slot<1||slot>6)slot=1;
+  if(navigator.locks&&(profile===undefined||owner))store=window.localStorage
+ }catch{}
+ const prefix=owner?owner+slot+':v1:':slot===1?'brain-quest-v1-':'brain-quest-local-'+slot+'-v1-';
+ const initial=new Map(),pending=new Map();
+ let state='opening',release;
+ const app=document.querySelector('#app');
+ app.inert=true;app.style.visibility='hidden';
+ function get(k,def){
+  if(state==='blocked'||state==='closed')return def;
+  if(pending.has(k))return JSON.parse(pending.get(k))??def;
+  if(!store)return def;
+  try{
+   const raw=store.getItem(prefix+k);
+   if(state==='opening')initial.set(k,raw);
+   return JSON.parse(raw)??def
+  }catch{return def}
+ }
+ function write(k,value){
+  if(state==='blocked'||state==='closed')throw Error('存档未解锁');
+  const raw=value===null?null:JSON.stringify(value);
+  if(state==='opening'||state==='temporary'){pending.set(k,raw);return}
+  if(raw===null)store.removeItem(prefix+k);
+  else store.setItem(prefix+k,raw)
+ }
+ function reveal(){
+  signal(state);
+  app.inert=false;app.style.visibility='';
+  if(state==='temporary'){
+   const warning=document.createElement('div');
+   warning.className='save-warning';warning.textContent='临时模式 · 无法启用独立存档，关闭或刷新后进度会丢失';
+   document.body.append(warning)
+  }
+ }
+ function choose(locked=false){
+  const title=locked?'存档 '+slot+' 正在其他窗口使用':'本机存档 '+slot;
+  const line=locked?'可以换一个存档继续玩，或关闭原窗口后重试。':'每个存档分别保留闯关进度、草稿、错题和战绩。'+(owner?'':'存档 1 沿用原有记录。');
+  const buttons=Array.from({length:6},(_,j)=>'<button class="small" data-slot="'+(j+1)+'" '+(slot===j+1?'disabled':'')+'>存档 '+(j+1)+'</button>').join('');
+  const dlg=document.createElement('dialog');dlg.className='slot-picker';
+  dlg.innerHTML='<h2>'+title+'</h2><p>'+line+'</p><div>'+buttons+'</div><button class="primary">'+(locked?'重试':'返回')+'</button>';
+  document.body.append(dlg);
+  dlg.oncancel=e=>{if(locked)e.preventDefault()};
+  dlg.onclose=()=>dlg.remove();
+  dlg.onclick=e=>{
+   const b=e.target.closest('button');if(!b)return;
+   if(b.dataset.slot){
+    try{sessionStorage.setItem(slotKey,b.dataset.slot)}catch{dlg.querySelector('p').textContent='浏览器已禁用窗口存储，无法切换。';return}
+    location.reload()
+   }else if(locked)location.reload();else dlg.close()
+  };
+  dlg.showModal()
+ }
+ function temporary(){
+  if(state!=='opening')return;
+  state='temporary';store=null;initial.clear();reveal()
+ }
+ function request(){
+  if(!store)return temporary();
+  navigator.locks.request(prefix+'writer',{ifAvailable:true},lock=>{
+   if(state!=='opening')return;
+   if(!lock){
+    state='blocked';initial.clear();pending.clear();signal(state);choose(true);return
+   }
+   // A different window may have finished while our scripts were loading.
+   for(const [k,v] of initial)if(store.getItem(prefix+k)!==v){location.reload();return}
+   initial.clear();state='ready';
+   for(const [k,raw] of pending)try{write(k,JSON.parse(raw))}catch{}
+   pending.clear();
+   const held=new Promise(resolve=>{release=resolve});
+   reveal();return held
+  }).catch(temporary)
+ }
+ // Wait for all startup reads and script-defined event handlers before exposing the UI.
+ let signal;
+ const ready=new Promise(resolve=>{signal=resolve});
+ document.addEventListener('DOMContentLoaded',()=>{
+  request();
+  window.addEventListener('pagehide',()=>{
+   // Checkpoint's final write runs first.
+   if(state==='ready'){state='closed';release()}
+  })
+ },{once:true});
+ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+ return {get,write,slot,choose,ready,get state(){return state}}
+})();
+function read(key,def){return Saves.get(key,def)}
+function save(key,value){try{Saves.write(key,value);return true}catch{return false}}
+
+</script>
 <script>
 // Original pixel sprites. Each character is one painted cell.
 const ART = (() => {
@@ -1449,6 +1619,60 @@ const BANK = {
 ["背包","容量 7 的背包，有重量与价值对 (2,4)、(3,5)、(4,7)、(5,8)，每件最多用一次。最大价值是多少？","12","11","13","15","重量 2+5 或 3+4 都能得到 12，任意三件都超重。","先排除三件及以上的组合。",2,"AtCoder",""]
 ]
 };
+
+BANK.高考.push(
+["语文·修辞","“教室里静得连一根针落地都听得见”主要运用了哪种修辞？","夸张","借代","拟人","反问","用极微小的声音也能听见来突出安静的程度。","留意说话人怎样突出“静”。",0],
+["英语·定语从句","The girl ___ bike broke down walked home. 空格应填什么？","whose","who","whom","which","bike 是女孩的车，关系词在从句中作定语。","看空格和 bike 的所属关系。",0],
+["地理·经度","同一天，东经 120° 的地方时为 12 时。东经 105° 的地方时是多少？","11 时","13 时","10 时","12 时","经度每差 15°，地方时相差 1 小时，西边更早。","先判断哪一地偏西。",0],
+["数学·函数","函数 y = √(3 − x) + 1/(x − 1) 的定义域是？","x ≤ 3 且 x ≠ 1","x < 3 且 x ≠ 1","1 < x ≤ 3","x ≥ 3","根号内允许为零，但分母不能为零，故保留 3、排除 1。","分别检查根式和分式。",1],
+["物理·动能","质量 2 kg 的物块初速度为 2 m/s，沿运动方向受 3 N 的恒定合力，前进 4 m 后速率是多少？","4 m/s","5 m/s","6 m/s","8 m/s","初动能为 4 J，合力做功 12 J，末动能 16 J，对应速率 4 m/s。","合力做功等于动能变化量。",1],
+["数学·数列","正项等比数列满足 a₂ = 6，a₅ = 48。前四项和是多少？","45","42","48","90","公比的三次方为 8，所以公比为 2。四项为 3、6、12、24。","先由两项的比确定公比。",1],
+["英语·倒装","Only after the bus left ___ my mistake. 选择合适的填法。","did I realize","I realized","I did realize","did I realized","Only 加时间状语放在句首，主句部分倒装，用 did 后接动词原形。","先看句首的限定词，再看助动词后的动词形式。",1],
+["数学·圆","圆 x² + y² − 6x + 4y + 4 = 0 被直线 x = 2 截得的弦长是多少？","4√2","2√2","6","4","配方得圆心 (3, −2)，半径 3。圆心到直线距离 1，半弦长为 √8。","过圆心作弦的垂线。",1],
+["数学·排列","用 0、1、2、3、4 各一次组成五位偶数，其中有多少个大于 30000？","30","24","36","42","首位是 3 时末位有 3 种选法，首位是 4 时末位有 2 种。中间三位全排列，共 5×6 个。","按首位分两种情况，优先确定末位。",2],
+["数学·导数","方程 x³ − 3x = k 恰有两个不同的正实根，k 的范围是？","−2 < k < 0","−2 ≤ k < 0","0 < k < 2","−2 < k ≤ 0","在正半轴上函数从 0 降至 −2 再升至正无穷。k = 0 时零根不算正根，k = −2 时两根重合。","只画 x > 0 的部分，单独检查极值和端点。",2],
+["数学·概率","甲盒有 2 红 1 白，乙盒有 1 红 2 白。随机从甲移一球到乙，再从乙随机取一球。已知取到红球，移入红球的概率是？","4/5","2/3","1/2","3/4","移红且取红的概率为 2/3×2/4，移白且取红为 1/3×1/4。前者占两者之和的 4/5。","把取红的路径按移入球的颜色分开。",2],
+["物理·追及","甲车以 8 m/s 匀速前进。乙车从同一点晚 2 s 由静止出发，以 2 m/s² 匀加速同向追甲。乙出发多久追上甲？","4 + 4√2 秒","8 秒","4 + 2√2 秒","10 秒","设乙行驶 t 秒，则 t² = 8(t + 2)。配方得 (t − 4)² = 32，取正时间。","甲车多走了两秒，注意计时起点。",2],
+["数学·解析几何","抛物线 y² = 4x 的焦点为 F。斜率为 1 且过 F 的直线与抛物线交于 A、B，求线段 AB 的长。","8","4√2","6","8√2","直线为 y = x − 1，代入得 x² − 6x + 1 = 0。两根之差为 4√2，弦长再乘 √2。","先求横坐标之差，再换成两点距离。",2],
+["数学·递推","a₁ = 1，aₙ₊₁ = 2aₙ + n。求 a₈。","375","374","383","255","设 bₙ = aₙ + n + 1，则 bₙ₊₁ = 2bₙ，b₁ = 3。故 a₈ = 3×128 − 9。","尝试给 aₙ 加一个关于 n 的一次式，凑成等比数列。",2],
+["数学·分类计数","从 1 到 9 选 3 个不同的整数，不计顺序。和为 3 的倍数的选法有多少种？","30","27","28","36","按除以 3 的余数分三类。三数同类有 3 种，各取一类有 3³ 种，共 30 种。","列出三种余数相加能被 3 整除的组合。",2]
+);
+
+BANK.考研.push(
+["高数·偏导","f(x,y) = x²y + sin y。求在 (2,3) 处对 x 的偏导数。","12","4","6","9","将 y 视为常数，对 x 求导得到 2xy，代入得 12。","只让 x 变化。",0],
+["线代·转置","A 是 2 行 3 列矩阵，B 是 2 行 4 列矩阵。AᵀB 的尺寸是多少？","3 行 4 列","2 行 2 列","4 行 3 列","3 行 2 列","A 转置后有 3 行 2 列，乘积保留左矩阵的行数和右矩阵的列数。","先写出转置后的尺寸。",0],
+["英语·词义","The committee decided to postpone the vote. 句中 postpone 最接近哪个词？","delay","approve","cancel","announce","postpone 表示将原定事项推迟，delay 与其最接近。","推迟的事项仍可能在稍后发生。",0],
+["高数·积分","求定积分 ∫₀¹ x/(1 + x²) dx。","(ln 2)/2","ln 2","π/4","1/2","令 u = 1 + x²，则 du = 2x dx，上下限变为 2 和 1，得到 (ln 2)/2。","比较分子和分母的导数。",1],
+["概率·协方差","已知 Var(X) = 4，Var(Y) = 9，Cov(X,Y) = 2。求 Var(2X − Y)。","17","25","21","33","展开得 4Var(X) + Var(Y) − 4Cov(X,Y)，即 16 + 9 − 8。","不要漏掉交叉项的系数和符号。",1],
+["数据结构·二叉树","一棵非空二叉树有 12 个叶结点和 5 个仅有一个孩子的结点。总结点数是多少？","28","29","27","23","有两个孩子的结点比叶结点少 1 个，因此总数为 12 + 5 + 11。","按出度统计边数，边数比结点数少 1。",1],
+["操作系统·分页","按字节编址，页大小为 4 KiB，虚页号 2 映射到物理页框号 7，均从 0 编号。虚地址 0x2ABC 对应哪个物理地址？","0x7ABC","0x72BC","0x5ABC","0x9ABC","页内偏移占低 12 位，即十六进制的 ABC。高位替换为页框号 7。","页内偏移在地址转换中保持不变。",1],
+["高数·极限","当 x 趋于 0 时，(1 − cos 3x)/(x sin 2x) 的极限是多少？","9/4","3/2","9/2","3/4","分子等价于 9x²/2，分母等价于 2x²，相除得 9/4。","分别找出分子、分母的最低阶非零项。",1],
+["线代·矩阵幂","三阶实矩阵 A 满足 A² = 3A，且秩为 2。求 det(I + A³)。","784","28","729","64","A 在像空间上等于 3I，在核空间上为零，两空间互补。故 I + A³ 的特征值为 28、28、1。","考虑 A 对形如 Av 的向量如何作用。",2],
+["概率·联合密度","二维随机变量的密度在 0 < x < y < 1 内为 cy，其他处为 0。求 P(X < 1/2)。","11/16","1/2","7/8","5/8","归一化得 c = 3。固定 y，积分宽度为 min(y,1/2)，分段积分得 1/8 + 9/16。","先归一化，再按 y 是否超过 1/2 分段。",2],
+["高数·二重积分","区域 D 由 y = x² 和 y = x 在第一象限围成。求 ∬ᴰ (x + y) dx dy。","3/20","1/6","1/12","1/5","先对 y 从 x² 积到 x，得到 3x²/2 − x³ − x⁴/2。再对 x 从 0 积到 1 得 3/20。","求交点，再用竖直线切分区域。",2],
+["操作系统·调度","单核采用抢占式最短剩余时间优先。三个进程的到达时刻和所需 CPU 时间依次为 (0,8)、(1,4)、(2,1)，忽略切换开销。平均等待时间是多少？","2","3","5/3","7/3","执行顺序为甲、乙、丙、乙、甲，完成时刻分别为甲 13、乙 6、丙 3。等待时间为 5、1、0。","每来一个进程就重新比较剩余时间。",2],
+["数据结构·哈夫曼树","字符频数为 2、3、4、7、9、13。构造二叉哈夫曼树，根的深度为 0，带权路径长度是多少？","90","85","92","95","依次合并得到 5、9、16、22、38。所有合并权值之和为 90。","每轮把新权值放回，再选最小的两个。",2],
+["计组·缓存","初始为空的两组二路组相联 Cache 按块号模 2 分组，组内采用 LRU。依次读取块 0、2、1、0、4、2、0、1，共命中几次？","2 次","3 次","4 次","1 次","第四次命中 0，此后偶数组依次淘汰 2、0、4。奇数组的 1 保留到最后一次并命中。","分别维护奇数组和偶数组的使用次序。",2],
+["高数·级数","实数 x 取何值时，级数 ∑ₙ₌₁^∞ (x − 1)ⁿ/(n·2ⁿ) 收敛？","[−1, 3)","(−1, 3]","(−1, 3)","[−1, 3]","收敛半径为 2。左端是交错调和级数，收敛；右端是调和级数，发散。","先找半径，再分别代入两端点。",2]
+);
+
+BANK.考公.push(
+["资料分析·比重","某区 800 家商户中有 320 家提供配送服务。提供配送的商户占比为多少？","40%","25%","32%","60%","用 320 除以总数 800，得到 0.4。","分母取全部商户数。",0],
+["判断推理·必要条件","只有通过培训才能独立值班。小陈已经独立值班，可推出什么？","小陈通过了培训","所有通过培训的人都在独立值班","小陈是培训讲师","未独立值班的人都未通过培训","通过培训是独立值班的必要条件，由独立值班可以推出已通过培训。","辨认“只有……才……”中的必要条件。",0],
+["言语理解·成语","展厅的布置从灯光到展签都经过反复推敲，力求做到____。填入最恰当的成语。","精益求精","随遇而安","见异思迁","因循守旧","反复推敲细节，体现了在已有基础上追求更好。","关注“反复推敲”所表达的态度。",0],
+["数量关系·植树","一条直路两侧都从起点到终点每隔 8 米栽一棵树，两端均栽，共用树 82 棵。路长多少米？","320","328","336","648","每侧 41 棵树，对应 40 个间隔，每个间隔 8 米。","从单侧的树数换算到间隔数。",1],
+["资料分析·基期","某馆今年上半年接待读者 3.6 万人次，同比增长 20%。今年比去年同期多多少万人次？","0.6","0.72","0.9","0.5","去年同期为 3.6÷1.2 = 3 万人次，相减得 0.6 万人次。","增长率的基数是去年同期。",1],
+["判断推理·排序","四人各占一个名次。甲在乙之前，丙紧跟乙之后，丁在甲之前。第二名是谁？","甲","乙","丙","丁","丁在甲前，甲在乙前，乙在丙前，所以顺序为丁、甲、乙、丙。","把关于甲的两个条件接起来。",1],
+["数量关系·平均数","8 人的平均成绩为 76 分，去掉一个最高分和一个最低分后平均为 78 分。最高分是 95 分，最低分是多少？","45 分","43 分","47 分","49 分","8 人总分为 608，中间 6 人总分为 468，两端合计 140，减去 95 得 45。","先比较两次统计的总分。",1],
+["数量关系·周期","甲每隔 2 天值班一次，乙每隔 3 天值班一次。两人今天都值班，下一次同时值班是几天后？","12 天","6 天","7 天","9 天","甲的周期为 3 天，乙的周期为 4 天，最小公倍数为 12。","“每隔”说的是两次值班之间休息的天数。",1],
+["判断推理·真假话","甲、乙、丙、丁中只有一人获奖。甲说“乙获奖”，乙说“丁没获奖”，丙说“甲没获奖”，丁说“丙获奖”。若恰有一句真话，谁获奖？","甲或丁均可能","只有甲可能","只有丙可能","乙或丙均可能","依次假设甲、乙、丙、丁获奖，真话条数分别为 1、3、3、1，符合条件的是甲或丁。","为四种获奖情况分别统计真话数。",2],
+["数量关系·工程","甲、乙单独完工分别需 12 天和 18 天。两人合作 4 天后甲离开，乙又单独做 2 天，余下工作改由甲单独完成，还需几天？","4 天","3 天","5 天","6 天","设总量 36，甲乙每天分别完成 3、2。前两阶段完成 20 + 4，剩余 12，由甲做 4 天。","用两种工期的最小公倍数表示总工作量。",2],
+["资料分析·混合增长","去年甲、乙两店销售额之比为 3∶2。今年甲店增长 20%，乙店下降 10%。今年甲店销售额占两店合计的比例是多少？","2/3","3/5","5/8","7/10","以去年两店销售额为 30、20，今年变成 36、18。甲店占 36/54，即 2/3。","先把比值换成一组方便计算的基期数。",2],
+["数量关系·容斥","调查 100 人，读甲、乙、丙三刊的分别有 55、48、37 人。恰读两刊的有 30 人，三刊都读的有 8 人。三刊都不读的有多少人？","6 人","8 人","10 人","14 人","总阅读人次为 140，恰读两刊者多计 30 次，三刊都读者多计 16 次。实际读者 94 人。","三刊都读的人在总人次中每人多算了两次。",2],
+["数量关系·分配","把 8 份相同资料分到 3 个不同科室，每个科室至少 1 份且至多 4 份。共有多少种分法？","12","15","18","21","不设上限时有 21 种正整数分法。指定一个科室至少分 5 份时有 3 种，三个科室共排除 9 种。","也可列出无序分配，再考虑科室排列。",2],
+["数量关系·行程","一艘船顺流航行 36 千米，逆流返回原点，共用 5 小时。水速为每小时 3 千米，船的静水速度恒定，是多少千米每小时？","15","12","16","18","设静水速度为 v，则 36/(v+3) + 36/(v−3) = 5。代入 15 得 2 + 3 = 5，两段用时均随 v 增大而减少。","顺流和逆流的时间要分别求出后相加。",2],
+["数量关系·概率","6 名志愿者随机均分到甲、乙、丙三个站点。小王和小李在不同站点，且小赵与他俩都不同站的概率是多少？","2/5","1/3","4/5","1/5","固定小王的位置。小李有 4/5 的概率去其他站点，此时剩下 4 个位置中有 2 个在第三站，乘得 2/5。","把三个站点看作六个固定座位，逐个安排。",2]
+);
 
 </script>
 <script>
@@ -2304,7 +2528,7 @@ function skillEffect(title,detail){
 <script>
 // A single player survives every screen and question change.
 const Music=(()=>{
- const key='brain-quest-v1-music';
+ const key='music';
  // Index 0 is the lobby. Other entries follow module IDs, not route positions.
  const songs=[
   ['meadow-bgm','草地漫步','首页 · 木琴'],
@@ -2317,7 +2541,7 @@ const Music=(()=>{
  let mode='stage',current=0,sceneIndex=0,queue=[],history=[],generation=0;
  let volume=25,muted=false,started=false,blocked=false,failed=false;
  try{
-  const saved=JSON.parse(localStorage.getItem(key));
+  const saved=read(key,null);
   if(saved&&Number.isInteger(saved.volume)&&saved.volume>0&&saved.volume<=100){
    volume=saved.volume;muted=saved.muted===true;
    if(Object.hasOwn(modes,saved.mode))mode=saved.mode;
@@ -2395,7 +2619,7 @@ const Music=(()=>{
   })
  }
  function save(){
-  try{localStorage.setItem(key,JSON.stringify({volume,muted,mode,current}))}catch{}
+  try{Saves.write(key,{volume,muted,mode,current})}catch{}
   paint();sync()
  }
  function unlock(){
@@ -2490,7 +2714,7 @@ const Practice=(()=>{
  goal('ind','隔位取宝','动态规划','选择若干下标，任意两个不能相邻，求可获得的最大得分和。','取本项就只能接到前两项的最优解。和跳过本项比较，滚动保存两个状态。',v=>v.reduce(([a,b],x)=>[b,Math.max(b,a+x)],[0,0])[1],
  'prev = best = 0\nfor x in v:\n    prev, best = best, max(best, prev+x)\nprint(best)',
  'll prev = 0, best = 0;\nfor (ll x : v) {\n    ll take = prev+x;\n    prev = best;\n    best = max(best, take);\n}\ncout << best;');
- goal('balance','两队平分','前缀和','把序列切成两个非空连续段，输出两段得分和之差的最小绝对值。n = 1 时输出 0。','枚举切口，左侧为前缀和 L，差的绝对值为 |2L − 总和|。',v=>{let s=sum(v),b=s,l=0;for(const x of v)b=Math.min(b,Math.abs(s-2*(l+=x)));return v.length===1?0:b},
+ goal('balance','两队平分','前缀和','把序列切成两个非空连续段，输出两段得分和之差的最小绝对值。','枚举切口，左侧为前缀和 L，差的绝对值为 |2L − 总和|。',v=>{let s=sum(v),b=s,l=0;for(const x of v)b=Math.min(b,Math.abs(s-2*(l+=x)));return v.length===1?0:b},
  'total = sum(v)\nbest = total if n > 1 else 0\nleft = 0\nfor x in v[:-1]:\n    left += x\n    best = min(best, abs(total-2*left))\nprint(best)',
  'll total = accumulate(v.begin(), v.end(), 0LL);\nll best = n > 1 ? total : 0, left = 0;\nfor (int i = 0; i+1 < n; ++i) {\n    left += v[i];\n    best = min(best, abs(total-2*left));\n}\ncout << best;');
  goal('unique','无重复区间','滑动窗口','求区间内得分两两不同的最长连续区间长度。','记录每个得分上一次出现的下标。左端只能右移，不能退回已经丢掉的区域。',v=>{let m=new Map(),l=0,b=0;v.forEach((x,i)=>{l=Math.max(l,m.get(x)||0);b=Math.max(b,i-l+1);m.set(x,i+1)});return b},
@@ -2729,7 +2953,7 @@ const Practice=(()=>{
   const definition=t.name==='环形站台'?
    '环线上有 n 个站台，顺时针编号从 0 到 n−1，首尾相连。\n\n给你一个长度为 n 的正整数数组 a。从站台 i 出发，顺时针走 a[i] 步，将到达的站台编号记为 v[i]。':
    intro+'\n\n'+(t.kind===tree?'节点':'位置')+' i 的得分 v[i] 为'+t.definition+'。';
-  return definition+'\n\n**'+(g===goals.all&&t.name==='环形站台'?'请按出发站台的编号顺序，输出每次到达的站台编号。':g.task)+'**'
+  return definition+'\n\n**'+(g===goals.all&&t.name==='环形站台'?'请按出发站台的编号顺序，输出每次到达的站台编号。':g.task)+'**'+(g===goals.balance?'\n\n当 `n == 1` 时，输出 0。':'')
  }
  const problems=[];
  // Interleave topics so consecutive pages introduce different algorithms.
@@ -2744,7 +2968,7 @@ const Practice=(()=>{
    desc:describe(t,g),
    hint:t.idea.split('。')[0]+'。',idea:t.idea+(j?g.note:''),input:format(t),
    constraints:['1 ≤ n ≤ '+(limit===10000?'10⁴':limit),...(t.kind===str?
-    ['s.length = n','s[i] ∈ {a, …, z}']:t.kind===tree?['a[0] = 0','0 ≤ a[i] < i（非根节点）']:['1 ≤ a[i] ≤ 10⁴'])],
+    ['s.length == n','s[i] ∈ {a, …, z}']:t.kind===tree?['a[0] == 0','0 ≤ a[i] < i（非根节点）']:['1 ≤ a[i] ≤ 10⁴'])],
    output:j?'输出一个整数。':'按下标顺序输出 n 个整数，以空格分隔。',
    complexity:'时间 O('+time+') · 辅助空间 O(n'+(/A \+|A log/.test(time)?' + A':'')+')'+(time.includes('A')?'，A 为输入最大值':''),
    example:sampleData(t,j),oracle:a=>g.solve(t.solve(a)),seed:index*11+j
@@ -2976,12 +3200,7 @@ ${arg?'n, '+arg+' = map(int, input().split())':'n = int(input())'}
 a = list(map(int, input().split()))
 
 ${answer?p.py:'# 在这里编写算法，用 print 输出结果\n'}`;
-  return `#include <iostream>
-#include <vector>
-#include <algorithm>
-#include <numeric>
-#include <ranges>
-#include <cstdlib>
+  return `#include <bits/stdc++.h>
 using namespace std;
 
 int main() {
@@ -3028,43 +3247,87 @@ int main() {
 
 </script>
 <script>
+// Shared by the offline PCH generator and the browser worker.
+const CppConfig={
+ flags:['clang++','-std=c++23','-fno-exceptions','-O0','-I.'],
+ header:[
+  'iostream algorithm vector string utility numeric cmath climits cstdint cstdio cstdlib sstream iomanip map set queue stack deque array unordered_map unordered_set functional tuple limits bitset cstring iterator list',
+  'memory type_traits cassert string_view optional variant any bit compare concepts numbers ranges span version source_location expected'
+ ].join(' ').split(' ').map(s=>'#include <'+s+'>').join('\n')
+};
+
+</script>
+<script>
 // Load only the selected language. The worker uses an in-memory archive instead of a network.
 globalThis.acmEngines={};
 const Judge=(()=>{
- let worker,language,timeout,pending,sourceURL;
+ const caseMs=1000;
+ const memoryFor=p=>p.level===0?256:512;
+ const verdicts={MLE:'Memory Limit Exceeded',AC:'Accepted',WA:'Wrong Answer',TLE:'Time Limit Exceeded',CE:'Compilation Error',RE:'Runtime Error',OLE:'Output Limit Exceeded',ERR:'System Error',STOP:'Cancelled'};
  const requests={};
+ let pythonImage=null;
  function load(lang){
   if(!requests[lang])requests[lang]=new Promise((resolve,reject)=>{
-   const tag=document.createElement('script');tag.src=window.engineRoot+lang+'.js';
+   const tag=document.createElement('script');tag.src=window.engineRoot+(lang==='pch'?'std-pch':lang)+'.js';
    tag.onload=()=>resolve(acmEngines[lang]);
    tag.onerror=()=>{delete requests[lang];reject(Error('找不到运行环境，请完整解压游戏并保留 runtime 文件夹。'))};
    document.head.append(tag)
   });
   return requests[lang]
  }
- function bootstrap(assets){
+ function bootstrap(assets,py){
+  // Only Pyodide needs the same files for each new interpreter.
+  const cache=new Map();
+  globalThis.unpack=async data=>{
+   let bytes;
+   if(Uint8Array.fromBase64)bytes=Uint8Array.fromBase64(data);
+   else{
+    const bin=atob(data);bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i)
+   }
+   return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+  };
   globalThis.fetch=async url=>{
    const name=String(url).split('/').pop(),data=assets[name];
    if(typeof data!=='string')throw Error('本地运行环境不含 '+name);
-   const bin=atob(data),bytes=new Uint8Array(bin.length);
-   for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-   const body=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-   const raw=await new Response(body).arrayBuffer();
+   const raw=await (cache.get(name)||unpack(data));
+   if(py)cache.set(name,raw);
    return new Response(raw,{headers:{'content-type':name.endsWith('wasm')?'application/wasm':'application/octet-stream','content-length':String(raw.byteLength)}})
   }
  }
- function runtime(){
-  let python,compiled,last;
+ function runtime(language,config,headerData,caseMs,memoryMiB){
+  const memoryBytes=memoryMiB*1048576;
+  // Pyodide creates a separate linear memory for each interpreter in this worker.
+  if(language==='py'){
+   WebAssembly.Memory=class extends WebAssembly.Memory{
+    constructor(options){super({...options,maximum:Math.min(options.maximum??65536,memoryBytes/65536)})}
+   }
+  }
+  const exceeded=()=>{throw Object.assign(Error('Memory Limit Exceeded'),{kind:'MLE'})};
+  // Trap allocation failures separately from ordinary aborts in no-exception WASI builds.
+  const allocator=`
+extern "C" {
+ using Size=__SIZE_TYPE__;
+ __attribute__((import_module("judge"),import_name("oom"),noreturn)) void oom();
+ void *__real_malloc(Size);
+ void *__real_calloc(Size,Size);
+ void *__real_realloc(void*,Size);
+ void *__wrap_malloc(Size n){void *p=__real_malloc(n); if(!p && n)oom(); return p;}
+ void *__wrap_calloc(Size n,Size m){void *p=__real_calloc(n,m); if(!p && n && m)oom(); return p;}
+ void *__wrap_realloc(void *old,Size n){void *p=__real_realloc(old,n); if(!p && n)oom(); return p;}
+}`;
+  let snapshot,pristine,pch;
+  const modules=new Map();
   const notify=(stage,index)=>postMessage({stage,index});
   const encoder=new TextEncoder(),decoder=new TextDecoder();
   const pyJudge=`
-import sys,io,traceback
+import sys,io,marshal
 class Output(io.BytesIO):
     def write(self,b):
         if self.tell()+len(b)>1048576:
             raise RuntimeError("输出超过 1 MiB")
         return super().write(b)
-def judge_one(src, inp):
+def judge_one(code, inp):
     stdin, stdout, stderr = sys.stdin, sys.stdout, sys.stderr
     out, err = Output(), Output()
     try:
@@ -3072,37 +3335,69 @@ def judge_one(src, inp):
         sys.stdout=io.TextIOWrapper(out,encoding="utf-8",write_through=True)
         sys.stderr=io.TextIOWrapper(err,encoding="utf-8",write_through=True)
         try:
-            exec(compile(src,'main.py','exec'),{'__name__':'__main__','__file__':'main.py'})
+            exec(marshal.loads(bytes.fromhex(code)),{'__name__':'__main__','__file__':'main.py'})
+        except MemoryError:
+            return None
         except SystemExit as x:
             if x.code not in (None,0): raise RuntimeError('exit '+str(x.code))
         return out.getvalue().decode('utf-8',errors='replace')
     finally:
         sys.stdin,sys.stdout,sys.stderr=stdin,stdout,stderr
 `;
-  async function prepare(lang,src){
-   if(lang==='py'){
-    if(!python){
-     python=await loadPyodide({indexURL:'https://local.invalid/python/',jsglobals:Object.create(null)});
-     python.runPython(pyJudge)
-    }
-    notify('compile');python.globals.set('_source',src);python.runPython("compile(_source,'main.py','exec'); None");
-   }else if(src!==last){
-    notify('compile');
-    // WASI uses libc++. Supply a contest umbrella header for GNU-style submissions.
-    const includes=[
-     'iostream algorithm vector string utility numeric cmath climits cstdint cstdio cstdlib sstream iomanip map set queue stack deque array unordered_map unordered_set functional tuple limits bitset cstring iterator list',
-     'memory type_traits cassert string_view optional variant any bit compare concepts numbers ranges span version source_location expected'
-    ].join(' ').split(' ').map(s=>'#include <'+s+'>').join('\n');
-    let log='';
+  const interpreter=options=>loadPyodide({indexURL:'https://local.invalid/python/',jsglobals:Object.create(null),...options});
+  async function init(image){
+   if(language==='py'){
+    if(image){snapshot=image;return}
+    // Snapshot the pinned Pyodide build before any user code, files or globals exist.
     try{
-     const tree=await runClang(['clang++','-std=c++23','-fno-exceptions','-O0','-I.','-Wl,--max-memory=134217728','main.cpp','-o','result.wasm'],
-      {'main.cpp':src,bits:{'stdc++.h':includes}},
-      {stderr:b=>{if(b&&log.length<6000)log+=decoder.decode(b)},stdout:()=>{},decodeASCII:false});
-     compiled=await WebAssembly.compile(tree['result.wasm']);last=src
-    }catch(e){throw Error(log||String(e))}
+     pristine=await interpreter({_makeSnapshot:true});
+     snapshot=pristine.makeMemorySnapshot();
+     postMessage({image:snapshot})
+    }catch{pristine=await interpreter()}
+   }else{
+    await Promise.all([runClang(),headerData?unpack(headerData).then(raw=>{pch=new Uint8Array(raw)}).catch(()=>{}):null]);
+    headerData=null
    }
   }
-  async function cpp(input){
+  let ready;
+  async function fresh(){
+   let py=pristine;pristine=null;
+   if(!py&&snapshot){
+    try{py=await interpreter({_loadSnapshot:snapshot})}catch{snapshot=null}
+   }
+   py??=await interpreter();
+   py.runPython(pyJudge);
+   return py
+  }
+  async function build(src){
+   if(modules.has(src))return modules.get(src);
+   async function compile(usePch){
+    let log='';
+    try{
+     const extra=usePch?['-include-pch','std.pch']:[];
+     const tree=await runClang([...config.flags,...extra,'-Wl,--max-memory='+memoryBytes+',--wrap=malloc,--wrap=calloc,--wrap=realloc','main.cpp','alloc.cpp','-o','result.wasm'],
+      {'main.cpp':src,'alloc.cpp':allocator,bits:{'stdc++.h':config.header},...(usePch?{'std.h':config.header,'std.pch':pch}:{})},
+      {stderr:b=>{if(b&&log.length<6000)log+=decoder.decode(b)},stdout:()=>{},decodeASCII:false});
+     return await WebAssembly.compile(tree['result.wasm'])
+    }catch(e){
+     if(/maximum memory too small|initial memory too large/i.test(log))exceeded();
+     throw Error(log||String(e))
+    }
+   }
+   // Never force an umbrella header ahead of a user macro or a different include.
+   let compiled;
+   if(pch&&/^\s*#\s*include\s*<bits\/stdc\+\+\.h>\s*(?:\n|$)/.test(src)){
+    try{compiled=await compile(true)}catch(e){
+     if(!/precompiled|PCH|std\.pch/i.test(e.message))throw e;
+     pch=null
+    }
+   }
+   compiled??=await compile(false);
+   if(modules.size>=3)modules.delete(modules.keys().next().value);
+   modules.set(src,compiled);
+   return compiled
+  }
+  async function cpp(input,compiled){
    const {WASI,OpenFile,File,ConsoleStdout}=Shim;
    let output='',err='',count=0;
    function stream(isErr){
@@ -3113,32 +3408,90 @@ def judge_one(src, inp):
     })
    }
    const wasi=new WASI(['main'],[],[new OpenFile(new File(encoder.encode(input))),stream(false),stream(true)]);
-   const instance=await WebAssembly.instantiate(compiled,{wasi_snapshot_preview1:wasi.wasiImport});
+   const instance=await WebAssembly.instantiate(compiled,{wasi_snapshot_preview1:wasi.wasiImport,judge:{oom:exceeded}});
    const status=wasi.start(instance);
    if(status)throw Error(err||'exit '+status);
    return output
   }
-  onmessage=async({data:{lang,src,inputs}})=>{
-   const outputs=[];let stage='compile';
+  const normalize=s=>s.trim().split(/\s+/).join(' ');
+  onmessage=async({data})=>{
+   if(data.boot){ready=init(data.image).then(()=>null,e=>String(e));return}
+   const {lang,src,inputs,expected}=data;
+   const outputs=[],checks=[];let stage='load';
+   function fail(kind,message){
+    postMessage(expected?{kind}:{error:message,kind,outputs})
+   }
    try{
-    await prepare(lang,src);stage='execute';
+    const failure=await ready;
+    if(failure)throw Error(failure);
+    let py,compiled;
+    if(lang==='py')py=await fresh();
+    notify('compile');stage='compile';
+    if(py){
+     py.globals.set('_source',src);
+     compiled=py.runPython("marshal.dumps(compile(_source,'main.py','exec')).hex()")
+    }else compiled=await build(src);
     for(const [i,input] of inputs.entries()){
-     notify('execute',i);
+     if(lang==='py'&&i){
+      stage='load';notify('load',i);
+      py=await fresh()
+     }
+     stage='execute';notify('execute',i);
+     const start=performance.now();
+     let text;
      if(lang==='py'){
-      python.globals.set('_input',input);outputs.push(python.runPython('judge_one(_source,_input)'))
-     }else outputs.push(await cpp(input))
+      py.globals.set('_code',compiled);py.globals.set('_input',input);
+      text=py.runPython('judge_one(_code,_input)');py=null;
+      if(text==null)exceeded()
+     }else text=await cpp(input,compiled);
+     if(performance.now()-start>caseMs)return fail('TLE','单个用例运行超时');
+     notify('compare',i);
+     if(expected)checks.push(normalize(text)===normalize(expected[i]));
+     else outputs.push(text)
     }
-    postMessage({outputs})
-   }catch(e){postMessage({error:String(e).slice(-5000),kind:stage==='compile'?'CE':'RE',outputs})}
+    postMessage(expected?{checks}:{outputs})
+   }catch(e){
+    if(e.kind==='MLE')return fail('MLE','Memory Limit Exceeded');
+    fail(stage==='compile'?'CE':stage==='load'?'ERR':String(e).includes('输出超过 1 MiB')?'OLE':'RE',String(e).slice(-5000))
+   }
   }
  }
+ function lane(){
+ let worker,language,timeout,pending,sourceURL,epoch=0,idle,pyCases=0,limit;
  function stop(reason='已停止运行'){
-  clearTimeout(timeout);worker?.terminate();worker=null;
+  epoch++;clearTimeout(idle);clearTimeout(timeout);worker?.terminate();worker=null;
   if(sourceURL)URL.revokeObjectURL(sourceURL);sourceURL=null;
   if(pending){pending.resolve({error:reason,kind:'STOP'});pending=null}
  }
- function run(lang,src,inputs,report=()=>{}){
-  if(pending||language!==lang||lang==='py')stop();
+ function retire(){clearTimeout(idle);idle=setTimeout(()=>{if(!pending)stop()},120000)}
+ // Cancel active work immediately. Reuse an idle compiler between consecutive questions.
+ function release(){if(pending)stop();else if(worker)retire()}
+ async function ensure(lang){
+  if(worker)return;
+  const ticket=epoch;
+  const [payload,pch]=await Promise.all([load(lang),lang==='cpp'?load('pch').catch(()=>null):null]);
+  if(ticket!==epoch||worker)return;
+  if(!payload)throw Error('语言包未加载');
+  const data=pch&&JSON.stringify(pch.config)===JSON.stringify(CppConfig)?pch.data:null;
+  const contents=['('+bootstrap.toString()+')(',JSON.stringify(payload.assets),',',String(lang==='py'),');\n',payload.script,'\n;('+runtime.toString()+')(',JSON.stringify(lang),',',JSON.stringify(CppConfig),',',JSON.stringify(data),',',String(caseMs),',',String(limit),')'];
+  sourceURL=URL.createObjectURL(new Blob(contents,{type:'text/javascript'}));
+  worker=new Worker(sourceURL);
+  worker.onerror=()=>stop();
+  pyCases=0;
+  worker.addEventListener('message',event=>{
+   if(event.data.image){pythonImage=event.data.image;event.stopImmediatePropagation()}
+  });
+  worker.postMessage({boot:true,image:lang==='py'?pythonImage:null})
+ }
+ function warm(lang,memory){
+  if(pending)return;
+  if(language!==lang||limit!==memory){stop();language=lang;limit=memory}
+  retire();ensure(lang).catch(()=>{})
+ }
+ function run(lang,src,inputs,report,expected,memory){
+  if(language!==lang||limit!==memory)stop();
+  limit=memory;
+  language=lang;clearTimeout(idle);
   return new Promise(resolve=>{
    const job=pending={resolve};
    let state='load',index=0;
@@ -3153,26 +3506,85 @@ def judge_one(src, inp):
     pending=null;stop();resolve({error:msg,kind:'ERR'})
    }
    report('load');arm(75000);
-   load(lang).then(payload=>{
+   ensure(lang).then(()=>{
     if(pending!==job)return;
-    if(!worker){
-     if(!payload)throw Error('语言包未加载');
-     const contents=['('+bootstrap.toString()+')(',JSON.stringify(payload.assets),');\n',payload.script,'\n;('+runtime.toString()+')()'];
-     sourceURL=URL.createObjectURL(new Blob(contents,{type:'text/javascript'}));
-     worker=new Worker(sourceURL);language=lang
-    }
     worker.onerror=e=>{e.preventDefault();fail(e.message||'浏览器未能启动 Web Worker')};
     worker.onmessage=({data})=>{
      if(pending!==job)return;
-     if(data.stage){state=data.stage;index=data.index||0;arm(state==='execute'?3000:75000);report(state,index);return}
+     if(data.stage){
+      state=data.stage;index=data.index||0;arm(state==='execute'?caseMs:75000);
+      if(state!=='compare'&&!(state==='load'&&index))report(state,expected?undefined:index);
+      return
+     }
      clearTimeout(timeout);pending=null;resolve(data);
-     if(lang==='py')stop()
+     // Pyodide retains Wasm memory across interpreter restores. The clean startup
+     // image survives worker retirement, but user state and old heaps never do.
+     if(lang==='py')pyCases+=inputs.length;
+     if(data.kind==='ERR'||pyCases>=10)stop();else retire()
     };
-    worker.postMessage({lang,src,inputs})
+    worker.postMessage({lang,src,inputs,expected})
    }).catch(e=>fail(e.message))
   })
  }
- return {run,stop}
+ return {run,stop,warm,release,get language(){return language}}
+ }
+ // Limit concurrent compiler memory. Each task owns its worker until completion.
+ const lanes=Array.from({length:navigator.deviceMemory<=4||navigator.hardwareConcurrency<=2?1:2},lane);
+ const queue=[];
+ function available(lang){
+  return lanes.find(l=>!l.task&&l.language===lang)||lanes.find(l=>!l.task)
+ }
+ // The offline problem-bank verifier runs more than a normal ten-case submission.
+ // Bound its interpreter lifetime too, without imposing any batch time limit.
+ async function execute(l,t){
+  if(t.lang!=='py'||t.inputs.length<=10)return l.run(t.lang,t.src,t.inputs,t.report,t.expected,t.memory);
+  const all=t.expected?{checks:[]}:{outputs:[]};
+  for(let i=0;i<t.inputs.length;i+=10){
+   const part=await l.run(t.lang,t.src,t.inputs.slice(i,i+10),t.report,t.expected?.slice(i,i+10),t.memory);
+   if(part.kind)return part;
+   if(t.expected)all.checks.push(...part.checks);
+   else all.outputs.push(...part.outputs)
+  }
+  return all
+ }
+ function pump(){
+  while(queue.length){
+   const t=queue[0],l=available(t.lang);
+   if(!l)return;
+   queue.shift();l.task=t;t.lane=l;
+   execute(l,t).catch(()=>({kind:'ERR'})).then(data=>{
+    l.task=null;t.lane=null;
+    // A submission only returns a verdict. Keep raw output for custom runs.
+    if(t.expected){
+     const valid=data.checks?.length===t.expected.length;
+     const kind=data.kind||(valid?(data.checks.every(Boolean)?'AC':'WA'):'ERR');
+     const assisted=valid&&kind==='WA'&&t.tolerate&&CodeStage.qualifies(data.checks,true);
+     t.resolve(assisted?{kind,assisted:true}:{kind})
+    }else t.resolve(data);
+    pump()
+   })
+  }
+ }
+ function run(lang,src,inputs,report=()=>{},expected,tolerate=false,memory=512){
+  const t={memory:memory===256?256:512,lang,src,inputs:inputs.slice(),report,tolerate,expected:expected?.slice()};
+  const promise=new Promise(resolve=>{t.resolve=resolve});
+  promise.cancel=()=>{
+   if(t.lane)return t.lane.stop();
+   const i=queue.indexOf(t);
+   if(i<0)return;
+   queue.splice(i,1);t.resolve({kind:'STOP'})
+  };
+  queue.push(t);report('queued');pump();return promise
+ }
+ function warm(lang,memory=512){
+  if(!lanes.some(l=>l.language===lang&&l.task))available(lang)?.warm(lang,memory)
+ }
+ function release(){
+  for(const t of queue.splice(0))t.resolve({kind:'STOP'});
+  for(const l of lanes)l.release()
+ }
+ function stop(){release();for(const l of lanes)l.stop()}
+ return {run,stop,warm,release,caseMs,memoryFor,verdicts}
 })();
 
 </script>
@@ -3407,8 +3819,7 @@ const Timing=(()=>{
  }
  function sync(){
   if(mark===null||!run?.time)return;
-  // The competition deadline still applies while the compiler runs. Report
-  // only time in which the player could work on the answer.
+  // Players can keep editing while tasks run. Exclude only a locked retry.
   const now=performance.now(),t=run.time,actual=phase==='acm'&&Arena.waiting()?0:now-mark;
   const used=Math.max(0,now-Math.max(mark,timer?.hold||0));
   const counted=Math.max(0,actual-Math.max(0,used-Math.min(t.stageLeft,t.totalLeft)));
@@ -3487,7 +3898,7 @@ const Records=(()=>{
 <script>
 // One local checkpoint per game. Timers are durations; time away is never charged.
 const Checkpoint=(()=>{
- const key='brain-quest-v1-run-v1';
+ const key='run-v1';
  let active=false,failed=false;
  const load=()=>read('run-v1',null);
  function card(){
@@ -3503,7 +3914,7 @@ const Checkpoint=(()=>{
  function clear(){
   if(!active)return;
   active=false;
-  try{localStorage.removeItem(key)}catch{}
+  save(key,null)
  }
  function snapshot(){
   Timing.sync();
@@ -3526,13 +3937,13 @@ const Checkpoint=(()=>{
   if(!active||!run||review||phase==='result')return false;
   const state=snapshot();
   try{
-   localStorage.setItem(key,JSON.stringify(state));failed=false
+   Saves.write(key,state);failed=false
   }catch{
    // Large custom input can exceed the browser quota. Keep the program first.
    failed=true;
    if(state.code){
     delete state.code.stdin;delete state.code.output;
-    try{localStorage.setItem(key,JSON.stringify(state))}catch{}
+    save(key,state)
    }
   }
   const status=$('#saved');
@@ -3597,8 +4008,6 @@ function shuffle(list){
  for(let i=out.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
  return out;
 }
-function read(key,def){try{return JSON.parse(localStorage.getItem('brain-quest-v1-'+key))??def}catch{return def}}
-function save(key,value){try{localStorage.setItem('brain-quest-v1-'+key,JSON.stringify(value))}catch{}}
 let best=read('best',0),mode=read('mode',0),mistakes=read('wrong',[]);
 if(read('legacy-score',null)===null)save('legacy-score',best);
 let level=read('level',0);
@@ -3729,7 +4138,7 @@ function home(){
  $('.burst')?.remove();
  timer=null;run=null;phase='home';review=false;
  app.innerHTML=`
- <header class="top menu"><div class="actions"><button class="tool" data-act="records" aria-label="闯关战绩">${I("trophy")}<span>战绩</span></button>${Music.button()}</div>
+ <header class="top menu"><div class="actions"><button class="tool" data-act="records" aria-label="闯关战绩">${I("trophy")}<span>战绩</span></button><button class="tool" data-act="slots" aria-label="切换本机存档"><span>存档</span>${Saves.slot}</button>${Music.button()}</div>
  <div class="actions"><button class="tool" data-act="roster" title="当前角色 · ${heroes[hero]}">${I(hero,28)}换角色</button><button class="tool" data-act="book">${I('note',23)}错题本</button>
  <button class="tool" data-act="help" aria-label="玩法说明"><span class="help">?</span><span class="hide">玩法说明</span></button></div></header>
  <section class="home"><div class="title"><h1 aria-label="脑力大冒险">${I('star',50)}<canvas id="logo"></canvas>${I('star',50)}</h1>
@@ -3783,9 +4192,54 @@ function help(id=hero){
  <p>高考选自 OpenLMLab 的 GAOKAO-Bench，考研选自 roizenken-design 的 kaoyan-quiz（408），考公选自 ProfessorZhi 的 gwy-zhenti（国考行测，粉笔整理版）。历年整理题保留原选项顺序，个别题目调整了排版和解析。另有原创模拟题。</p>
  <p>入门侧重基础概念，进阶侧重应用，挑战侧重多步推理与多条件计算。难度为游戏内估计。历年资料可能有录入误差，涉及旧知识点请结合题目年份理解。</p></details>`)
 }
+// Keep the existing ID list compatible with older saves. Missing stage data is unknown.
+const wrongStages=read('wrong-stages',{});
+let practiceIds=null;
+const remainingPractice=()=>mistakes.filter(id=>!practiceIds||practiceIds.has(id));
 function book(){
- const list=mistakes.map(id=>rows.find(r=>r.id===id)).filter(Boolean);
- show('错题本 · '+list.length+' 题',list.length?'<p>最近答错的知识题排在前面。再次答对会自动移出。</p><button class="small" data-act="practice">重练错题</button>'+list.map(q=>`<div class="review"><b>${q.cat}</b>${tags(q)}<p>${escapeHTML(q.text)}</p>${codeBlock(q)}<b class="good">答案　${escapeHTML(q.opts[0])}</b><p>${escapeHTML(q.why)}</p></div>`).join(''):'<p>还没有错题。知识题答错或单题超时后，可以来这里看解析、重新练习。</p>','返回首页')
+ const back=phase==='result'?'返回战绩':'返回首页';
+ const all=mistakes.map(id=>rows.find(q=>q.id===id)).filter(Boolean);
+ if(!all.length)return show('错题本','<p>还没有错题。知识题答错或单题超时后，可以来这里看解析、重新练习。</p>',back);
+ const cats=['',...modes.slice(1).filter(cat=>cat!=='编程'||all.some(q=>q.cat===cat))];
+ const stage=q=>wrongStages[q.id]===0?names[0]:wrongStages[q.id]===2?names[2]:'早期记录';
+ const options=values=>values.map(v=>'<option>'+escapeHTML(v)+'</option>').join('');
+ show('错题本 · '+all.length+' 题',`<section class="wrong-book">
+  <div class="wrong-tabs" role="group" aria-label="题库">${cats.map((cat,i)=>{
+   const count=all.filter(q=>!cat||cat===q.cat).length;
+   return '<button data-bank-filter="'+i+'" aria-pressed="'+(!cat)+'" '+(count?'':'disabled')+'>'+(cat||'全部')+' <b>'+count+'</b></button>'
+  }).join('')}</div>
+  <div class="wrong-filter">
+   <select aria-label="知识点"></select>
+   <select aria-label="难度"><option value="">全部难度</option>${options(levels.map(x=>x.name))}</select>
+   <select aria-label="答错关卡"><option value="">全部关卡</option>${options([...new Set(all.map(stage))])}</select>
+  </div>
+  <div class="wrong-action"><span aria-live="polite"></span><button class="small" data-act="practice">重练错题</button></div>
+  <div class="wrong-list"></div>
+ </section>`,back);
+ const box=modal.querySelector('.wrong-book'),[topic,difficulty,module]=box.querySelectorAll('select');
+ let pool=all;
+ function filter(){
+  const list=pool.filter(q=>(!topic.value||q.topic===topic.value)&&(!difficulty.value||levels[q.level].name===difficulty.value)&&(!module.value||stage(q)===module.value));
+  box.querySelector('[data-act=practice]').onclick=()=>{practiceIds=new Set(list.map(q=>q.id))};
+  box.querySelector('.wrong-action span').textContent='匹配 '+list.length+' 题 · 最近答错优先';
+  box.querySelector('[data-act=practice]').disabled=!list.length;
+  const target=box.querySelector('.wrong-list');
+  target.innerHTML=list.map(q=>`<article class="review">
+   <div class="wrong-title"><b>${q.cat}</b><span>${stage(q)}</span></div>
+   ${tags(q)}<p>${escapeHTML(q.text)}</p>${codeBlock(q)}
+   <details><summary>答案与解析</summary><b class="good">${escapeHTML(q.opts[0])}</b><p>${escapeHTML(q.why)}</p></details>
+  </article>`).join('')||'<p>没有符合条件的错题，请调整筛选。</p>';
+  target.scrollTop=0
+ }
+ function choose(i){
+  for(const b of box.querySelectorAll('[data-bank-filter]'))b.setAttribute('aria-pressed',+b.dataset.bankFilter===i);
+  pool=all.filter(q=>!i||q.cat===cats[i]);
+  topic.innerHTML='<option value="">全部知识点</option>'+options([...new Set(pool.map(q=>q.topic))].sort((a,b)=>a.localeCompare(b,'zh-CN')));
+  difficulty.value=module.value='';filter()
+ }
+ box.onchange=filter;
+ box.onclick=e=>{const btn=e.target.closest('[data-bank-filter]');if(btn)choose(+btn.dataset.bankFilter)};
+ choose(0)
 }
 function start(practice=false){
  if(!practice&&!route.length)return;
@@ -3800,7 +4254,7 @@ function enterStage(step){
  if(run.stage===1)return memory();
  if(run.stage===3)return Arena.challenge(level);
  const rush=run.stage===2;
- run.deck=review?mistakes.map(id=>rows.find(r=>r.id===id)).filter(Boolean):deck(rush,run.seen);
+ run.deck=review?remainingPractice().map(id=>rows.find(r=>r.id===id)).filter(Boolean):deck(rush,run.seen);
  run.deck.forEach(q=>run.seen.add(q.id));
  ask();
 
@@ -3923,6 +4377,9 @@ function answer(i){
  if(!review&&Timing.reason()){tick();return}
  Timing.stop();timer=null;
  phase='feedback';record(ok);
+ if(ok)delete wrongStages[question.id];
+ else if(!review)wrongStages[question.id]=run.stage;
+ save('wrong-stages',wrongStages);
  mistakes=mistakes.filter(id=>id!==question.id);if(!ok)mistakes.unshift(question.id);save('wrong',mistakes);
  if(!ok)run.log.push({q:question,choice:question.opts[order[i]]||'超时'});
  run.index++;run.response={i};
@@ -3962,7 +4419,7 @@ function between(){
  after=()=>enterStage(n)
 }
 function codeResult(p,hits,passed,reason){
- const line=p.name+' · '+hits+'/10 '+(!passed?'未通过':hits===10?'全部通过':'技能通关');
+ const line=p.name+' · '+(!passed?'未通过':hits===10?'全部通过':'技能通关');
  run.codeSummary=run.codeSummary?run.codeSummary+' ｜ '+line:line;
  if(!passed){run.total++;finish(false,reason||'编程时间到');return}
  record(true);run.index++;
@@ -4078,9 +4535,9 @@ function finish(won,reason){
  app.innerHTML=`<section class="board"><div class="panel mid"><div class="row">${I(hero,76)}${won?I('trophy',55):''}</div><h2>${label}</h2>
  ${review?'':`<div class="total">${run.score} 分</div>${Records.record(won,label)}`}
  ${run.codeSummary?'<b>ACM · '+escapeHTML(run.codeSummary)+'</b>':''}
- <div class="stats"><div>答对 / 作答<b>${run.hits}/${run.total}</b></div><div>最高连对<b>${run.max}</b></div><div>${review?'剩余错题':'到达关卡'}<b>${review?mistakes.length:run.step+1}</b></div></div>
- <div class="row"><button class="small" data-act="quit">返回首页</button>${review?'':'<button class="small" data-act="records">战绩</button>'}${run.log.length?'<button class="small" data-act="log">本局错题 ('+run.log.length+')</button>':''}</div>
- ${!review||mistakes.length?'<button class="primary" data-act="'+(review?'practice':'start')+'">'+(review?'继续重练':'再来一局')+'</button>':''}</div></section>`;
+ <div class="stats"><div>答对 / 作答<b>${run.hits}/${run.total}</b></div><div>最高连对<b>${run.max}</b></div><div>${review?'本组剩余':'到达关卡'}<b>${review?remainingPractice().length:run.step+1}</b></div></div>
+ <div class="row"><button class="small" data-act="quit">返回首页</button>${review?'<button class="small" data-act="book">错题本</button>':'<button class="small" data-act="records">战绩</button>'}${run.log.length?'<button class="small" data-act="log">本局错题 ('+run.log.length+')</button>':''}</div>
+ ${!review||remainingPractice().length?'<button class="primary" data-act="'+(review?'practice':'start')+'">'+(review?'继续重练':'再来一局')+'</button>':''}</div></section>`;
  if(won)confetti(46);window.scrollTo(0,0)
 }
 function log(){
@@ -4096,7 +4553,11 @@ const handlers={settings:Rules.settings,records:Records.open,chooseHero:()=>rost
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  let d=b.dataset;
- if(d.aid!=null){useAid(d.aid)}
+ if(d.act==='slots'){
+  if(Saves.state==='temporary')show('临时模式','<p>当前窗口无法持久保存。请在关闭或刷新前复制需要保留的代码。</p>');
+  else Saves.choose()
+ }
+ else if(d.aid!=null){useAid(d.aid)}
  else if(d.module!=null&&phase==='home'){
   const id=+d.module;route=stageOrder.filter(i=>i===id?!route.includes(i):route.includes(i));
   saveRoute()
@@ -4114,7 +4575,7 @@ document.addEventListener('click',e=>{
  else if(handlers[d.act])handlers[d.act]()
 });
 document.addEventListener('keydown',e=>{
- if(phase==='arena'||phase==='acm'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||modal.open)return;
+ if(phase==='arena'||phase==='acm'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||modal.open||$('.slot-picker'))return;
  const k=e.key.toLowerCase(),i='1234abcd'.indexOf(k);
  if(k==='escape')pause();
  else if(k==='q')cast();
@@ -5178,21 +5639,101 @@ const Statement=(()=>{
 
 </script>
 <script>
+// Three resizable boundaries. Persist proportions independently for wide and stacked layouts.
+const DeskLayout=(()=>{
+ function attach(root){
+  const query=s=>root.querySelector(s);
+  const source=query('.source'),input=query('#stdin'),output=query('#result');
+  const column=query('.split-columns'),consoleGrip=query('.split-console'),io=query('.split-io');
+  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+  const compact=()=>matchMedia('(max-width:960px)').matches;
+  const stacked=()=>matchMedia('(max-width:760px)').matches;
+  const settings=read('desk-layout',{})||{};
+  const key=g=>g===column?'paper':g===io?(stacked()?'stack':'input'):(stacked()?'short':compact()?'medium':'height');
+  function apply(g,value){
+   const vertical=g===column||g===io&&!stacked();
+   const width=query('.columns').clientWidth;
+   const bounds=g===column?[Math.max(25,30000/width),Math.min(65,100-45600/width)]:g===io?[28,72]:[0,100];
+   const n=clamp(value,...bounds);
+   g.setAttribute('aria-orientation',vertical?'vertical':'horizontal');
+   g.setAttribute('aria-valuemin',Math.round(bounds[0]));
+   g.setAttribute('aria-valuemax',Math.round(bounds[1]));
+   g.setAttribute('aria-valuenow',Math.round(n));
+   if(g===column)root.style.setProperty('--paper-width',n+'%');
+   else if(g===io){
+    root.style.setProperty('--input-width',n+'%');
+    root.style.setProperty('--input-ratio',n/100)
+   }else{
+    const current=input.offsetHeight+(stacked()?output.offsetHeight:0);
+    const total=source.offsetHeight+current;
+    const low=stacked()?210:96,high=Math.max(low,total-165);
+    const px=Math.round(low+(high-low)*(1-n/100));
+    root.style.setProperty('--io-size',px+'px');
+    if(compact())root.style.setProperty('--source-size',(total-px)+'px');
+    g.setAttribute('aria-valuetext','调试区 '+px+' 像素')
+   }
+   return n
+  }
+  function range(g){
+   if(g===column)return query('.columns').clientWidth;
+   if(g===io)return stacked()?input.offsetHeight+output.offsetHeight:query('.io-grid').clientWidth;
+   return Math.max(1,source.offsetHeight+input.offsetHeight+(stacked()?output.offsetHeight-210:-96)-165)
+  }
+  function reset(){
+   for(const name of ['--io-size','--source-size','--input-ratio','--input-width','--paper-width'])root.style.removeProperty(name);
+   for(const g of [column,consoleGrip,io]){
+    if(g===column&&compact())continue;
+    const initial=g===column?43:g===io?50:100*(source.offsetHeight-165)/range(g);
+    apply(g,Number.isFinite(settings[key(g)])?settings[key(g)]:initial)
+   }
+  }
+  for(const g of [column,consoleGrip,io]){
+   let drag;
+   const axis=e=>g.getAttribute('aria-orientation')==='horizontal'?e.clientY:e.clientX;
+   const value=()=>Number(g.getAttribute('aria-valuenow'));
+   const change=v=>{settings[key(g)]=apply(g,v)};
+   const persist=()=>save('desk-layout',settings);
+   g.title=g.getAttribute('aria-label')+' · 拖动调整，双击复位';
+   g.onpointerdown=e=>{
+    if(e.button!==0||drag)return;
+    g.setPointerCapture(e.pointerId);g.classList.add('moving');
+    drag={pointer:e.pointerId,pos:axis(e),value:value(),span:range(g)};
+    e.preventDefault()
+   };
+   g.onpointermove=e=>{
+    if(drag?.pointer===e.pointerId)change(drag.value+(axis(e)-drag.pos)*100/drag.span)
+   };
+   g.onlostpointercapture=()=>{drag=null;g.classList.remove('moving');persist()};
+   g.ondblclick=()=>{delete settings[key(g)];reset();persist()};
+   g.onkeydown=e=>{
+    const keys=g.getAttribute('aria-orientation')==='horizontal'?['ArrowUp','ArrowDown']:['ArrowLeft','ArrowRight'];
+    if(!keys.includes(e.key))return;
+    e.preventDefault();change(value()+(e.key===keys[0]?-3:3));persist()
+   }
+  }
+  reset();window.addEventListener('resize',reset);
+  return ()=>window.removeEventListener('resize',reset)
+ }
+ return {attach}
+})();
+
+</script>
+<script>
 // ACM workspace, local progress and trace playback.
 const Arena=(()=>{
  const {problems,program,cases,sample}=Challenges;
  const durations=[10,15,20];
  let editor;
  let referenceLang=read('acm-reference-lang',null);
- let id,p,lang=read('acm-lang','py'),interval,playback,until,minutes,tab,trace,frame,arr,arg,job=0,busy=false;
+ let id,p,lang=read('acm-lang','py'),interval,playback,until,minutes,tab,trace,frame,arr,arg,job=0,busy=false,serial=0,selected=0,tasks=[],detachLayout;
  if(!['py','cpp'].includes(lang))lang='py';
  const el=selector=>document.querySelector(selector);
  const draftKey=()=>'code-'+id+'-'+lang;
  const action=(act,title,cls='')=>`<button type="button" class="${cls}" data-oj="${act}">${title}</button>`;
  const esc=escapeHTML;
  function dispose(){
-  editor=null;
-  clearInterval(interval);clearInterval(playback);job++;busy=false;Judge.stop()
+  detachLayout?.();detachLayout=null;editor=null;tasks=[];selected=0;serial=0;
+  clearInterval(interval);clearInterval(playback);job++;busy=false;Judge.release()
  }
  const filter={level:-1,category:'',tag:'',query:'',page:0,order:'default',unseen:false};
  const number=i=>i<6?'ABCDEF'[i]:String(i+1).padStart(3,'0');
@@ -5260,10 +5801,12 @@ const Arena=(()=>{
  let mission=null;
  function snapshot(pausedFor){
   const src=el('#src');
-  return {id,lang,used:mission.used,done:mission.done,reason:mission.reason,pending:mission.pending,success:mission.success,hits:mission.hits,
+  const submissions=mission.retries??tasks.filter(t=>t.submit&&!t.done).map(t=>({src:t.src,lang:t.lang}));
+  return {id,lang,submissions,used:mission.used,done:mission.done,reason:mission.reason,pending:mission.pending,success:mission.success,hits:mission.hits,
    left:Math.max(0,until-Date.now()+pausedFor),drafts:{...mission.drafts,[lang]:src.value},
    stdin:el('#stdin').value,caret:[src.selectionStart,src.selectionEnd,src.selectionDirection],
    scroll:[src.scrollTop,src.scrollLeft,el('#reading').scrollTop],
+   selfTest:tasks.some(t=>t.id===selected&&!t.submit),
    output:busy?null:[el('#result-label').textContent,el('#result').textContent.slice(0,8000),el('#result-label').className]}
  }
  function challenge(level,saved=null){
@@ -5289,11 +5832,15 @@ const Arena=(()=>{
   if(saved.pending&&(!saved.left||Timing.reason())){
    // An on-time submission can be retried, with the exact same source only.
    mission.pending=mission.retry=true;
-   setBusy(true);busy=false;el('[data-oj=stop]').hidden=true;
+   mission.retries=saved.submissions?.length?saved.submissions:[{lang:saved.lang,src:saved.drafts[saved.lang]}];
+   controls();
    el('[data-oj=submit]').disabled=false;
    el('[data-oj=submit]').textContent='重新提交';
    result('判题中断','时间已到，仍可重新提交当时的代码。')
-  }else if(saved.output)result(...saved.output);
+  }else if(saved.pending&&saved.submissions?.length){
+   for(const task of saved.submissions)enqueue(true,task)
+  }else if(!saved.selfTest&&saved.output&&/^(AC|WA|CE|RE|TLE|MLE|OLE|ERR)(?: · |$)/.test(saved.output[0]))verdict(saved.output[0].split(' ')[0]);
+  else if(saved.output)result(...saved.output);
   else result('运行中断','代码已恢复，请重新运行或提交。');
   Timing.start();clock()
  }
@@ -5303,7 +5850,7 @@ const Arena=(()=>{
  function resume(elapsed){if(mission&&!mission.done)until+=elapsed}
  function drawPower(){
   el('#code-power').innerHTML=CodeStage.banner(mission);
-  const b=el('[data-oj=code-power]');if(b)b.disabled=busy
+  const b=el('[data-oj=code-power]');if(b)b.disabled=busy&&!mission.done
  }
  function usePower(){
   if(!mission||mission.done||mission.used||busy||paused)return;
@@ -5323,13 +5870,13 @@ const Arena=(()=>{
   Timing.stop();Timing.paint();mission.reason=reason;
   mission.done=true;mission.success=success;mission.hits=hits;mission.pending=false;
   clearInterval(interval);
-  if(busy){job++;Judge.stop()}
-  setBusy(true);el('[data-oj=stop]').hidden=true;
+  if(!success&&busy){job++;Judge.release();tasks=[];busy=false;el('#task-list').hidden=true}
+  controls();
   el('#remaining').classList.toggle('due',!success);
-  el('#remaining').textContent=success?hits+'/10 通过':'时间到';
+  el('#remaining').textContent=success?'已通关':'时间到';
   if(success){
    if(hits===10)saveWin();
-   result((hits===10?'AC':'技能通关')+' · '+hits+' / 10',hits===10?'全部用例通过！':'小猫已抵消一组错误。本次不计入题库 AC。','good');
+   verdict(hits===10?'AC':'WA');
    confetti(24)
   }else result(reason||'限时挑战结束','未在时限内通过本关。','bad');
   drawPower();window.scrollTo(0,0);Checkpoint.write()
@@ -5367,15 +5914,18 @@ const Arena=(()=>{
   ${mission?'<div id="code-power" class="oj-flex"></div>':''}
   <div class="columns">
    <section class="paper"><nav class="oj-tabs">${mission?'<strong>ACM 编程 · '+levels[level].name+' · '+(run.index+1)+' / '+Rules.part(3).count+' 题</strong><span>独立作答</span>':action('problem','题目','selected')+action('animate','动画题解')+action('reference','参考代码')}</nav><div id="reading"></div></section>
+   <div class="split split-columns" role="separator" tabindex="0" aria-label="题面与编辑器宽度" aria-orientation="vertical"></div>
    <section class="paper editor"><div class="oj-line editor-bar">
    <div class="switch">${action('py','Python 3')}${action('cpp','C++')}</div>
    ${action('reset','恢复模板','oj-btn')}</div>
    <div class="source"><div id="nums" aria-hidden="true"></div><div class="code-area"><pre id="paint" aria-hidden="true"></pre><textarea id="src" wrap="off" maxlength="50000" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="完整程序"></textarea></div></div>
+   <div role="separator" class="split split-console" tabindex="0" aria-label="调试面板高度" aria-orientation="horizontal"></div>
    <div class="oj-line commands"><small id="saved">草稿保存在本机</small><div class="oj-flex">${action('stop','停止','oj-btn')}${action('run','▷ 运行','oj-btn')}${action('submit','提交判题','oj-btn send')}</div></div>
    <div class="io-grid"><div><div class="oj-line"><b>标准输入</b>${action('sample','还原样例','linklike')}</div>
    <textarea aria-label="自测输入" id="stdin" spellcheck="false" maxlength="1200000"></textarea></div>
-   <div><div class="oj-line"><b id="result-label">运行结果</b></div><pre id="result" aria-live="polite">运行使用左侧输入，提交会检查全部 10 组数据。</pre></div></div>
-   <div class="fine"><button type="button" class="linklike" popovertarget="editor-keys">快捷键</button>　Ctrl + ' 运行 · Ctrl + Shift + Enter 提交 · 单组 3 秒 · C++ 无异常处理</div>
+   <div role="separator" class="split split-io" tabindex="0" aria-label="输入和结果面板比例" aria-orientation="vertical"></div>
+   <div class="output-pane"><div class="oj-line"><b id="result-label">运行结果</b><select id="task-list" aria-label="查看运行或提交任务" hidden></select></div><pre id="result" aria-live="polite">运行使用左侧输入，提交会检查全部 10 组数据。</pre></div></div>
+   <div class="fine"><button type="button" class="linklike" popovertarget="editor-keys">快捷键</button>　Ctrl + ' 运行 · Ctrl + Shift + Enter 提交 · 每个用例 ${Judge.caseMs/1000} 秒 · ${Judge.memoryFor(p)} MiB</div>
    <div id="editor-keys" popover aria-label="编辑器快捷键">
     <div class="oj-line"><strong>编辑器快捷键</strong><button type="button" class="oj-btn" popovertarget="editor-keys" popovertargetaction="hide">关闭</button></div>
     <dl>
@@ -5404,11 +5954,13 @@ const Arena=(()=>{
    if(e.isComposing||e.keyCode===229||e.altKey||!(e.ctrlKey||e.metaKey)||!e.target.matches('#src,#stdin'))return;
    const submit=e.shiftKey&&e.key==='Enter';
    if(submit||!e.shiftKey&&(e.key==="'"||e.code==='Quote')){
-    e.preventDefault();if(!busy&&!e.repeat)judge(submit)
+    e.preventDefault();if(!e.repeat)judge(submit)
    }
   };
-  el('#stdin').oninput=()=>{if(!busy)result('运行结果','输入已更改，请重新运行。')};
-  switchLang(lang);renderTab();setBusy(false);if(!restoring)restart();interval=setInterval(clock,250);window.scrollTo(0,0)
+  detachLayout=DeskLayout.attach(el('.desk'));
+  el('#task-list').onchange=e=>{selected=+e.target.value;displayTasks()};
+  el('#stdin').oninput=()=>{if(!tasks.length)result('运行结果','输入已更改，请重新运行。')};
+  switchLang(lang);renderTab();controls();if(!restoring)restart();interval=setInterval(clock,250);window.scrollTo(0,0)
  }
  function syncScroll(){
   const t=el('#src'),pre=el('#paint');
@@ -5425,11 +5977,11 @@ const Arena=(()=>{
   if(mission)mission.drafts[lang]=value;else save(draftKey(),value);
   lines();
   el('#saved').textContent=mission?'本局草稿':read(draftKey(),null)===value?'草稿已保存':'仅本次有效';
-  if(!busy)result('运行结果','代码已修改，请重新运行。')
+  if(!tasks.length)result('运行结果','代码已修改，请重新运行。')
  }
  function switchLang(l){
-  if(busy)return;
-  lang=l;save('acm-lang',lang);
+  if(mission?.done||mission?.retry)return;
+  lang=l;save('acm-lang',lang);Judge.warm(lang,Judge.memoryFor(p));
   for(const name of ['cpp','py'])el('[data-oj="'+name+'"]').classList.toggle('selected',name===lang);
   el('#src').value=mission?mission.drafts[lang]??program(p,lang):read(draftKey(),program(p,lang));lines();
   if(mission){
@@ -5437,7 +5989,7 @@ const Arena=(()=>{
    if(mission.used&&hero==='ember')showAid()
   }
   el('#src').scrollTop=0;
-  result('运行结果',mission?'在限时内提交并通过判题。可多次尝试，自测不计通关。':'运行使用自测输入。提交会检查 10 组数据。');
+  if(!tasks.length)result('运行结果',mission?'在限时内提交并通过判题。可多次尝试，自测不计通关。':'运行使用自测输入。提交会检查 10 组数据。');
  }
  function renderTab(){
   halt();
@@ -5447,7 +5999,7 @@ const Arena=(()=>{
    const ex=sample(p,p.example,p.param);
    r.innerHTML=`<div class="oj-flex meta-q"><span class="difficulty lv${p.level}">${levels[p.level].name} ${p.rating}</span>${p.tags.map(t=>'<b># '+esc(t)+'</b>').join('')}</div>
    ${mission?'<div id="code-aid"></div>':''}${Statement.render(p,ex,!mission)}
-   <p class="fine">提交时按空白分隔比较输出，共 10 组数据。难度分为本站估算。</p>`
+   <p class="fine">每个用例限时 ${Judge.caseMs/1000} 秒，内存上限 ${Judge.memoryFor(p)} MiB。编译不计时。提交按空白分隔比较输出。难度分为本站估算。</p>`
   }else if(tab==='reference'){
    if(!['cpp','py'].includes(referenceLang))referenceLang=lang;
    r.innerHTML=`<div class="oj-line reference-tools">
@@ -5530,59 +6082,107 @@ const Arena=(()=>{
   arr=a;arg=k;error.textContent='';buildTrace()
  }
  function result(label,text,style=''){
+  el('#result').toggleAttribute('data-verdict',text===Judge.verdicts[label]);
   el('#result-label').textContent=label;el('#result-label').className=style;
   el('#result').textContent=text;el('#result').scrollTop=0
  }
- function setBusy(value){
-  busy=value;
-  const power=el('[data-oj=code-power]');if(power)power.disabled=value;
-  for(const node of document.querySelectorAll('.editor-bar button,[data-oj=run],[data-oj=submit],[data-oj=sample]'))node.disabled=value;
-  el('#src').readOnly=el('#stdin').readOnly=value;el('[data-oj=stop]').hidden=!value
+ function controls(){
+  busy=tasks.some(t=>!t.done);
+  const locked=!!(mission?.done||mission?.retry);
+  el('.editor').setAttribute('aria-busy',String(busy));
+  const power=el('[data-oj=code-power]');if(power)power.disabled=busy||locked;
+  for(const node of document.querySelectorAll('.editor-bar button,[data-oj=run],[data-oj=submit],[data-oj=sample]'))node.disabled=locked;
+  el('#src').readOnly=el('#stdin').readOnly=locked;
+  el('[data-oj=stop]').hidden=!tasks.some(t=>t.id===selected&&!t.done)
  }
  function normalize(text){return text.trim().split(/\s+/).join(' ')}
- async function judge(submit){
-  if(busy||paused||mission?.done)return;
-  const submittedAt=Date.now();
-  const retry=mission?.retry;
-  if(retry&&!submit)return;
-  if(mission&&(submittedAt>=until||Timing.reason())&&!retry){clock();return}
+ function verdict(kind){
+  result(kind,Judge.verdicts[kind],kind==='AC'?'good':'bad')
+ }
+ function displayTasks(){
+  const list=el('#task-list');
+  list.hidden=!tasks.length;
+  let option=0;
+  for(const t of tasks){
+   const item=list.options[option++]||list.appendChild(document.createElement('option'));
+   const title='#'+t.id+' '+(t.lang==='py'?'Py':'C++')+' '+(t.submit?'提交':'运行')+' · '+(t.kind||t.status);
+   if(item.text!==title){item.text=title;item.value=t.id}
+  }
+  list.length=option;list.value=String(selected);
+  controls();
+  const task=tasks.find(t=>t.id===selected);
+  if(!task)return;
+  if(task.submit&&task.done)verdict(task.kind);
+  else if(task.done)result(...task.view);
+  else result(task.submit?'判题中':'自测中',task.status+'…')
+ }
+ function judge(submit){
+  if(paused||mission?.done)return;
+  if(mission?.retry){
+   if(!submit)return;
+   const saved=mission.retries;
+   mission.retry=false;mission.retries=null;
+   el('[data-oj=submit]').textContent='提交判题';
+   for(const copy of saved)enqueue(true,copy);
+   return
+  }
+  if(mission&&(Date.now()>=until||Timing.reason())){clock();return}
   const src=el('#src').value;
-  if(!src.trim()||src.length>50000){result('代码长度有误','请输入 1 到 50000 个字符的完整程序。','bad');return}
-  const own=++job,inTime=retry||submittedAt<=until,tests=submit?cases(id):[{input:el('#stdin').value}];
-  if(mission){Timing.sync();mission.retry=false;mission.pending=submit;Checkpoint.write()}
-  setBusy(true);
-  const res=await Judge.run(lang,src,tests.map(t=>t.input), (state,i)=>{
-   if(job!==own)return;
-   const msg=state==='load'?'正在加载本地运行环境…':state==='compile'?'编译中…':'执行用例 '+(i+1)+' / '+tests.length;
-   result(msg,'可以随时点击停止。')
-  });
-  if(job!==own)return;
+  if(!src.trim()||src.length>50000){
+   if(submit)verdict('CE');else result('代码长度有误','请输入 1 到 50000 个字符的完整程序。','bad');
+   return
+  }
+  enqueue(submit,{src,lang,input:submit?null:el('#stdin').value})
+ }
+ async function enqueue(submit,copy){
+  // Keep immutable strings from this click. Later edits never feed a pending job.
+  const context=job,problem=p;
+  const t={...copy,id:++serial,submit,status:'排队中',done:false,inTime:!!mission||Date.now()<=until};
+  tasks.push(t);selected=t.id;
+  if(mission){Timing.sync();if(submit)mission.pending=true}
+  displayTasks();if(mission)Checkpoint.write();
+  const tests=submit?cases(id):null;
+  const status={queued:'排队中',load:'加载环境',compile:'编译中',execute:submit?'评测中':'运行中'};
+  let res;
+  try{
+   t.promise=Judge.run(t.lang,t.src,submit?tests.map(c=>c.input):[t.input],stage=>{
+    if(context!==job||t.done||t.status===status[stage])return;
+    t.status=status[stage]||'处理中';displayTasks()
+   },submit?tests.map(c=>c.output):undefined,mission?.used&&hero==='cat',Judge.memoryFor(problem));
+   res=await t.promise
+  }catch{res={kind:'ERR'}}
+  if(context!==job)return;
   if(mission)Timing.sync();
-  setBusy(false);
-  if(mission){mission.pending=false;queueMicrotask(()=>Checkpoint.write())}
-  if(res.error){
-   const descriptions={CE:'编译错误',RE:'运行错误',TLE:'运行超时',ERR:'环境异常',STOP:'已停止'};
-   result(res.kind+' · '+descriptions[res.kind],res.error,'bad');return
-  }
-  if(!submit){
-   const text=res.outputs[0],ex=sample(p,p.example,p.param);
-   const match=normalize(ex.input)===normalize(tests[0].input);
-   result(match?(normalize(text)===normalize(ex.output)?'样例通过':'样例不符'):'标准输出',text||'（无输出）',match?(normalize(text)===normalize(ex.output)?'good':'bad'):'');return
-  }
-  const clip=s=>s.length>600?s.slice(0,580)+'…（截断）\n':s;
-  const checks=tests.map((t,i)=>normalize(t.output)===normalize(res.outputs[i]));
-  const fail=checks.indexOf(false),hits=checks.filter(Boolean).length;
-  if(mission){
-   mission.hits=Math.max(hits,mission.hits);
-   if(inTime&&CodeStage.qualifies(checks,mission.used&&hero==='cat')){seal(true,hits);return}
-   if(Date.now()>=until){clock();return}
-  }
-  if(fail>=0){
-   result('WA · '+hits+' / '+tests.length,'第 '+(fail+1)+' 组未通过\n输入\n'+clip(tests[fail].input)+'期望输出\n'+clip(tests[fail].output)+'\n实际输出\n'+clip(res.outputs[fail]||'（无输出）'),'bad')
+  t.done=true;t.status='完成';t.promise=null;
+  let wins=false,hits=0;
+  if(submit){
+   t.kind=Judge.verdicts[res.kind]?res.kind:'ERR';
+   hits=t.kind==='AC'?10:res.assisted?9:0;
+   wins=mission&&!mission.done&&hits>0
+  }else if(res.kind){
+   t.kind=res.kind;
+   t.view=[res.kind,res.error||Judge.verdicts[res.kind],'bad']
   }else{
-   const completed=saveWin();
-   result('AC · '+tests.length+' / '+tests.length,(inTime?'限时内提交成功！':'超时练习通过！')+'\n已通过 '+completed+' / '+problems.length+' 题，可返回题单继续。','good');
-   clearInterval(interval);el('#remaining').textContent=inTime?'已通过':'练习通过';confetti(32);jumpUntil=performance.now()+600
+   const text=res.outputs[0],ex=sample(problem,problem.example,problem.param);
+   const match=normalize(ex.input)===normalize(t.input),pass=normalize(text)===normalize(ex.output);
+   t.status=match?(pass?'样例通过':'样例不符'):'标准输出';
+   t.view=[t.status,text||'（无输出）',match?(pass?'good':'bad'):'']
+  }
+  delete t.src;delete t.input;
+  // Keep recent verdicts, including a selected older result. Never evict active jobs.
+  const finished=tasks.filter(x=>x.done&&x.id!==selected);
+  if(finished.length>15)tasks=tasks.filter(x=>x!==finished[0]);
+  if(mission&&!mission.done){
+   mission.pending=tasks.some(x=>x.submit&&!x.done);
+   if(wins){selected=t.id;displayTasks();seal(true,hits);return}
+  }
+  displayTasks();
+  if(mission){
+   if(!mission.done)clock();
+   Checkpoint.write()
+  }else if(t.kind==='AC'){
+   saveWin();clearInterval(interval);el('#remaining').textContent=t.inTime?'已通过':'练习通过';
+   confetti(32);jumpUntil=performance.now()+600
   }
  }
  async function copyReference(){
@@ -5603,12 +6203,13 @@ const Arena=(()=>{
   status.textContent=ok?'已复制参考代码':'请选中代码手动复制'
  }
  async function handle(key){
+  if(key==='stop')return tasks.find(t=>t.id===selected)?.promise?.cancel?.();
   if(mission){
    if(key==='advance')return advance();
    if(mission.done||paused)return;
    if(key==='code-power')return usePower();
    if(key==='show-aid')return showAid();
-   if(!['cpp','py','run','submit','stop','sample','reset'].includes(key))return
+   if(!['cpp','py','run','submit','sample','reset'].includes(key))return
   }
   if(key.startsWith('guess-')){
    halt();const next=trace[frame+1],answer=next.v[next.cursor];
@@ -5638,7 +6239,6 @@ const Arena=(()=>{
    case 'copy':await copyReference();break;
    case 'sample':el('#stdin').value=sample(p,p.example,p.param).input;el('#stdin').oninput();break;
    case 'run':case 'submit':judge(key==='submit');break;
-   case 'stop':Judge.stop();break;
    case 'nextframe':case 'prev':halt();frame+=key==='prev'?-1:1;draw();break;
    case 'restore':arr=p.example.slice();arg=p.param;renderTab();break;
    case 'update':update();break;
@@ -5651,7 +6251,7 @@ const Arena=(()=>{
   }
  }
  app.addEventListener('click',e=>{const btn=e.target.closest('[data-oj]');if(btn&&!btn.disabled)handle(btn.dataset.oj)});
- return {lobby,challenge,resume,leave,snapshot,active:()=>mission&&!mission.done,waiting:()=>busy||mission?.retry}
+ return {lobby,challenge,resume,leave,snapshot,active:()=>mission&&!mission.done,waiting:()=>!!mission?.retry}
 })();
 
 </script>

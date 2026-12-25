@@ -28,11 +28,11 @@ const url=require('node:url').pathToFileURL(require('node:path').resolve('index.
   await hit('py');await src.fill(py);await hit('ref-cpp');
   assert((await solution.textContent()).includes('int main()'));assert.equal(await src.inputValue(),py);
   console.log('independent references, copy, drafts and responsive layout OK');
-  const done=()=>p.waitForFunction(()=>!document.querySelector('[data-oj=submit]').disabled,null,{timeout:78000});
+  const done=()=>p.waitForFunction(()=>document.querySelector('.editor').getAttribute('aria-busy')==='false',null,{timeout:78000});
   await src.focus();await press("Control+'");await done();
   assert((await p.innerText('#result-label')).includes('样例通过'));
   await press('Control+Shift+Enter');await done();
-  assert((await p.innerText('#result-label')).includes('AC · 10 / 10'));
+  assert((await p.innerText('#result-label'))==='AC');
   await p.reload();await p.click('[data-act=acm]');await p.fill('#search-q','028');await hit('open-27');
   await hit('reference');assert.equal(await p.innerText('.reference-tools .selected'),'C++');
   assert.equal(await p.innerText('.editor-bar .selected'),'Python 3');

@@ -155,8 +155,7 @@ const Timing=(()=>{
  }
  function sync(){
   if(mark===null||!run?.time)return;
-  // The competition deadline still applies while the compiler runs. Report
-  // only time in which the player could work on the answer.
+  // Players can keep editing while tasks run. Exclude only a locked retry.
   const now=performance.now(),t=run.time,actual=phase==='acm'&&Arena.waiting()?0:now-mark;
   const used=Math.max(0,now-Math.max(mark,timer?.hold||0));
   const counted=Math.max(0,actual-Math.max(0,used-Math.min(t.stageLeft,t.totalLeft)));

@@ -195,12 +195,7 @@ ${arg?'n, '+arg+' = map(int, input().split())':'n = int(input())'}
 a = list(map(int, input().split()))
 
 ${answer?p.py:'# 在这里编写算法，用 print 输出结果\n'}`;
-  return `#include <iostream>
-#include <vector>
-#include <algorithm>
-#include <numeric>
-#include <ranges>
-#include <cstdlib>
+  return `#include <bits/stdc++.h>
 using namespace std;
 
 int main() {

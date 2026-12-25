@@ -4,15 +4,15 @@ const Arena=(()=>{
  const durations=[10,15,20];
  let editor;
  let referenceLang=read('acm-reference-lang',null);
- let id,p,lang=read('acm-lang','py'),interval,playback,until,minutes,tab,trace,frame,arr,arg,job=0,busy=false;
+ let id,p,lang=read('acm-lang','py'),interval,playback,until,minutes,tab,trace,frame,arr,arg,job=0,busy=false,serial=0,selected=0,tasks=[],detachLayout;
  if(!['py','cpp'].includes(lang))lang='py';
  const el=selector=>document.querySelector(selector);
  const draftKey=()=>'code-'+id+'-'+lang;
  const action=(act,title,cls='')=>`<button type="button" class="${cls}" data-oj="${act}">${title}</button>`;
  const esc=escapeHTML;
  function dispose(){
-  editor=null;
-  clearInterval(interval);clearInterval(playback);job++;busy=false;Judge.stop()
+  detachLayout?.();detachLayout=null;editor=null;tasks=[];selected=0;serial=0;
+  clearInterval(interval);clearInterval(playback);job++;busy=false;Judge.release()
  }
  const filter={level:-1,category:'',tag:'',query:'',page:0,order:'default',unseen:false};
  const number=i=>i<6?'ABCDEF'[i]:String(i+1).padStart(3,'0');
@@ -80,10 +80,12 @@ const Arena=(()=>{
  let mission=null;
  function snapshot(pausedFor){
   const src=el('#src');
-  return {id,lang,used:mission.used,done:mission.done,reason:mission.reason,pending:mission.pending,success:mission.success,hits:mission.hits,
+  const submissions=mission.retries??tasks.filter(t=>t.submit&&!t.done).map(t=>({src:t.src,lang:t.lang}));
+  return {id,lang,submissions,used:mission.used,done:mission.done,reason:mission.reason,pending:mission.pending,success:mission.success,hits:mission.hits,
    left:Math.max(0,until-Date.now()+pausedFor),drafts:{...mission.drafts,[lang]:src.value},
    stdin:el('#stdin').value,caret:[src.selectionStart,src.selectionEnd,src.selectionDirection],
    scroll:[src.scrollTop,src.scrollLeft,el('#reading').scrollTop],
+   selfTest:tasks.some(t=>t.id===selected&&!t.submit),
    output:busy?null:[el('#result-label').textContent,el('#result').textContent.slice(0,8000),el('#result-label').className]}
  }
  function challenge(level,saved=null){
@@ -109,11 +111,15 @@ const Arena=(()=>{
   if(saved.pending&&(!saved.left||Timing.reason())){
    // An on-time submission can be retried, with the exact same source only.
    mission.pending=mission.retry=true;
-   setBusy(true);busy=false;el('[data-oj=stop]').hidden=true;
+   mission.retries=saved.submissions?.length?saved.submissions:[{lang:saved.lang,src:saved.drafts[saved.lang]}];
+   controls();
    el('[data-oj=submit]').disabled=false;
    el('[data-oj=submit]').textContent='重新提交';
    result('判题中断','时间已到，仍可重新提交当时的代码。')
-  }else if(saved.output)result(...saved.output);
+  }else if(saved.pending&&saved.submissions?.length){
+   for(const task of saved.submissions)enqueue(true,task)
+  }else if(!saved.selfTest&&saved.output&&/^(AC|WA|CE|RE|TLE|MLE|OLE|ERR)(?: · |$)/.test(saved.output[0]))verdict(saved.output[0].split(' ')[0]);
+  else if(saved.output)result(...saved.output);
   else result('运行中断','代码已恢复，请重新运行或提交。');
   Timing.start();clock()
  }
@@ -123,7 +129,7 @@ const Arena=(()=>{
  function resume(elapsed){if(mission&&!mission.done)until+=elapsed}
  function drawPower(){
   el('#code-power').innerHTML=CodeStage.banner(mission);
-  const b=el('[data-oj=code-power]');if(b)b.disabled=busy
+  const b=el('[data-oj=code-power]');if(b)b.disabled=busy&&!mission.done
  }
  function usePower(){
   if(!mission||mission.done||mission.used||busy||paused)return;
@@ -143,13 +149,13 @@ const Arena=(()=>{
   Timing.stop();Timing.paint();mission.reason=reason;
   mission.done=true;mission.success=success;mission.hits=hits;mission.pending=false;
   clearInterval(interval);
-  if(busy){job++;Judge.stop()}
-  setBusy(true);el('[data-oj=stop]').hidden=true;
+  if(!success&&busy){job++;Judge.release();tasks=[];busy=false;el('#task-list').hidden=true}
+  controls();
   el('#remaining').classList.toggle('due',!success);
-  el('#remaining').textContent=success?hits+'/10 通过':'时间到';
+  el('#remaining').textContent=success?'已通关':'时间到';
   if(success){
    if(hits===10)saveWin();
-   result((hits===10?'AC':'技能通关')+' · '+hits+' / 10',hits===10?'全部用例通过！':'小猫已抵消一组错误。本次不计入题库 AC。','good');
+   verdict(hits===10?'AC':'WA');
    confetti(24)
   }else result(reason||'限时挑战结束','未在时限内通过本关。','bad');
   drawPower();window.scrollTo(0,0);Checkpoint.write()
@@ -187,15 +193,18 @@ const Arena=(()=>{
   ${mission?'<div id="code-power" class="oj-flex"></div>':''}
   <div class="columns">
    <section class="paper"><nav class="oj-tabs">${mission?'<strong>ACM 编程 · '+levels[level].name+' · '+(run.index+1)+' / '+Rules.part(3).count+' 题</strong><span>独立作答</span>':action('problem','题目','selected')+action('animate','动画题解')+action('reference','参考代码')}</nav><div id="reading"></div></section>
+   <div class="split split-columns" role="separator" tabindex="0" aria-label="题面与编辑器宽度" aria-orientation="vertical"></div>
    <section class="paper editor"><div class="oj-line editor-bar">
    <div class="switch">${action('py','Python 3')}${action('cpp','C++')}</div>
    ${action('reset','恢复模板','oj-btn')}</div>
    <div class="source"><div id="nums" aria-hidden="true"></div><div class="code-area"><pre id="paint" aria-hidden="true"></pre><textarea id="src" wrap="off" maxlength="50000" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="完整程序"></textarea></div></div>
+   <div role="separator" class="split split-console" tabindex="0" aria-label="调试面板高度" aria-orientation="horizontal"></div>
    <div class="oj-line commands"><small id="saved">草稿保存在本机</small><div class="oj-flex">${action('stop','停止','oj-btn')}${action('run','▷ 运行','oj-btn')}${action('submit','提交判题','oj-btn send')}</div></div>
    <div class="io-grid"><div><div class="oj-line"><b>标准输入</b>${action('sample','还原样例','linklike')}</div>
    <textarea aria-label="自测输入" id="stdin" spellcheck="false" maxlength="1200000"></textarea></div>
-   <div><div class="oj-line"><b id="result-label">运行结果</b></div><pre id="result" aria-live="polite">运行使用左侧输入，提交会检查全部 10 组数据。</pre></div></div>
-   <div class="fine"><button type="button" class="linklike" popovertarget="editor-keys">快捷键</button>　Ctrl + ' 运行 · Ctrl + Shift + Enter 提交 · 单组 3 秒 · C++ 无异常处理</div>
+   <div role="separator" class="split split-io" tabindex="0" aria-label="输入和结果面板比例" aria-orientation="vertical"></div>
+   <div class="output-pane"><div class="oj-line"><b id="result-label">运行结果</b><select id="task-list" aria-label="查看运行或提交任务" hidden></select></div><pre id="result" aria-live="polite">运行使用左侧输入，提交会检查全部 10 组数据。</pre></div></div>
+   <div class="fine"><button type="button" class="linklike" popovertarget="editor-keys">快捷键</button>　Ctrl + ' 运行 · Ctrl + Shift + Enter 提交 · 每个用例 ${Judge.caseMs/1000} 秒 · ${Judge.memoryFor(p)} MiB</div>
    <div id="editor-keys" popover aria-label="编辑器快捷键">
     <div class="oj-line"><strong>编辑器快捷键</strong><button type="button" class="oj-btn" popovertarget="editor-keys" popovertargetaction="hide">关闭</button></div>
     <dl>
@@ -224,11 +233,13 @@ const Arena=(()=>{
    if(e.isComposing||e.keyCode===229||e.altKey||!(e.ctrlKey||e.metaKey)||!e.target.matches('#src,#stdin'))return;
    const submit=e.shiftKey&&e.key==='Enter';
    if(submit||!e.shiftKey&&(e.key==="'"||e.code==='Quote')){
-    e.preventDefault();if(!busy&&!e.repeat)judge(submit)
+    e.preventDefault();if(!e.repeat)judge(submit)
    }
   };
-  el('#stdin').oninput=()=>{if(!busy)result('运行结果','输入已更改，请重新运行。')};
-  switchLang(lang);renderTab();setBusy(false);if(!restoring)restart();interval=setInterval(clock,250);window.scrollTo(0,0)
+  detachLayout=DeskLayout.attach(el('.desk'));
+  el('#task-list').onchange=e=>{selected=+e.target.value;displayTasks()};
+  el('#stdin').oninput=()=>{if(!tasks.length)result('运行结果','输入已更改，请重新运行。')};
+  switchLang(lang);renderTab();controls();if(!restoring)restart();interval=setInterval(clock,250);window.scrollTo(0,0)
  }
  function syncScroll(){
   const t=el('#src'),pre=el('#paint');
@@ -245,11 +256,11 @@ const Arena=(()=>{
   if(mission)mission.drafts[lang]=value;else save(draftKey(),value);
   lines();
   el('#saved').textContent=mission?'本局草稿':read(draftKey(),null)===value?'草稿已保存':'仅本次有效';
-  if(!busy)result('运行结果','代码已修改，请重新运行。')
+  if(!tasks.length)result('运行结果','代码已修改，请重新运行。')
  }
  function switchLang(l){
-  if(busy)return;
-  lang=l;save('acm-lang',lang);
+  if(mission?.done||mission?.retry)return;
+  lang=l;save('acm-lang',lang);Judge.warm(lang,Judge.memoryFor(p));
   for(const name of ['cpp','py'])el('[data-oj="'+name+'"]').classList.toggle('selected',name===lang);
   el('#src').value=mission?mission.drafts[lang]??program(p,lang):read(draftKey(),program(p,lang));lines();
   if(mission){
@@ -257,7 +268,7 @@ const Arena=(()=>{
    if(mission.used&&hero==='ember')showAid()
   }
   el('#src').scrollTop=0;
-  result('运行结果',mission?'在限时内提交并通过判题。可多次尝试，自测不计通关。':'运行使用自测输入。提交会检查 10 组数据。');
+  if(!tasks.length)result('运行结果',mission?'在限时内提交并通过判题。可多次尝试，自测不计通关。':'运行使用自测输入。提交会检查 10 组数据。');
  }
  function renderTab(){
   halt();
@@ -267,7 +278,7 @@ const Arena=(()=>{
    const ex=sample(p,p.example,p.param);
    r.innerHTML=`<div class="oj-flex meta-q"><span class="difficulty lv${p.level}">${levels[p.level].name} ${p.rating}</span>${p.tags.map(t=>'<b># '+esc(t)+'</b>').join('')}</div>
    ${mission?'<div id="code-aid"></div>':''}${Statement.render(p,ex,!mission)}
-   <p class="fine">提交时按空白分隔比较输出，共 10 组数据。难度分为本站估算。</p>`
+   <p class="fine">每个用例限时 ${Judge.caseMs/1000} 秒，内存上限 ${Judge.memoryFor(p)} MiB。编译不计时。提交按空白分隔比较输出。难度分为本站估算。</p>`
   }else if(tab==='reference'){
    if(!['cpp','py'].includes(referenceLang))referenceLang=lang;
    r.innerHTML=`<div class="oj-line reference-tools">
@@ -350,59 +361,107 @@ const Arena=(()=>{
   arr=a;arg=k;error.textContent='';buildTrace()
  }
  function result(label,text,style=''){
+  el('#result').toggleAttribute('data-verdict',text===Judge.verdicts[label]);
   el('#result-label').textContent=label;el('#result-label').className=style;
   el('#result').textContent=text;el('#result').scrollTop=0
  }
- function setBusy(value){
-  busy=value;
-  const power=el('[data-oj=code-power]');if(power)power.disabled=value;
-  for(const node of document.querySelectorAll('.editor-bar button,[data-oj=run],[data-oj=submit],[data-oj=sample]'))node.disabled=value;
-  el('#src').readOnly=el('#stdin').readOnly=value;el('[data-oj=stop]').hidden=!value
+ function controls(){
+  busy=tasks.some(t=>!t.done);
+  const locked=!!(mission?.done||mission?.retry);
+  el('.editor').setAttribute('aria-busy',String(busy));
+  const power=el('[data-oj=code-power]');if(power)power.disabled=busy||locked;
+  for(const node of document.querySelectorAll('.editor-bar button,[data-oj=run],[data-oj=submit],[data-oj=sample]'))node.disabled=locked;
+  el('#src').readOnly=el('#stdin').readOnly=locked;
+  el('[data-oj=stop]').hidden=!tasks.some(t=>t.id===selected&&!t.done)
  }
  function normalize(text){return text.trim().split(/\s+/).join(' ')}
- async function judge(submit){
-  if(busy||paused||mission?.done)return;
-  const submittedAt=Date.now();
-  const retry=mission?.retry;
-  if(retry&&!submit)return;
-  if(mission&&(submittedAt>=until||Timing.reason())&&!retry){clock();return}
+ function verdict(kind){
+  result(kind,Judge.verdicts[kind],kind==='AC'?'good':'bad')
+ }
+ function displayTasks(){
+  const list=el('#task-list');
+  list.hidden=!tasks.length;
+  let option=0;
+  for(const t of tasks){
+   const item=list.options[option++]||list.appendChild(document.createElement('option'));
+   const title='#'+t.id+' '+(t.lang==='py'?'Py':'C++')+' '+(t.submit?'提交':'运行')+' · '+(t.kind||t.status);
+   if(item.text!==title){item.text=title;item.value=t.id}
+  }
+  list.length=option;list.value=String(selected);
+  controls();
+  const task=tasks.find(t=>t.id===selected);
+  if(!task)return;
+  if(task.submit&&task.done)verdict(task.kind);
+  else if(task.done)result(...task.view);
+  else result(task.submit?'判题中':'自测中',task.status+'…')
+ }
+ function judge(submit){
+  if(paused||mission?.done)return;
+  if(mission?.retry){
+   if(!submit)return;
+   const saved=mission.retries;
+   mission.retry=false;mission.retries=null;
+   el('[data-oj=submit]').textContent='提交判题';
+   for(const copy of saved)enqueue(true,copy);
+   return
+  }
+  if(mission&&(Date.now()>=until||Timing.reason())){clock();return}
   const src=el('#src').value;
-  if(!src.trim()||src.length>50000){result('代码长度有误','请输入 1 到 50000 个字符的完整程序。','bad');return}
-  const own=++job,inTime=retry||submittedAt<=until,tests=submit?cases(id):[{input:el('#stdin').value}];
-  if(mission){Timing.sync();mission.retry=false;mission.pending=submit;Checkpoint.write()}
-  setBusy(true);
-  const res=await Judge.run(lang,src,tests.map(t=>t.input), (state,i)=>{
-   if(job!==own)return;
-   const msg=state==='load'?'正在加载本地运行环境…':state==='compile'?'编译中…':'执行用例 '+(i+1)+' / '+tests.length;
-   result(msg,'可以随时点击停止。')
-  });
-  if(job!==own)return;
+  if(!src.trim()||src.length>50000){
+   if(submit)verdict('CE');else result('代码长度有误','请输入 1 到 50000 个字符的完整程序。','bad');
+   return
+  }
+  enqueue(submit,{src,lang,input:submit?null:el('#stdin').value})
+ }
+ async function enqueue(submit,copy){
+  // Keep immutable strings from this click. Later edits never feed a pending job.
+  const context=job,problem=p;
+  const t={...copy,id:++serial,submit,status:'排队中',done:false,inTime:!!mission||Date.now()<=until};
+  tasks.push(t);selected=t.id;
+  if(mission){Timing.sync();if(submit)mission.pending=true}
+  displayTasks();if(mission)Checkpoint.write();
+  const tests=submit?cases(id):null;
+  const status={queued:'排队中',load:'加载环境',compile:'编译中',execute:submit?'评测中':'运行中'};
+  let res;
+  try{
+   t.promise=Judge.run(t.lang,t.src,submit?tests.map(c=>c.input):[t.input],stage=>{
+    if(context!==job||t.done||t.status===status[stage])return;
+    t.status=status[stage]||'处理中';displayTasks()
+   },submit?tests.map(c=>c.output):undefined,mission?.used&&hero==='cat',Judge.memoryFor(problem));
+   res=await t.promise
+  }catch{res={kind:'ERR'}}
+  if(context!==job)return;
   if(mission)Timing.sync();
-  setBusy(false);
-  if(mission){mission.pending=false;queueMicrotask(()=>Checkpoint.write())}
-  if(res.error){
-   const descriptions={CE:'编译错误',RE:'运行错误',TLE:'运行超时',ERR:'环境异常',STOP:'已停止'};
-   result(res.kind+' · '+descriptions[res.kind],res.error,'bad');return
-  }
-  if(!submit){
-   const text=res.outputs[0],ex=sample(p,p.example,p.param);
-   const match=normalize(ex.input)===normalize(tests[0].input);
-   result(match?(normalize(text)===normalize(ex.output)?'样例通过':'样例不符'):'标准输出',text||'（无输出）',match?(normalize(text)===normalize(ex.output)?'good':'bad'):'');return
-  }
-  const clip=s=>s.length>600?s.slice(0,580)+'…（截断）\n':s;
-  const checks=tests.map((t,i)=>normalize(t.output)===normalize(res.outputs[i]));
-  const fail=checks.indexOf(false),hits=checks.filter(Boolean).length;
-  if(mission){
-   mission.hits=Math.max(hits,mission.hits);
-   if(inTime&&CodeStage.qualifies(checks,mission.used&&hero==='cat')){seal(true,hits);return}
-   if(Date.now()>=until){clock();return}
-  }
-  if(fail>=0){
-   result('WA · '+hits+' / '+tests.length,'第 '+(fail+1)+' 组未通过\n输入\n'+clip(tests[fail].input)+'期望输出\n'+clip(tests[fail].output)+'\n实际输出\n'+clip(res.outputs[fail]||'（无输出）'),'bad')
+  t.done=true;t.status='完成';t.promise=null;
+  let wins=false,hits=0;
+  if(submit){
+   t.kind=Judge.verdicts[res.kind]?res.kind:'ERR';
+   hits=t.kind==='AC'?10:res.assisted?9:0;
+   wins=mission&&!mission.done&&hits>0
+  }else if(res.kind){
+   t.kind=res.kind;
+   t.view=[res.kind,res.error||Judge.verdicts[res.kind],'bad']
   }else{
-   const completed=saveWin();
-   result('AC · '+tests.length+' / '+tests.length,(inTime?'限时内提交成功！':'超时练习通过！')+'\n已通过 '+completed+' / '+problems.length+' 题，可返回题单继续。','good');
-   clearInterval(interval);el('#remaining').textContent=inTime?'已通过':'练习通过';confetti(32);jumpUntil=performance.now()+600
+   const text=res.outputs[0],ex=sample(problem,problem.example,problem.param);
+   const match=normalize(ex.input)===normalize(t.input),pass=normalize(text)===normalize(ex.output);
+   t.status=match?(pass?'样例通过':'样例不符'):'标准输出';
+   t.view=[t.status,text||'（无输出）',match?(pass?'good':'bad'):'']
+  }
+  delete t.src;delete t.input;
+  // Keep recent verdicts, including a selected older result. Never evict active jobs.
+  const finished=tasks.filter(x=>x.done&&x.id!==selected);
+  if(finished.length>15)tasks=tasks.filter(x=>x!==finished[0]);
+  if(mission&&!mission.done){
+   mission.pending=tasks.some(x=>x.submit&&!x.done);
+   if(wins){selected=t.id;displayTasks();seal(true,hits);return}
+  }
+  displayTasks();
+  if(mission){
+   if(!mission.done)clock();
+   Checkpoint.write()
+  }else if(t.kind==='AC'){
+   saveWin();clearInterval(interval);el('#remaining').textContent=t.inTime?'已通过':'练习通过';
+   confetti(32);jumpUntil=performance.now()+600
   }
  }
  async function copyReference(){
@@ -423,12 +482,13 @@ const Arena=(()=>{
   status.textContent=ok?'已复制参考代码':'请选中代码手动复制'
  }
  async function handle(key){
+  if(key==='stop')return tasks.find(t=>t.id===selected)?.promise?.cancel?.();
   if(mission){
    if(key==='advance')return advance();
    if(mission.done||paused)return;
    if(key==='code-power')return usePower();
    if(key==='show-aid')return showAid();
-   if(!['cpp','py','run','submit','stop','sample','reset'].includes(key))return
+   if(!['cpp','py','run','submit','sample','reset'].includes(key))return
   }
   if(key.startsWith('guess-')){
    halt();const next=trace[frame+1],answer=next.v[next.cursor];
@@ -458,7 +518,6 @@ const Arena=(()=>{
    case 'copy':await copyReference();break;
    case 'sample':el('#stdin').value=sample(p,p.example,p.param).input;el('#stdin').oninput();break;
    case 'run':case 'submit':judge(key==='submit');break;
-   case 'stop':Judge.stop();break;
    case 'nextframe':case 'prev':halt();frame+=key==='prev'?-1:1;draw();break;
    case 'restore':arr=p.example.slice();arg=p.param;renderTab();break;
    case 'update':update();break;
@@ -471,5 +530,5 @@ const Arena=(()=>{
   }
  }
  app.addEventListener('click',e=>{const btn=e.target.closest('[data-oj]');if(btn&&!btn.disabled)handle(btn.dataset.oj)});
- return {lobby,challenge,resume,leave,snapshot,active:()=>mission&&!mission.done,waiting:()=>busy||mission?.retry}
+ return {lobby,challenge,resume,leave,snapshot,active:()=>mission&&!mission.done,waiting:()=>!!mission?.retry}
 })();

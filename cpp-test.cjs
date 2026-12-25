@@ -30,8 +30,8 @@ int main() {
   await p.click('[data-oj=cpp]');
   await p.fill('#src',source);
   await p.click('[data-oj=submit]');
-  await p.waitForFunction(()=>document.querySelector('[data-oj=advance]')||!document.querySelector('[data-oj=submit]').disabled,null,{timeout:95000});
-  assert.match(await p.textContent('#result-label'),/^AC · 10 \/ 10/,await p.textContent('#result'));
+  await p.waitForFunction(()=>document.querySelector('[data-oj=advance]')||document.querySelector('.editor').getAttribute('aria-busy')==='false',null,{timeout:95000});
+  assert.match(await p.textContent('#result-label'),/^AC$/,await p.textContent('#result'));
   await p.screenshot({path:'preview/cpp-ranges.png'});
   console.log('151: views::reverse 10/10');
   const feature=await p.evaluate(src=>Judge.run('cpp',src,['']),String.raw`#include <ranges>

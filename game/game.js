@@ -8,8 +8,6 @@ function shuffle(list){
  for(let i=out.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
  return out;
 }
-function read(key,def){try{return JSON.parse(localStorage.getItem('brain-quest-v1-'+key))??def}catch{return def}}
-function save(key,value){try{localStorage.setItem('brain-quest-v1-'+key,JSON.stringify(value))}catch{}}
 let best=read('best',0),mode=read('mode',0),mistakes=read('wrong',[]);
 if(read('legacy-score',null)===null)save('legacy-score',best);
 let level=read('level',0);
@@ -140,7 +138,7 @@ function home(){
  $('.burst')?.remove();
  timer=null;run=null;phase='home';review=false;
  app.innerHTML=`
- <header class="top menu"><div class="actions"><button class="tool" data-act="records" aria-label="闯关战绩">${I("trophy")}<span>战绩</span></button>${Music.button()}</div>
+ <header class="top menu"><div class="actions"><button class="tool" data-act="records" aria-label="闯关战绩">${I("trophy")}<span>战绩</span></button><button class="tool" data-act="slots" aria-label="切换本机存档"><span>存档</span>${Saves.slot}</button>${Music.button()}</div>
  <div class="actions"><button class="tool" data-act="roster" title="当前角色 · ${heroes[hero]}">${I(hero,28)}换角色</button><button class="tool" data-act="book">${I('note',23)}错题本</button>
  <button class="tool" data-act="help" aria-label="玩法说明"><span class="help">?</span><span class="hide">玩法说明</span></button></div></header>
  <section class="home"><div class="title"><h1 aria-label="脑力大冒险">${I('star',50)}<canvas id="logo"></canvas>${I('star',50)}</h1>
@@ -194,9 +192,54 @@ function help(id=hero){
  <p>高考选自 OpenLMLab 的 GAOKAO-Bench，考研选自 roizenken-design 的 kaoyan-quiz（408），考公选自 ProfessorZhi 的 gwy-zhenti（国考行测，粉笔整理版）。历年整理题保留原选项顺序，个别题目调整了排版和解析。另有原创模拟题。</p>
  <p>入门侧重基础概念，进阶侧重应用，挑战侧重多步推理与多条件计算。难度为游戏内估计。历年资料可能有录入误差，涉及旧知识点请结合题目年份理解。</p></details>`)
 }
+// Keep the existing ID list compatible with older saves. Missing stage data is unknown.
+const wrongStages=read('wrong-stages',{});
+let practiceIds=null;
+const remainingPractice=()=>mistakes.filter(id=>!practiceIds||practiceIds.has(id));
 function book(){
- const list=mistakes.map(id=>rows.find(r=>r.id===id)).filter(Boolean);
- show('错题本 · '+list.length+' 题',list.length?'<p>最近答错的知识题排在前面。再次答对会自动移出。</p><button class="small" data-act="practice">重练错题</button>'+list.map(q=>`<div class="review"><b>${q.cat}</b>${tags(q)}<p>${escapeHTML(q.text)}</p>${codeBlock(q)}<b class="good">答案　${escapeHTML(q.opts[0])}</b><p>${escapeHTML(q.why)}</p></div>`).join(''):'<p>还没有错题。知识题答错或单题超时后，可以来这里看解析、重新练习。</p>','返回首页')
+ const back=phase==='result'?'返回战绩':'返回首页';
+ const all=mistakes.map(id=>rows.find(q=>q.id===id)).filter(Boolean);
+ if(!all.length)return show('错题本','<p>还没有错题。知识题答错或单题超时后，可以来这里看解析、重新练习。</p>',back);
+ const cats=['',...modes.slice(1).filter(cat=>cat!=='编程'||all.some(q=>q.cat===cat))];
+ const stage=q=>wrongStages[q.id]===0?names[0]:wrongStages[q.id]===2?names[2]:'早期记录';
+ const options=values=>values.map(v=>'<option>'+escapeHTML(v)+'</option>').join('');
+ show('错题本 · '+all.length+' 题',`<section class="wrong-book">
+  <div class="wrong-tabs" role="group" aria-label="题库">${cats.map((cat,i)=>{
+   const count=all.filter(q=>!cat||cat===q.cat).length;
+   return '<button data-bank-filter="'+i+'" aria-pressed="'+(!cat)+'" '+(count?'':'disabled')+'>'+(cat||'全部')+' <b>'+count+'</b></button>'
+  }).join('')}</div>
+  <div class="wrong-filter">
+   <select aria-label="知识点"></select>
+   <select aria-label="难度"><option value="">全部难度</option>${options(levels.map(x=>x.name))}</select>
+   <select aria-label="答错关卡"><option value="">全部关卡</option>${options([...new Set(all.map(stage))])}</select>
+  </div>
+  <div class="wrong-action"><span aria-live="polite"></span><button class="small" data-act="practice">重练错题</button></div>
+  <div class="wrong-list"></div>
+ </section>`,back);
+ const box=modal.querySelector('.wrong-book'),[topic,difficulty,module]=box.querySelectorAll('select');
+ let pool=all;
+ function filter(){
+  const list=pool.filter(q=>(!topic.value||q.topic===topic.value)&&(!difficulty.value||levels[q.level].name===difficulty.value)&&(!module.value||stage(q)===module.value));
+  box.querySelector('[data-act=practice]').onclick=()=>{practiceIds=new Set(list.map(q=>q.id))};
+  box.querySelector('.wrong-action span').textContent='匹配 '+list.length+' 题 · 最近答错优先';
+  box.querySelector('[data-act=practice]').disabled=!list.length;
+  const target=box.querySelector('.wrong-list');
+  target.innerHTML=list.map(q=>`<article class="review">
+   <div class="wrong-title"><b>${q.cat}</b><span>${stage(q)}</span></div>
+   ${tags(q)}<p>${escapeHTML(q.text)}</p>${codeBlock(q)}
+   <details><summary>答案与解析</summary><b class="good">${escapeHTML(q.opts[0])}</b><p>${escapeHTML(q.why)}</p></details>
+  </article>`).join('')||'<p>没有符合条件的错题，请调整筛选。</p>';
+  target.scrollTop=0
+ }
+ function choose(i){
+  for(const b of box.querySelectorAll('[data-bank-filter]'))b.setAttribute('aria-pressed',+b.dataset.bankFilter===i);
+  pool=all.filter(q=>!i||q.cat===cats[i]);
+  topic.innerHTML='<option value="">全部知识点</option>'+options([...new Set(pool.map(q=>q.topic))].sort((a,b)=>a.localeCompare(b,'zh-CN')));
+  difficulty.value=module.value='';filter()
+ }
+ box.onchange=filter;
+ box.onclick=e=>{const btn=e.target.closest('[data-bank-filter]');if(btn)choose(+btn.dataset.bankFilter)};
+ choose(0)
 }
 function start(practice=false){
  if(!practice&&!route.length)return;
@@ -211,7 +254,7 @@ function enterStage(step){
  if(run.stage===1)return memory();
  if(run.stage===3)return Arena.challenge(level);
  const rush=run.stage===2;
- run.deck=review?mistakes.map(id=>rows.find(r=>r.id===id)).filter(Boolean):deck(rush,run.seen);
+ run.deck=review?remainingPractice().map(id=>rows.find(r=>r.id===id)).filter(Boolean):deck(rush,run.seen);
  run.deck.forEach(q=>run.seen.add(q.id));
  ask();
 
@@ -334,6 +377,9 @@ function answer(i){
  if(!review&&Timing.reason()){tick();return}
  Timing.stop();timer=null;
  phase='feedback';record(ok);
+ if(ok)delete wrongStages[question.id];
+ else if(!review)wrongStages[question.id]=run.stage;
+ save('wrong-stages',wrongStages);
  mistakes=mistakes.filter(id=>id!==question.id);if(!ok)mistakes.unshift(question.id);save('wrong',mistakes);
  if(!ok)run.log.push({q:question,choice:question.opts[order[i]]||'超时'});
  run.index++;run.response={i};
@@ -373,7 +419,7 @@ function between(){
  after=()=>enterStage(n)
 }
 function codeResult(p,hits,passed,reason){
- const line=p.name+' · '+hits+'/10 '+(!passed?'未通过':hits===10?'全部通过':'技能通关');
+ const line=p.name+' · '+(!passed?'未通过':hits===10?'全部通过':'技能通关');
  run.codeSummary=run.codeSummary?run.codeSummary+' ｜ '+line:line;
  if(!passed){run.total++;finish(false,reason||'编程时间到');return}
  record(true);run.index++;
@@ -489,9 +535,9 @@ function finish(won,reason){
  app.innerHTML=`<section class="board"><div class="panel mid"><div class="row">${I(hero,76)}${won?I('trophy',55):''}</div><h2>${label}</h2>
  ${review?'':`<div class="total">${run.score} 分</div>${Records.record(won,label)}`}
  ${run.codeSummary?'<b>ACM · '+escapeHTML(run.codeSummary)+'</b>':''}
- <div class="stats"><div>答对 / 作答<b>${run.hits}/${run.total}</b></div><div>最高连对<b>${run.max}</b></div><div>${review?'剩余错题':'到达关卡'}<b>${review?mistakes.length:run.step+1}</b></div></div>
- <div class="row"><button class="small" data-act="quit">返回首页</button>${review?'':'<button class="small" data-act="records">战绩</button>'}${run.log.length?'<button class="small" data-act="log">本局错题 ('+run.log.length+')</button>':''}</div>
- ${!review||mistakes.length?'<button class="primary" data-act="'+(review?'practice':'start')+'">'+(review?'继续重练':'再来一局')+'</button>':''}</div></section>`;
+ <div class="stats"><div>答对 / 作答<b>${run.hits}/${run.total}</b></div><div>最高连对<b>${run.max}</b></div><div>${review?'本组剩余':'到达关卡'}<b>${review?remainingPractice().length:run.step+1}</b></div></div>
+ <div class="row"><button class="small" data-act="quit">返回首页</button>${review?'<button class="small" data-act="book">错题本</button>':'<button class="small" data-act="records">战绩</button>'}${run.log.length?'<button class="small" data-act="log">本局错题 ('+run.log.length+')</button>':''}</div>
+ ${!review||remainingPractice().length?'<button class="primary" data-act="'+(review?'practice':'start')+'">'+(review?'继续重练':'再来一局')+'</button>':''}</div></section>`;
  if(won)confetti(46);window.scrollTo(0,0)
 }
 function log(){
@@ -507,7 +553,11 @@ const handlers={settings:Rules.settings,records:Records.open,chooseHero:()=>rost
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  let d=b.dataset;
- if(d.aid!=null){useAid(d.aid)}
+ if(d.act==='slots'){
+  if(Saves.state==='temporary')show('临时模式','<p>当前窗口无法持久保存。请在关闭或刷新前复制需要保留的代码。</p>');
+  else Saves.choose()
+ }
+ else if(d.aid!=null){useAid(d.aid)}
  else if(d.module!=null&&phase==='home'){
   const id=+d.module;route=stageOrder.filter(i=>i===id?!route.includes(i):route.includes(i));
   saveRoute()
@@ -525,7 +575,7 @@ document.addEventListener('click',e=>{
  else if(handlers[d.act])handlers[d.act]()
 });
 document.addEventListener('keydown',e=>{
- if(phase==='arena'||phase==='acm'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||modal.open)return;
+ if(phase==='arena'||phase==='acm'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||modal.open||$('.slot-picker'))return;
  const k=e.key.toLowerCase(),i='1234abcd'.indexOf(k);
  if(k==='escape')pause();
  else if(k==='q')cast();

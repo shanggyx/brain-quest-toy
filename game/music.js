@@ -1,6 +1,6 @@
 // A single player survives every screen and question change.
 const Music=(()=>{
- const key='brain-quest-v1-music';
+ const key='music';
  // Index 0 is the lobby. Other entries follow module IDs, not route positions.
  const songs=[
   ['meadow-bgm','草地漫步','首页 · 木琴'],
@@ -13,7 +13,7 @@ const Music=(()=>{
  let mode='stage',current=0,sceneIndex=0,queue=[],history=[],generation=0;
  let volume=25,muted=false,started=false,blocked=false,failed=false;
  try{
-  const saved=JSON.parse(localStorage.getItem(key));
+  const saved=read(key,null);
   if(saved&&Number.isInteger(saved.volume)&&saved.volume>0&&saved.volume<=100){
    volume=saved.volume;muted=saved.muted===true;
    if(Object.hasOwn(modes,saved.mode))mode=saved.mode;
@@ -91,7 +91,7 @@ const Music=(()=>{
   })
  }
  function save(){
-  try{localStorage.setItem(key,JSON.stringify({volume,muted,mode,current}))}catch{}
+  try{Saves.write(key,{volume,muted,mode,current})}catch{}
   paint();sync()
  }
  function unlock(){

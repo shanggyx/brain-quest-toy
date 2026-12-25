@@ -1,6 +1,6 @@
 // One local checkpoint per game. Timers are durations; time away is never charged.
 const Checkpoint=(()=>{
- const key='brain-quest-v1-run-v1';
+ const key='run-v1';
  let active=false,failed=false;
  const load=()=>read('run-v1',null);
  function card(){
@@ -16,7 +16,7 @@ const Checkpoint=(()=>{
  function clear(){
   if(!active)return;
   active=false;
-  try{localStorage.removeItem(key)}catch{}
+  save(key,null)
  }
  function snapshot(){
   Timing.sync();
@@ -39,13 +39,13 @@ const Checkpoint=(()=>{
   if(!active||!run||review||phase==='result')return false;
   const state=snapshot();
   try{
-   localStorage.setItem(key,JSON.stringify(state));failed=false
+   Saves.write(key,state);failed=false
   }catch{
    // Large custom input can exceed the browser quota. Keep the program first.
    failed=true;
    if(state.code){
     delete state.code.stdin;delete state.code.output;
-    try{localStorage.setItem(key,JSON.stringify(state))}catch{}
+    save(key,state)
    }
   }
   const status=$('#saved');

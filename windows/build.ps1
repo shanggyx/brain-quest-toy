@@ -5,6 +5,7 @@ try {
     if ($LASTEXITCODE) { throw "Web build failed" }
     $assets = @("index.html", "runtime/cpp.js", "runtime/py.js", "runtime/notices.js",
         "runtime/meadow-bgm.mp3", "runtime/clockwork.mp3", "runtime/lantern.mp3", "runtime/library.mp3", "runtime/dash.mp3")
+    if (Test-Path -LiteralPath 'runtime/std-pch.js') { $assets += 'runtime/std-pch.js' }
     foreach ($asset in $assets) { if (!(Test-Path -LiteralPath $asset -PathType Leaf)) { throw "Missing $asset" } }
     tar.exe -a -cf brain-quest-toy.zip @assets
     if ($LASTEXITCODE) { throw "ZIP packaging failed" }

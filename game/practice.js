@@ -35,7 +35,7 @@ const Practice=(()=>{
  goal('ind','隔位取宝','动态规划','选择若干下标，任意两个不能相邻，求可获得的最大得分和。','取本项就只能接到前两项的最优解。和跳过本项比较，滚动保存两个状态。',v=>v.reduce(([a,b],x)=>[b,Math.max(b,a+x)],[0,0])[1],
  'prev = best = 0\nfor x in v:\n    prev, best = best, max(best, prev+x)\nprint(best)',
  'll prev = 0, best = 0;\nfor (ll x : v) {\n    ll take = prev+x;\n    prev = best;\n    best = max(best, take);\n}\ncout << best;');
- goal('balance','两队平分','前缀和','把序列切成两个非空连续段，输出两段得分和之差的最小绝对值。n = 1 时输出 0。','枚举切口，左侧为前缀和 L，差的绝对值为 |2L − 总和|。',v=>{let s=sum(v),b=s,l=0;for(const x of v)b=Math.min(b,Math.abs(s-2*(l+=x)));return v.length===1?0:b},
+ goal('balance','两队平分','前缀和','把序列切成两个非空连续段，输出两段得分和之差的最小绝对值。','枚举切口，左侧为前缀和 L，差的绝对值为 |2L − 总和|。',v=>{let s=sum(v),b=s,l=0;for(const x of v)b=Math.min(b,Math.abs(s-2*(l+=x)));return v.length===1?0:b},
  'total = sum(v)\nbest = total if n > 1 else 0\nleft = 0\nfor x in v[:-1]:\n    left += x\n    best = min(best, abs(total-2*left))\nprint(best)',
  'll total = accumulate(v.begin(), v.end(), 0LL);\nll best = n > 1 ? total : 0, left = 0;\nfor (int i = 0; i+1 < n; ++i) {\n    left += v[i];\n    best = min(best, abs(total-2*left));\n}\ncout << best;');
  goal('unique','无重复区间','滑动窗口','求区间内得分两两不同的最长连续区间长度。','记录每个得分上一次出现的下标。左端只能右移，不能退回已经丢掉的区域。',v=>{let m=new Map(),l=0,b=0;v.forEach((x,i)=>{l=Math.max(l,m.get(x)||0);b=Math.max(b,i-l+1);m.set(x,i+1)});return b},
@@ -274,7 +274,7 @@ const Practice=(()=>{
   const definition=t.name==='环形站台'?
    '环线上有 n 个站台，顺时针编号从 0 到 n−1，首尾相连。\n\n给你一个长度为 n 的正整数数组 a。从站台 i 出发，顺时针走 a[i] 步，将到达的站台编号记为 v[i]。':
    intro+'\n\n'+(t.kind===tree?'节点':'位置')+' i 的得分 v[i] 为'+t.definition+'。';
-  return definition+'\n\n**'+(g===goals.all&&t.name==='环形站台'?'请按出发站台的编号顺序，输出每次到达的站台编号。':g.task)+'**'
+  return definition+'\n\n**'+(g===goals.all&&t.name==='环形站台'?'请按出发站台的编号顺序，输出每次到达的站台编号。':g.task)+'**'+(g===goals.balance?'\n\n当 `n == 1` 时，输出 0。':'')
  }
  const problems=[];
  // Interleave topics so consecutive pages introduce different algorithms.
@@ -289,7 +289,7 @@ const Practice=(()=>{
    desc:describe(t,g),
    hint:t.idea.split('。')[0]+'。',idea:t.idea+(j?g.note:''),input:format(t),
    constraints:['1 ≤ n ≤ '+(limit===10000?'10⁴':limit),...(t.kind===str?
-    ['s.length = n','s[i] ∈ {a, …, z}']:t.kind===tree?['a[0] = 0','0 ≤ a[i] < i（非根节点）']:['1 ≤ a[i] ≤ 10⁴'])],
+    ['s.length == n','s[i] ∈ {a, …, z}']:t.kind===tree?['a[0] == 0','0 ≤ a[i] < i（非根节点）']:['1 ≤ a[i] ≤ 10⁴'])],
    output:j?'输出一个整数。':'按下标顺序输出 n 个整数，以空格分隔。',
    complexity:'时间 O('+time+') · 辅助空间 O(n'+(/A \+|A log/.test(time)?' + A':'')+')'+(time.includes('A')?'，A 为输入最大值':''),
    example:sampleData(t,j),oracle:a=>g.solve(t.solve(a)),seed:index*11+j

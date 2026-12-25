@@ -9,7 +9,7 @@ const url=require('node:url').pathToFileURL(require('node:path').resolve('index.
  const txt=s=>p.locator(s).innerText();
  const shot=async name=>{await p.mouse.move(10,10);await p.waitForTimeout(260);await p.screenshot({path:'preview/'+name+'.png'})};
  const submit=async(action,label)=>{
-  await hit(action);await p.waitForFunction(()=>!document.querySelector('[data-oj=submit]').disabled,null,{timeout:78000});
+  await hit(action);await p.waitForFunction(()=>document.querySelector('.editor').getAttribute('aria-busy')==='false',null,{timeout:78000});
   const status=await txt('#result-label');console.log(status);assert(status.includes(label),await txt('#result'))
  };
  await p.goto(url);await shot('home');await p.click('[data-act=acm]');await shot('acm-list');

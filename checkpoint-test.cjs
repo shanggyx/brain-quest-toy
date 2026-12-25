@@ -110,7 +110,7 @@ const url=require('node:url').pathToFileURL(require('node:path').resolve(__dirna
   assert((await snapshot()).code.pending);await resume();
   assert(await read("$('#src').readOnly"));assert.equal(await p.textContent('[data-oj=submit]'),'重新提交');
   await oj('submit');await p.waitForSelector('[data-oj=advance]',{timeout:80000});
-  assert.match(await p.textContent('#result-label'),/^AC · 10 \/ 10/);
+  assert.match(await p.textContent('#result-label'),/^AC$/);
   await oj('advance');await hit('quit');assert.equal(await snapshot(),null);
   await p.setViewportSize({width:360,height:700});await hit('help');
   await p.click('[data-preview=sage]');await hit('chooseHero');

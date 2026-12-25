@@ -14,7 +14,7 @@ const url=require('node:url').pathToFileURL(require('node:path').resolve(__dirna
   const judge=async(key,code)=>{
    if(code)await src.fill(code);
    await oj(key);
-   await p.waitForFunction(()=>document.querySelector('[data-oj=advance]')||!document.querySelector('[data-oj=submit]').disabled,null,{timeout:100000});
+   await p.waitForFunction(()=>document.querySelector('[data-oj=advance]')||document.querySelector('.editor').getAttribute('aria-busy')==='false',null,{timeout:100000});
    console.log(await text('#result-label'));return text('#result-label')
   };
   await p.goto(url);
@@ -61,13 +61,13 @@ const url=require('node:url').pathToFileURL(require('node:path').resolve(__dirna
   assert.notEqual(await src.inputValue(),'practice draft');
   assert.equal(await p.locator('[data-oj=reference],[data-oj=restart],[data-oj=animate],.statement-hint').count(),0);
   assert.match(await judge('run',correct),/样例通过/);
-  assert.match(await judge('submit',partial),/WA.*9/);
+  assert.match(await judge('submit',partial),/^WA$/);
   await oj('code-power');
   assert.match(await judge('submit','print(0)'),/WA/);
   assert.equal(await p.locator('[data-oj=advance]').count(),0);
-  assert.match(await judge('submit',partial),/技能通关/);
+  assert.match(await judge('submit',partial),/^WA$/);
   await oj('advance');
-  assert.match(await text('#app'),/9\/10 技能通关/);
+  assert.match(await text('#app'),/技能通关/);
   assert.deepEqual(await read("[read('acm-pass',[]),read('code-0-py')]"),[[],'practice draft']);
   await hit('quit');
   await hero('maodie');await hit('start');await oj('code-power');
