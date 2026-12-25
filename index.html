@@ -2689,44 +2689,76 @@ const Practice=(()=>{
  function goal(key,name,tag,task,note,solve,py,cpp,time='n'){
   goals[key]={name,tag,task,note,solve,py,cpp,time}
  }
- goal('all','全景图','模拟','按顺序输出全部 n 个得分。','按照原下标写回 v，再按顺序输出。',v=>v.join(' '),'print(*v)','for (ll x : v) cout << x << " ";');
- goal('sum','总贡献','贡献法','求全部得分之和。','每个位置贡献一次。C++ 用 64 位整数累加。',sum,'print(sum(v))','cout << accumulate(v.begin(), v.end(), 0LL);');
- goal('peak','首个峰值','最值','求全局最高分最早出现的下标。','只有严格超过纪录才替换下标。',v=>v.indexOf(Math.max(...v)),'print(v.index(max(v)))','cout << max_element(v.begin(), v.end()) - v.begin();');
- goal('rise','上升区间','连续计数','求得分严格递增的最长连续段的长度。','相邻得分没有增长，当前段就从长度 1 重新开始。',v=>{let b=1,k=1;for(let i=1;i<v.length;i++)b=Math.max(b,k=v[i]>v[i-1]?k+1:1);return b},
+ goal('all','全景图','模拟',
+   '请按原顺序输出整个数组 v。',
+   '算出每一项后按原下标存入数组，最后按下标从小到大输出。',v=>v.join(' '),'print(*v)','for (ll x : v) cout << x << " ";');
+ goal('sum','总贡献','贡献法',
+   '把 v 中的 n 个数全部加起来，求它们的总和。',
+   '每个位置都要加一次，即使两个数相同也不能漏掉。累加时注意使用足够大的整数类型。',sum,'print(sum(v))','cout << accumulate(v.begin(), v.end(), 0LL);');
+ goal('peak','首个峰值','最值',
+   '找出 v 中最大的数。如果最大值出现多次，取它第一次出现的下标，下标从 0 开始。',
+   '从左往右记录最大值和它出现的位置。只有遇到更大的数才更新位置，相等时保留原位置。',v=>v.indexOf(Math.max(...v)),'print(v.index(max(v)))','cout << max_element(v.begin(), v.end()) - v.begin();');
+ goal('rise','上升区间','连续计数',
+   '在 v 中找连续的一段，要求后一项总比前一项大。相等也会中断这一段。求最长能取多少项。',
+   '比较相邻两项，变大就把当前长度加 1，否则从当前位置重新计 1。记住出现过的最大长度。',v=>{let b=1,k=1;for(let i=1;i<v.length;i++)b=Math.max(b,k=v[i]>v[i-1]?k+1:1);return b},
  'best = k = 1\nfor i in range(1, n):\n    k = k + 1 if v[i] > v[i-1] else 1\n    best = max(best, k)\nprint(best)',
  'int best = 1, k = 1;\nfor (int i = 1; i < n; ++i) {\n    k = v[i] > v[i-1] ? k+1 : 1;\n    best = max(best, k);\n}\ncout << best;');
- goal('jumps','波动成本','差分','从下标 0 依次走到末尾，代价为相邻得分之差的绝对值，求总代价。','每条相邻边只经过一次。只有一个位置时没有边。',v=>sum(v.slice(1).map((x,i)=>Math.abs(x-v[i]))),
+ goal('jumps','波动成本','差分',
+   '从 v 的第一项走到最后一项，每次只走到下一项。每一步的代价是相邻两数之差的绝对值。求总代价。当 n == 1 时，代价为 0。',
+   '从第二项开始，分别与前一项相减并取绝对值。把每一步的代价累加起来。',v=>sum(v.slice(1).map((x,i)=>Math.abs(x-v[i]))),
  'print(sum(abs(v[i]-v[i-1]) for i in range(1, n)))','ll ans = 0;\nfor (int i = 1; i < n; ++i) ans += abs(v[i]-v[i-1]);\ncout << ans;');
- goal('record','刷新纪录','前缀最大值','有多少个位置的得分严格超过此前所有位置？首项一定计入。','用已经出现的最高分判断新纪录，注意相等时不计。',v=>{let m=-Infinity,k=0;for(const x of v)if(x>m){k++;m=x}return k},
+ goal('record','刷新纪录','前缀最大值',
+   '按原顺序读 v。第一项算一次新纪录。此后只有严格超过之前所有数才算刷新纪录，追平不算。求一共创下了几次纪录。',
+   '先记下第一项的值并计一次。之后每次遇到更大的数才更新最大值，同时把次数加 1。',v=>{let m=-Infinity,k=0;for(const x of v)if(x>m){k++;m=x}return k},
  'ans, top = 0, -1\nfor x in v:\n    if x > top:\n        ans += 1\n        top = x\nprint(ans)',
  'll top = -1, ans = 0;\nfor (ll x : v) if (x > top) { ++ans; top = x; }\ncout << ans;');
- goal('odd','奇偶接力','状态机','求得分奇偶性交替的最长连续段长度。','检查相邻项的最低位，奇偶相同就重开一段。',v=>{let b=1,k=1;for(let i=1;i<v.length;i++)b=Math.max(b,k=v[i]%2!==v[i-1]%2?k+1:1);return b},
+ goal('odd','奇偶接力','状态机',
+   '从 v 中取连续的一段，让每两个相邻的数都是一奇一偶。可以从奇数或偶数开始，0 算偶数。最长能取多少项？',
+   '先把每个数分成奇数或偶数。相邻两项奇偶不同就延长这一段，相同就重新从 1 开始计数。',v=>{let b=1,k=1;for(let i=1;i<v.length;i++)b=Math.max(b,k=v[i]%2!==v[i-1]%2?k+1:1);return b},
  'best = k = 1\nfor i in range(1, n):\n    k = k+1 if v[i]%2 != v[i-1]%2 else 1\n    best = max(best, k)\nprint(best)',
  'int best = 1, k = 1;\nfor (int i = 1; i < n; ++i) {\n    k = v[i]%2 != v[i-1]%2 ? k+1 : 1;\n    best = max(best, k);\n}\ncout << best;');
- goal('mean','越过均线','整数运算','统计严格高于全部得分平均值的位置个数。','乘以 n 后比较，避免浮点误差。',v=>{const s=sum(v);return v.filter(x=>x*v.length>s).length},
+ goal('mean','越过均线','整数运算',
+   '求 v 所有项的平均值，再统计有多少项严格大于这个平均值。刚好等于平均值的不算。',
+   '先求总和。比较时把每一项乘以 n 再与总和比较，可以避免小数舍入带来的误差。',v=>{const s=sum(v);return v.filter(x=>x*v.length>s).length},
  'total = sum(v)\nprint(sum(x*n > total for x in v))','ll total = accumulate(v.begin(), v.end(), 0LL), ans = 0;\nfor (ll x : v) ans += x*n > total;\ncout << ans;');
- goal('gain','择时交易','贪心','只能先买入再卖出一次，价格为当时得分。求最大利润，可以不交易。','维护此前最低买价，依次枚举卖出点。',v=>{let m=v[0],b=0;for(const x of v){m=Math.min(x,m);b=Math.max(b,x-m)}return b},
+ goal('gain','择时交易','贪心',
+   '把 v 中的数依次当作每天的价格。你最多买卖一次，必须先买入，再在之后某天卖出。利润是卖价减买价。也可以不交易，利润为 0。求最大利润。',
+   '依次尝试每一天作为卖出日。记住此前的最低买价，用今天的价格减去它。如果始终没有正利润，就不交易。',v=>{let m=v[0],b=0;for(const x of v){m=Math.min(x,m);b=Math.max(b,x-m)}return b},
  'low, ans = v[0], 0\nfor x in v:\n    low = min(low, x)\n    ans = max(ans, x-low)\nprint(ans)',
  'll low = v[0], ans = 0;\nfor (ll x : v) {\n    low = min(low, x);\n    ans = max(ans, x-low);\n}\ncout << ans;');
- goal('pairs','同分搭档','哈希计数','求得分相等的下标对 (i, j) 的数量，要求 i < j。','值出现 c 次就能组成 c(c−1)/2 对。也可以一边读一边累计此前出现次数。',v=>sum([...freq(v).values()].map(x=>x*(x-1)/2)),
+ goal('pairs','同分搭档','哈希计数',
+   '在 v 中选两个不同的下标 i 和 j，要求 i < j 且 v[i] == v[j]。同一位置可以和多个位置配对。求一共有多少对。',
+   '对每种数记录它已出现的次数。再次遇到这个数时，它和之前每一次出现都能组成一对。',v=>sum([...freq(v).values()].map(x=>x*(x-1)/2)),
  'seen = {}\nans = 0\nfor x in v:\n    ans += seen.get(x, 0)\n    seen[x] = seen.get(x, 0) + 1\nprint(ans)',
  'unordered_map<ll,ll> seen;\nll ans = 0;\nfor (ll x : v) ans += seen[x]++;\ncout << ans;');
- goal('ind','隔位取宝','动态规划','选择若干下标，任意两个不能相邻，求可获得的最大得分和。','取本项就只能接到前两项的最优解。和跳过本项比较，滚动保存两个状态。',v=>v.reduce(([a,b],x)=>[b,Math.max(b,a+x)],[0,0])[1],
+ goal('ind','隔位取宝','动态规划',
+   '从 v 中选出若干项，使任意两个选中的下标都不相邻。可以跳过任意项。求选中各项之和的最大值。',
+   '选 v[i] 时要跳过前一项，所以只能加上到下标 i−2 为止的最大总和。跳过 v[i] 时可以沿用上一项的结果。比较这两种选法，取较大的总和。',v=>v.reduce(([a,b],x)=>[b,Math.max(b,a+x)],[0,0])[1],
  'prev = best = 0\nfor x in v:\n    prev, best = best, max(best, prev+x)\nprint(best)',
  'll prev = 0, best = 0;\nfor (ll x : v) {\n    ll take = prev+x;\n    prev = best;\n    best = max(best, take);\n}\ncout << best;');
- goal('balance','两队平分','前缀和','把序列切成两个非空连续段，输出两段得分和之差的最小绝对值。','枚举切口，左侧为前缀和 L，差的绝对值为 |2L − 总和|。',v=>{let s=sum(v),b=s,l=0;for(const x of v)b=Math.min(b,Math.abs(s-2*(l+=x)));return v.length===1?0:b},
+ goal('balance','两队平分','前缀和',
+   '在 v 的两个相邻位置之间切一刀，分成左右两段。两段都不能为空，也不能重排。分别求和后，求两段总和之差的绝对值最小能是多少。当 n == 1 时，约定答案为 0。',
+   '先算出所有项的总和。逐个尝试切口，左段的和每次增加一项，右段的和就是总和减去左段的和。',v=>{let s=sum(v),b=s,l=0;for(const x of v)b=Math.min(b,Math.abs(s-2*(l+=x)));return v.length===1?0:b},
  'total = sum(v)\nbest = total if n > 1 else 0\nleft = 0\nfor x in v[:-1]:\n    left += x\n    best = min(best, abs(total-2*left))\nprint(best)',
  'll total = accumulate(v.begin(), v.end(), 0LL);\nll best = n > 1 ? total : 0, left = 0;\nfor (int i = 0; i+1 < n; ++i) {\n    left += v[i];\n    best = min(best, abs(total-2*left));\n}\ncout << best;');
- goal('unique','无重复区间','滑动窗口','求区间内得分两两不同的最长连续区间长度。','记录每个得分上一次出现的下标。左端只能右移，不能退回已经丢掉的区域。',v=>{let m=new Map(),l=0,b=0;v.forEach((x,i)=>{l=Math.max(l,m.get(x)||0);b=Math.max(b,i-l+1);m.set(x,i+1)});return b},
+ goal('unique','无重复区间','滑动窗口',
+   '从 v 中找出一段连续的数，要求这一段里没有两个数相等。求最长能保留多少项。',
+   '用下标记录每个数上次在哪里出现。遇到当前段内的重复值时，把左边界移动到上次出现的下一个位置。',v=>{let m=new Map(),l=0,b=0;v.forEach((x,i)=>{l=Math.max(l,m.get(x)||0);b=Math.max(b,i-l+1);m.set(x,i+1)});return b},
  'last = {}\nleft = ans = 0\nfor i, x in enumerate(v):\n    left = max(left, last.get(x, 0))\n    last[x] = i+1\n    ans = max(ans, i-left+1)\nprint(ans)',
  'unordered_map<ll,int> last;\nint left = 0, ans = 0;\nfor (int i = 0; i < n; ++i) {\n    left = max(left, last[v[i]]);\n    last[v[i]] = i+1;\n    ans = max(ans, i-left+1);\n}\ncout << ans;');
- goal('lis','跳跃阶梯','二分查找','可以跳过任意位置，求严格递增得分子序列的最长长度。','维护每个长度的最小结尾，二分替换首个不小于当前得分的结尾。',v=>{let a=[];for(const x of v){let l=0,r=a.length;while(l<r){let m=(l+r)>>1;if(a[m]<x)l=m+1;else r=m}a[l]=x}return a.length},
+ goal('lis','跳跃阶梯','二分查找',
+   '从 v 中按原顺序选出一些数，允许跳过中间的项。后一个选中的数必须严格大于前一个。求最多能选多少项。',
+   '同样长度的递增序列，结尾越小越容易接上新数。记录每种长度的最小结尾，用二分查找替换第一个不小于新数的结尾，找不到就追加。',v=>{let a=[];for(const x of v){let l=0,r=a.length;while(l<r){let m=(l+r)>>1;if(a[m]<x)l=m+1;else r=m}a[l]=x}return a.length},
  'from bisect import bisect_left\ntails = []\nfor x in v:\n    j = bisect_left(tails, x)\n    if j == len(tails): tails.append(x)\n    else: tails[j] = x\nprint(len(tails))',
  'vector<ll> tails;\nfor (ll x : v) {\n    auto it = lower_bound(tails.begin(), tails.end(), x);\n    if (it == tails.end()) tails.push_back(x);\n    else *it = x;\n}\ncout << tails.size();','n log n');
- goal('dist','全员差距','排序','求所有 i < j 的得分差绝对值之和。','排序后每个数对左边是正贡献，对右边是负贡献，合并系数即可。',v=>sum([...v].sort((a,b)=>a-b).map((x,i)=>x*(2*i-v.length+1))),
+ goal('dist','全员差距','排序',
+   '在 v 中任选两个不同的位置，求这两个数之差的绝对值。把所有位置对的结果相加，每对只算一次。相同数值出现在不同位置也要分别配对。',
+   '先把数从小到大排序。每个数与前面的数配对时，用它乘以前面的个数再减去前面的总和，最后把各项加起来。',v=>sum([...v].sort((a,b)=>a-b).map((x,i)=>x*(2*i-v.length+1))),
  'print(sum(x*(2*i-n+1) for i, x in enumerate(sorted(v))))',
  'sort(v.begin(), v.end());\nll ans = 0;\nfor (int i = 0; i < n; ++i) ans += v[i]*(2*i-n+1);\ncout << ans;','n log n');
- goal('rect','最大展台','单调栈','把得分当作等宽柱高。选一段连续柱子，求区间长度乘以区间最低柱高的最大值。','维护递增栈。遇到矮柱，弹出更高的柱并确定它能延伸的左右边界。末尾补零结算。',v=>{const st=[];let b=0;[...v,0].forEach((x,i)=>{let j=i;while(st.length&&st.at(-1)[1]>x){let [k,h]=st.pop();b=Math.max(b,(i-k)*h);j=k}st.push([j,x])});return b},
+ goal('rect','最大展台','单调栈',
+   '把 v 看成一排宽度都为 1 的柱子，数值表示柱高。选一段连续的柱子，能放下的矩形宽度等于柱子数，高度等于其中最矮的柱子。求最大的矩形面积。',
+   '用栈保存还可以向右延伸的柱子。遇到更矮的柱子时，依次取出较高的柱子，确定每根柱子能覆盖的宽度。最后用一根高度为 0 的柱子收尾。',v=>{const st=[];let b=0;[...v,0].forEach((x,i)=>{let j=i;while(st.length&&st.at(-1)[1]>x){let [k,h]=st.pop();b=Math.max(b,(i-k)*h);j=k}st.push([j,x])});return b},
  'st = []\nans = 0\nfor i, x in enumerate(v+[0]):\n    start = i\n    while st and st[-1][1] > x:\n        start, h = st.pop()\n        ans = max(ans, (i-start)*h)\n    st.append((start, x))\nprint(ans)',
  'vector<pair<int,ll>> st;\nll ans = 0;\nv.push_back(0);\nfor (int i = 0; i <= n; ++i) {\n    int start = i;\n    while (!st.empty() && st.back().second > v[i]) {\n        start = st.back().first;\n        ans = max(ans, st.back().second*(i-start));\n        st.pop_back();\n    }\n    st.emplace_back(start, v[i]);\n}\ncout << ans;');
 
@@ -2743,45 +2775,85 @@ const Practice=(()=>{
  const chain=(a,i)=>{let r=[i];while(i)r.push(i=a[i]);return r};
  const mapCount=(a,fn)=>{const f=new Map();return a.map((x,i)=>{const y=fn(f.get(x)||0,x,i,f);f.set(x,1+(f.get(x)||0));return y})};
  const runs=(a,test)=>{let k=0;return a.map((x,i)=>k=i&&test(x,a[i-1])?k+1:1)};
- scan(0,str,'字母阶梯','连续段','以 i 结尾、所有相邻字母严格递增的最长子串长度','比较这一格和左边的字母。严格变大就延长上一段，否则从 1 开始。',a=>runs(a,(x,y)=>x>y),
+ scan(0,str,'字母阶梯','连续段',
+   '找一段以 s[i] 结尾的连续字母。从左到右，每个字母在字母表中都要排在前一个之后。例如 ac 可以，aa 和 ca 都不可以。用 v[i] 记录最长能取几个字母。',
+   '比较相邻两个字母的顺序。右边更大就把上一段的长度加 1，相同或更小就从当前字母重新计 1。',a=>runs(a,(x,y)=>x>y),
  'v[i] = v[i-1]+1 if i and s[i] > s[i-1] else 1','v[i] = i && s[i] > s[i-1] ? v[i-1]+1 : 1;');
- scan(0,str,'镜面对照','双指针','字母 s[i] 与镜像位置 s[n−1−i] 在字母表中的距离（相同为 0）','左右对称下标之和恒等于 n−1。用字符编码相减并取绝对值。',a=>a.map((c,i)=>Math.abs(c.charCodeAt(0)-a.at(-1-i).charCodeAt(0))),
+ scan(0,str,'镜面对照','双指针',
+   '把字符串的首尾配成一对，第二个和倒数第二个配成一对，依此类推。v[i] 表示 s[i] 与另一端的字母在字母表中相隔几步。相同记 0，相邻记 1。',
+   '下标 i 和 n−1−i 正好左右对称。用两个小写字母的编码相减，再取绝对值，中间的单个字母与自己配对。',a=>a.map((c,i)=>Math.abs(c.charCodeAt(0)-a.at(-1-i).charCodeAt(0))),
  'v[i] = abs(ord(s[i])-ord(s[n-1-i]))','v[i] = abs(s[i]-s[n-1-i]);','','',{mirror:true});
- scan(0,str,'元音灯塔','前缀和','从开头到 i（含）出现的元音总数，元音为 a、e、i、o、u','在计数器中保留已见的元音个数，其他字符不影响它。',a=>{let k=0;return a.map(c=>k+=+'aeiou'.includes(c))},
+ scan(0,str,'元音灯塔','前缀和',
+   '从开头读到 s[i]，包括当前字母。把这段中元音出现的总次数记为 v[i]。元音只有 a、e、i、o、u，同一个元音每出现一次都要计数。',
+   '用一个变量记录已经读到的元音个数。遇到元音加 1，遇到其他字母保持不变，每读一个字母就记下当前值。',a=>{let k=0;return a.map(c=>k+=+'aeiou'.includes(c))},
  'k += s[i] in "aeiou"\nv[i] = k','k += string("aeiou").find(s[i]) != string::npos;\nv[i] = k;','k = 0','int k = 0;');
- scan(0,str,'相同尾音','游程编码','从 i 开始、所有字符完全相同的最长子串长度','从右向左处理。当前字符和右边相同，就直接延长已知的右侧游程。',a=>runs([...a].reverse(),(x,y)=>x===y).reverse(),
+ scan(0,str,'相同尾音','游程编码',
+   '从 s[i] 开始向右读，遇到不同字母或到达末尾就停。把连续读到的相同字母个数记为 v[i]，起点本身也算一个。',
+   '从右往左计算每个起点的长度。若当前字母和右边相同，就在右边的长度上加 1，否则只算当前字母。',a=>runs([...a].reverse(),(x,y)=>x===y).reverse(),
  'v[i] = v[i+1]+1 if i+1 < n and s[i] == s[i+1] else 1','v[i] = i+1 < n && s[i] == s[i+1] ? v[i+1]+1 : 1;','','',{reverse:true});
- scan(0,hash,'回声编号','频次','a[i] 在前缀 a[0..i] 中是第几次出现（从 1 开始）','先给当前键的计数加一，再读取这个键的新计数。',a=>mapCount(a,k=>k+1),
+ scan(0,hash,'回声编号','频次',
+   '按顺序读数组。读到位置 i 时，数一数从开头到这里一共见过几次 a[i]，把次数记为 v[i]。第一次见到某个数时填 1。',
+   '给每个数单独记录出现次数。每读到一个数，先给它的次数加 1，再把更新后的次数写到当前位置。',a=>mapCount(a,k=>k+1),
  'f[a[i]] = f.get(a[i], 0)+1\nv[i] = f[a[i]]','v[i] = ++f[a[i]];','f = {}','unordered_map<ll,ll> f;');
- scan(0,hash,'重逢间隔','最近位置','到左侧最近一个相同值的下标距离，找不到时为 0','查询上次下标后再覆盖。先写入会让每个距离都变成零。',a=>{let f=new Map();return a.map((x,i)=>{let y=i-(f.get(x)??i);f.set(x,i);return y})},
+ scan(0,hash,'重逢间隔','最近位置',
+   '从位置 i 向左找上一次出现的 a[i]。如果找到，把两次出现的下标之差记为 v[i]，相邻时距离为 1。如果是第一次出现，填 0。',
+   '只保存每个数最近一次出现的下标。先用当前下标减去上次的下标，第一次出现填 0，然后再更新记录。',a=>{let f=new Map();return a.map((x,i)=>{let y=i-(f.get(x)??i);f.set(x,i);return y})},
  'v[i] = i-last.get(a[i], i)\nlast[a[i]] = i','if (last.count(a[i])) v[i] = i-last[a[i]];\nlast[a[i]] = i;','last = {}','unordered_map<ll,int> last;',{table:'last'});
- scan(0,hash,'图鉴扩容','集合','前缀 a[0..i] 内不同数的个数','把当前值放进集合，重复加入同一个值不会改变集合大小。',a=>{let f=new Set();return a.map(x=>f.add(x).size)},
+ scan(0,hash,'图鉴扩容','集合',
+   '从 a[0] 读到 a[i]，每种数只算一次。把已经见过的不同数的个数记为 v[i]。',
+   '用集合保存已经见过的数。每读到一个数就把它放进去，集合中的元素个数就是当前的种数。',a=>{let f=new Set();return a.map(x=>f.add(x).size)},
  'seen.add(a[i])\nv[i] = len(seen)','seen.insert(a[i]);\nv[i] = seen.size();','seen = set()','unordered_set<ll> seen;');
- scan(0,hash,'同伴清单','计数','除 i 本身以外，整个序列中与 a[i] 相等的元素个数','先扫完整个序列统计总频次，第二遍查询时减去自己。',a=>{let f=freq(a);return a.map(x=>f.get(x)-1)},
+ scan(0,hash,'同伴清单','计数',
+   '在整个数组里，找出所有与 a[i] 相等的其他位置。把这样的位置数记为 v[i]，左边和右边都要算，但不算 i 自己。',
+   '第一遍记录每个数出现的总次数。第二遍查出当前数的次数，减掉自己占的一次，就得到其他位置的个数。',a=>{let f=freq(a);return a.map(x=>f.get(x)-1)},
  'v[i] = f[a[i]]-1','v[i] = f[a[i]]-1;','from collections import Counter\nf = Counter(a)','unordered_map<ll,ll> f;\nfor (ll x : a) ++f[x];',{table:'all'});
- scan(0,tree,'树屋楼层','树的深度','节点 i 到根的边数','父编号总比子编号小，所以父节点的深度已经算好，往下走一步加 1。',depths,
+ scan(0,tree,'树屋楼层','树的深度',
+   '从节点 i 沿着父节点一路走到根。每走过一条边算一步，把总步数记为 v[i]。根就在起点时，步数为 0。',
+   '按编号从小到大处理节点。从根的 0 步开始，每个非根节点都比自己的父节点多走 1 步。',depths,
  'if i: v[i] = v[a[i]]+1','if (i) v[i] = v[a[i]]+1;');
- scan(0,tree,'下属档案','度数','节点 i 的直接孩子数','除根节点外，每个节点都为自己的父亲贡献一个孩子。',a=>children(a).map(x=>x.length),
+ scan(0,tree,'下属档案','度数',
+   '如果一个节点的父节点是 i，它就是 i 的直接孩子。用 v[i] 记录节点 i 有几个直接孩子。孩子的孩子不算。',
+   '从编号 1 开始逐个查看父节点。每读到一个父节点编号，就把对应的孩子数加 1，跳过根的占位值。',a=>children(a).map(x=>x.length),
  'if i: v[a[i]] += 1','if (i) ++v[a[i]];','','',{focus:'parent'});
- scan(0,tree,'枝头邻居','同父分组','节点 i 的兄弟姐妹数量，不包含自己，根的得分为 0','按父亲分组统计孩子个数，再减去自己。根在任何分组之外。',a=>{let c=children(a);return a.map((x,i)=>i?c[x].length-1:0)},
+ scan(0,tree,'枝头邻居','同父分组',
+   '对于每个非根节点 i，找出和它拥有同一个父节点的其他节点。把个数记为 v[i]。根没有父节点，填 0。',
+   '先数出每个父节点有几个直接孩子。再给每个非根节点填入其父节点的孩子数减 1，减掉的是它自己。',a=>{let c=children(a);return a.map((x,i)=>i?c[x].length-1:0)},
  'if i: v[i] = cnt[a[i]]-1','if (i) v[i] = cnt[a[i]]-1;','from collections import Counter\ncnt = Counter(a[1:])','vector<int> cnt(n);\nfor (int j = 1; j < n; ++j) ++cnt[a[j]];');
- scan(0,tree,'树上路牌','祖先','节点 i 的祖父编号，向上不足两步则为 0','沿父指针跳两次。根的父指针指向自身，浅层节点自动得到 0。',a=>a.map(x=>a[x]),
+ scan(0,tree,'树上路牌','祖先',
+   '从节点 i 开始，先走到它的父节点，再走到父节点的父节点。把到达的节点编号记为 v[i]。如果走不到两步就已经到根，填 0。',
+   '用当前编号查出父节点，再用父节点编号查一次。根的占位值为 0，所以从根或根的孩子出发也能得到 0。',a=>a.map(x=>a[x]),
  'v[i] = a[a[i]]','v[i] = a[a[i]];');
- scan(0,math,'环形站台','取模','在有 n 个站的环上从 i 出发顺时针走 a[i] 步后的站号，顺时针站号加 1','完整绕圈不影响落点。起点和步数相加后除以 n 取余。',a=>a.map((x,i)=>(x+i)%a.length),
+ scan(0,math,'环形站台','取模',
+   '一条环线上有 n 个站台，顺时针从 0 编到 n−1。最后一站的下一站是 0。分别从每个站台 i 出发，顺时针走 a[i] 步。把到达的站台编号记为 v[i]。',
+   '每走满 n 步就会回到原来的站台。把起点编号和步数相加，除以 n 取余，就得到最后的站台编号。',a=>a.map((x,i)=>(x+i)%a.length),
  'v[i] = (i+a[i]) % n','v[i] = (i+a[i]) % n;');
- scan(0,math,'整箱配送','向上取整','把 a[i] 个物品放入容量为 i+1 的箱子，所需的最少箱数','每箱容量为 d 时，在分子上加 d−1 后做整数除法，就能让残余物品单独占一箱。',a=>a.map((x,i)=>Math.ceil(x/(i+1))),
+ scan(0,math,'整箱配送','向上取整',
+   '每个位置代表一批货。下标 i 对应的这批有 a[i] 件，每箱最多装 i+1 件，每一批单独装箱。最后一箱可以不满。把这一批最少需要的箱数记为 v[i]。',
+   '用货物件数除以每箱容量。整除时商就是箱数，有余数时再加 1。也可以先加上容量减 1，再做整数除法。',a=>a.map((x,i)=>Math.ceil(x/(i+1))),
  'v[i] = (a[i]+i) // (i+1)','v[i] = (a[i]+i) / (i+1);');
- scan(0,math,'十进制拆包','数位','a[i] 的十进制各位数字之和','反复对 10 取余得到末位，再整除 10 去掉该位。',a=>a.map(x=>sum([...String(x)].map(Number))),
+ scan(0,math,'十进制拆包','数位',
+   '把 a[i] 按十进制写出来。将各位上的数字相加，得到 v[i]。只加一次，即使结果有两位也不用继续拆。',
+   '每次取出最后一位数字加到总和中。再把原数整除 10 去掉这一位，直到没有剩余数字。',a=>a.map(x=>sum([...String(x)].map(Number))),
  'v[i] = sum(map(int, str(a[i])))','for (ll x = a[i]; x; x /= 10) v[i] += x % 10;','','',{time:'n log A'});
- scan(0,math,'双灯开关','位运算','a[i] 的二进制表示中 1 的数量','x 与 x−1 做按位与会清掉最低的一个 1。记录清空所需的次数。',a=>a.map(x=>x.toString(2).split('1').length-1),
+ scan(0,math,'双灯开关','位运算',
+   '把 a[i] 写成二进制，每个 1 代表一盏亮灯，每个 0 代表一盏灭灯。用 v[i] 记录亮灯的数量。',
+   '把当前数与它减 1 后的数做按位与，每次恰好清除最右边的一个 1。数一数经过几次才变成 0。',a=>a.map(x=>x.toString(2).split('1').length-1),
  'x = a[i]\nwhile x:\n    x &= x-1\n    v[i] += 1','for (ll x = a[i]; x; x &= x-1) ++v[i];','','',{time:'n log A'});
- scan(0,seq,'低谷回升','前缀最小值','a[i] 减去前缀 a[0..i] 中的最小值','向右扫描时保留历史最低点，当前值减去最低点即为回升幅度。',a=>{let m=Infinity;return a.map(x=>x-(m=Math.min(m,x)))},
+ scan(0,seq,'低谷回升','前缀最小值',
+   '从 a[0] 到 a[i] 找到最低的数值。用 a[i] 减去这个最低值，得到 v[i]。如果当前值就是最低值，结果为 0。',
+   '从左到右记录目前见过的最小值。先考虑当前数会不会成为新的最小值，再计算当前数与最小值的差。',a=>{let m=Infinity;return a.map(x=>x-(m=Math.min(m,x)))},
  'low = min(low, a[i])\nv[i] = a[i]-low','low = min(low, a[i]);\nv[i] = a[i]-low;','low = a[0]','ll low = a[0];');
- scan(0,seq,'尾部灯带','后缀和','从 i 开始直到末尾的元素之和','从右向左累计，已处理的右侧区间只需要加入当前项。',a=>{let s=0;return [...a].reverse().map(x=>s+=x).reverse()},
+ scan(0,seq,'尾部灯带','后缀和',
+   '从位置 i 开始，把 a[i] 和它右边的所有数加起来，结果记为 v[i]。最后一个位置只算它自己。',
+   '从最右边开始累加。每向左移动一格，把新经过的数加进总和，记下的就是从这里到结尾的总和。',a=>{let s=0;return [...a].reverse().map(x=>s+=x).reverse()},
  'total += a[i]\nv[i] = total','total += a[i];\nv[i] = total;','total = 0','ll total = 0;',{reverse:true});
- scan(0,seq,'邻里温差','邻域','a[i] 与相邻元素的最大绝对差，只有一个元素时为 0','分别检查左右邻居。不存在的邻居可以用自己替代，贡献为 0。',a=>a.map((x,i)=>Math.max(Math.abs(x-(a[i-1]??x)),Math.abs(x-(a[i+1]??x)))),
+ scan(0,seq,'邻里温差','邻域',
+   '分别求 a[i] 与左边、右边紧邻数字的差的绝对值。把较大的差记为 v[i]。只有一个邻居时就用这一项，没有邻居时填 0。',
+   '分别算出左侧和右侧的温差。某一侧没有邻居时把那一侧的差记作 0，最后取两者中较大的值。',a=>a.map((x,i)=>Math.max(Math.abs(x-(a[i-1]??x)),Math.abs(x-(a[i+1]??x)))),
  'v[i] = max(abs(a[i]-a[max(0,i-1)]), abs(a[i]-a[min(n-1,i+1)]))','v[i] = max(abs(a[i]-a[max(0,i-1)]), abs(a[i]-a[min(n-1,i+1)]));');
- scan(0,seq,'逆序检票','后缀最大值','从 i 到末尾的最大值和 a[i] 的差','倒着扫描，每次先更新后缀最大值再减去当前值。',a=>{let m=0;return [...a].reverse().map(x=>(m=Math.max(m,x))-x).reverse()},
+ scan(0,seq,'逆序检票','后缀最大值',
+   '从位置 i 到数组末尾，找出这段里的最大值。用最大值减去 a[i]，结果记为 v[i]。如果右边没有更大的数，填 0。',
+   '从右向左记录当前范围内的最大值。先把当前项纳入比较，再减去当前项，保证差不会小于 0。',a=>{let m=0;return [...a].reverse().map(x=>(m=Math.max(m,x))-x).reverse()},
  'high = max(high, a[i])\nv[i] = high-a[i]','high = max(high, a[i]);\nv[i] = high-a[i];','high = 0','ll high = 0;',{reverse:true});
 
  const linearWindow=(a,k)=>{
@@ -2795,65 +2867,103 @@ const Practice=(()=>{
   })
  };
  for(const k of [0,2]){
-  const condition=k?'只使用至多两种字符':'所有字符互不相同';
-  scan(1,str,k?'双色墨水':'无重电文','滑动窗口','以 i 结尾、'+condition+'的最长子串长度','右端字符入窗后，只要'+(k?'种类超过两种':'新字符出现两次')+'就移走左端字符。两个指针都只前进。',a=>linearWindow(a,k),
+  scan(1,str,k?'双色墨水':'无重电文','滑动窗口',
+   k?'找一段以 s[i] 结尾的连续字母，里面最多只能有两种不同的字母。同一种字母可以出现多次。把最长长度记为 v[i]。':'选一段连续的字母，最后一个必须是 s[i]，段内任何字母都不能出现两次。用 v[i] 记录这段最多能有多长。',
+   k?'每加入一个字母就更新各种字母的个数。若超过两种，就从左边逐个移走字母，直到某一种完全消失，记下剩余长度。':'从左到右读入字母，记录当前这段内每种字母的个数。新字母重复时，从左端逐个移除字母，直到不再重复，剩下的长度就是答案。',a=>linearWindow(a,k),
    'f[s[i]] = f.get(s[i], 0)+1\nwhile '+(k?'len(f) > 2':'f[s[i]] > 1')+':\n    c = s[left]\n    f[c] -= 1\n    if not f[c]: del f[c]\n    left += 1\nv[i] = i-left+1',
    '++f[s[i]];\nwhile ('+(k?'f.size() > 2':'f[s[i]] > 1')+') {\n    char c = s[left++];\n    if (!--f[c]) f.erase(c);\n}\nv[i] = i-left+1;','f, left = {}, 0','unordered_map<char,int> f;\nint left = 0;',{window:true});
  }
- scan(1,str,'回文工坊','奇偶统计','将前缀 s[0..i] 的字符任意重排后，可拼出的最长回文长度，允许丢弃字符','偶数频次全部可用，每个奇数频次留下一个单字。至多一个单字能放在中心。',a=>{let odd=0;return mapCount(a,(k,x,i)=>{odd+=k%2?-1:1;return i+1-Math.max(0,odd-1)})},
+ scan(1,str,'回文工坊','奇偶统计',
+   '只用 s[0] 到 s[i] 之间的字母，可以任意打乱顺序，也可以丢掉一些。每个位置最多用一次。正着读和反着读一样的字符串叫回文串。把能拼出的最长回文串的长度记为 v[i]。',
+   '同一个字母每凑成一对，就可以分别放在回文串两端。把所有配对都用上，如果还有剩余字母，再挑一个放在中间。',a=>{let odd=0;return mapCount(a,(k,x,i)=>{odd+=k%2?-1:1;return i+1-Math.max(0,odd-1)})},
  'c = s[i]\nif c in odd: odd.remove(c)\nelse: odd.add(c)\nv[i] = i+1-max(0, len(odd)-1)',
  'if (!odd.erase(s[i])) odd.insert(s[i]);\nv[i] = i+1-max(0, int(odd.size())-1);','odd = set()','set<char> odd;');
- scan(1,str,'三字暗号','子序列','前缀 s[0..i] 中按下标递增选出 a、b、c 的方案数，三个位置不必连续','维护 a、ab、abc 的个数。读到 c 时追加到所有已有 ab 组合，读到 b 时同理。',a=>{let x=0,y=0,z=0;return a.map(c=>{if(c==='a')x++;if(c==='b')y+=x;if(c==='c')z+=y;return z})},
+ scan(1,str,'三字暗号','子序列',
+   '只看开头到 s[i] 这段，按从左到右的顺序选出 a、b、c 三个字母。中间可以跳过其他字母。只要选的下标有一个不同就算另一种选法。把选法总数记为 v[i]。',
+   '分别累计选出 a、按顺序选出 ab 和选出 abc 的方法数。读到 b 时增加已有的 a 的个数，读到 c 时增加已有的 ab 的选法数。',a=>{let x=0,y=0,z=0;return a.map(c=>{if(c==='a')x++;if(c==='b')y+=x;if(c==='c')z+=y;return z})},
  'if s[i] == "a": x += 1\nif s[i] == "b": y += x\nif s[i] == "c": z += y\nv[i] = z',
  "if (s[i]=='a') ++x;\nif (s[i]=='b') y += x;\nif (s[i]=='c') z += y;\nv[i] = z;",'x = y = z = 0','ll x=0, y=0, z=0;',{example:'ababcac',limit:4000});
- scan(1,hash,'成双入场','贡献法','前缀 a[0..i] 中能组成的相等元素对数（两下标不同，不计顺序，可跨对复用）','加入一个值时，新产生的配对数量恰好是它之前的频次。',a=>{let k=0;return mapCount(a,c=>k+=c)},
+ scan(1,hash,'成双入场','贡献法',
+   '只看 a[0] 到 a[i]，任选两个不同的位置。如果两处数字相等，就算一对。交换顺序不算新的一对，同一个位置可以参加多对。用 v[i] 记录总对数。',
+   '先把这个数之前的出现次数加到总对数上。再将它的出现次数加 1，这样不会把当前位置和自己配对。',a=>{let k=0;return mapCount(a,c=>k+=c)},
  'ans += f.get(a[i], 0)\nf[a[i]] = f.get(a[i], 0)+1\nv[i] = ans','ans += f[a[i]]++;\nv[i] = ans;','f, ans = {}, 0','unordered_map<ll,ll> f;\nll ans = 0;');
- scan(1,hash,'孤独徽章','频次迁移','前缀 a[0..i] 中恰好出现一次的数有几种','频次从 0 到 1 时多一个单例，从 1 到 2 时少一个，其他变化没有影响。',a=>{let k=0;return mapCount(a,c=>k+=c===0?1:c===1?-1:0)},
+ scan(1,hash,'孤独徽章','频次迁移',
+   '只看 a[0] 到 a[i]。用 v[i] 记录其中有多少种数恰好出现一次。出现两次或更多次的数字都不计入。',
+   '第一次遇到某个数时，答案加 1。第二次遇到它时，答案减 1。继续遇到同一个数，答案保持不变。',a=>{let k=0;return mapCount(a,c=>k+=c===0?1:c===1?-1:0)},
  'c = f.get(a[i], 0)\nans += (c == 0)-(c == 1)\nf[a[i]] = c+1\nv[i] = ans','int c = f[a[i]]++;\nans += (c == 0)-(c == 1);\nv[i] = ans;','f, ans = {}, 0','unordered_map<ll,int> f;\nint ans = 0;');
  for(const xor of [false,true]){
   const op=xor?'^':'+';
-  scan(1,hash,xor?'异或归零':'七日结算',xor?'前缀异或':'同余','以 i 结尾、'+(xor?'异或和为 0':'元素之和能被 7 整除')+'的非空连续段数量','把空前缀的 0 预存一次。当前前缀和此前具有相同'+(xor?'异或值':'余数')+'的前缀配对，查询之后再入表。',a=>{let s=0;return mapCount([0,...a.map(x=>s=xor?s^x:(s+x)%7)],c=>c).slice(1)},
+  scan(1,hash,xor?'异或归零':'七日结算',xor?'前缀异或':'同余',
+   xor?'枚举所有以 a[i] 结尾的非空连续段。对一段里的数依次做按位异或，每一位上两个数码相同得 0，不同得 1。用 v[i] 记录结果为 0 的段数。':'固定右端点 i，左端点可以从 0 到 i 任选。把两端之间的数连同两端一起相加。如果结果能被 7 整除，这段就符合要求。用 v[i] 记录符合要求的起点个数。',
+   xor?'从左往右累计异或，开始前的值 0 先记一次。先查当前值过去出现的次数，每一次都对应一段异或为 0 的区间，再记录这次出现。':'记录每种余数此前出现的次数，开始前余数 0 算一次。算出当前累计和除以 7 的余数，先查它之前出现过几次，再把次数加 1。',a=>{let s=0;return mapCount([0,...a.map(x=>s=xor?s^x:(s+x)%7)],c=>c).slice(1)},
    'key = (key '+op+' a[i])'+(xor?'':' % 7')+'\nv[i] = f.get(key, 0)\nf[key] = v[i]+1','key = (key '+op+' a[i])'+(xor?'':' % 7')+';\nv[i] = f[key]++;','key, f = 0, {0: 1}','ll key = 0;\nunordered_map<ll,ll> f{{0,1}};',{prefix:xor?'xor':'mod'});
  }
- const up=(l,name,tag,def,note,solve,py,cpp,init='',decl='',opt={})=>scan(l,tree,name,tag,def,'从大编号向根汇总。'+note,solve,py,cpp,init,decl,{reverse:true,...opt});
- up(1,'森林户籍','子树大小','以 i 为根的子树中的节点数（含自己）','每个节点先计自己一次，再把整棵子树的人数交给父亲。',sizes,
+ const up=(l,name,tag,def,note,solve,py,cpp,init='',decl='',opt={})=>scan(l,tree,name,tag,def,note,solve,py,cpp,init,decl,{reverse:true,...opt});
+ up(1,'森林户籍','子树大小',
+   '节点 i 和从它出发往下能到达的所有节点，合起来叫作 i 的子树。用 v[i] 记录这棵子树有多少个节点，别漏掉 i 自己。',
+   '按编号从大到小处理，让孩子先算完。每个节点先算自己 1 个，再把已经算出的总人数加到它的父节点上。',sizes,
   'v[i] += 1\nif i: v[a[i]] += v[i]','++v[i];\nif (i) v[a[i]] += v[i];');
  const heights=a=>{let v=a.map(()=>0);for(let i=a.length-1;i;i--)v[a[i]]=Math.max(v[a[i]],v[i]+1);return v};
- up(1,'最长枝条','树高','从节点 i 向下到最远叶子的边数','叶子高度为零，父节点取所有孩子高度加一后的最大值。',heights,
+ up(1,'最长枝条','树高',
+   '从节点 i 出发，每次只能走向它的一个孩子。一直走到没有孩子的节点，也就是叶子。把最多能走的步数记为 v[i]，已经是叶子时填 0。',
+   '从编号大的节点往回算，叶子的步数为 0。对于每个父节点，取各个孩子的最大步数，再加上走向孩子的 1 步。',heights,
   'if i: v[a[i]] = max(v[a[i]], v[i]+1)','if (i) v[a[i]] = max(v[a[i]], v[i]+1);');
- up(1,'叶片收集','叶子统计','i 的子树内叶节点总数，无孩子的节点是叶子','没有收到任何贡献的节点本身就是叶子，向父亲上报 1。',a=>{const d=children(a).map(c=>+!c.length);for(let i=a.length-1;i;i--)d[a[i]]+=d[i];return d},
+ up(1,'叶片收集','叶子统计',
+   '没有孩子的节点叫作叶子。从节点 i 出发，只能沿父子关系往下走。用 v[i] 记录能找到多少个不同的叶子。如果 i 本身就是叶子，也把它算进去。',
+   '从编号最大的节点开始往回统计。没有孩子的节点填 1，其余节点把各个孩子下面的叶子数相加，再把结果交给父节点。',a=>{const d=children(a).map(c=>+!c.length);for(let i=a.length-1;i;i--)d[a[i]]+=d[i];return d},
   'if not v[i]: v[i] = 1\nif i: v[a[i]] += v[i]','if (!v[i]) v[i] = 1;\nif (i) v[a[i]] += v[i];');
- scan(1,tree,'同层信标','分层计数','与节点 i 到根距离相同的其他节点数','先通过父指针递推深度，按深度统计每层人数，再减去自己。',a=>{let d=depths(a),f=freq(d);return d.map(x=>f.get(x)-1)},
+ scan(1,tree,'同层信标','分层计数',
+   '从根到每个节点，走过的边数就是它所在的层数。对每个节点 i，数出有多少个其他节点和它在同一层，记为 v[i]。它们的父节点可以不同。',
+   '按编号从小到大计算层数，孩子比父节点深 1 层。数出每层有多少个节点，再给每个节点填入所在层的总数减 1。',a=>{let d=depths(a),f=freq(d);return d.map(x=>f.get(x)-1)},
   'v[i] = f[d[i]]-1','v[i] = f[d[i]]-1;','from collections import Counter\nd = [0]*n\nfor j in range(1,n): d[j] = d[a[j]]+1\nf = Counter(d)','vector<int> d(n), f(n);\nfor (int j=1; j<n; ++j) d[j] = d[a[j]]+1;\nfor (int x : d) ++f[x];');
- scan(1,math,'切绳刻度','欧几里得','可以无余料切分前 i+1 根绳子的最大整数段长，绳长为 a[j]','答案是前缀最大公约数。从 0 开始，利用 gcd(x,y) = gcd(y,x mod y) 逐个合并。',a=>{let g=0;return a.map(x=>g=gcd(g,x))},
+ scan(1,math,'切绳刻度','欧几里得',
+   'a[i] 是一根绳子的长度。只取下标 0 到 i 的绳子，把它们分别切成一样长的小段。每段长度必须是正整数，不能拼接，也不能有剩余。用 v[i] 记录最长能切成多长。',
+   '前几根绳子能共用的最大段长就是它们的最大公约数。每加入一根新绳子，只需把当前最大段长和新长度再求一次最大公约数。',a=>{let g=0;return a.map(x=>g=gcd(g,x))},
   'g = gcd(g, a[i])\nv[i] = g','g = gcd(g, a[i]);\nv[i] = g;','from math import gcd\ng = 0','ll g = 0;',{time:'n log A'});
- scan(1,math,'矩形拼片','约数枚举','面积为 a[i]、边长为正整数的矩形有几种，旋转后相同算一种','只枚举较短边 d，条件 d² ≤ 面积能防止长宽交换重复计数。',a=>a.map(x=>{let k=0;for(let d=1;d*d<=x;d++)if(!(x%d))k++;return k}),
+ scan(1,math,'矩形拼片','约数枚举',
+   '用 a[i] 个单位正方形拼成一个完整的矩形，不能留下空格或剩余拼片。长和宽都必须是正整数，旋转后能重合的只算一种。用 v[i] 记录能拼出多少种矩形。',
+   '从 1 开始尝试较短的边，直到它的平方超过面积。每遇到一个能整除面积的数，就找到一种矩形，正方形也只计一次。',a=>a.map(x=>{let k=0;for(let d=1;d*d<=x;d++)if(!(x%d))k++;return k}),
   'd = 1\nwhile d*d <= a[i]:\n    v[i] += a[i]%d == 0\n    d += 1','for (int d=1; d*d<=a[i]; ++d) v[i] += a[i]%d == 0;','','',{time:'n √A'});
- scan(1,math,'补齐楼梯','贪心','仅允许增加各元素，让前缀 a[0..i] 非递减的最少单位增量总和','从左到右只补到已见最大值。再多加既增加当前费用，又不会降低后续费用。',a=>{let h=0,s=0;return a.map(x=>s+=(h=Math.max(h,x))-x)},
+ scan(1,math,'补齐楼梯','贪心',
+   '只看 a[0] 到 a[i]，每次可以把其中一个数增加 1，不能减少。目标是让每个数都大于或等于前一个数。用 v[i] 记录最少需要的操作次数。每个 i 都从原数组出发。',
+   '从左往右记录见过的最高一级。较矮的台阶只补到这个高度，把补的差值累加起来。补得更高还可能让后面的台阶多花代价。',a=>{let h=0,s=0;return a.map(x=>s+=(h=Math.max(h,x))-x)},
   'high = max(high, a[i])\ntotal += high-a[i]\nv[i] = total','high = max(high, a[i]);\ntotal += high-a[i];\nv[i] = total;','high = total = 0','ll high=0, total=0;');
- scan(1,math,'最少翻灯','奇偶不变量','前缀中把奇数看作亮、偶数看作灭。每次翻转从某位置到该前缀末尾的所有灯，全部熄灭的最少次数','令序列前有一个虚拟灭灯。翻转后缀只改变切口的一处相邻异或值，必须且只需清除所有差异。',a=>{let k=0;return a.map((x,i)=>k+=+((a[i-1]||0)%2!==x%2))},
+ scan(1,math,'最少翻灯','奇偶不变量',
+   '只看下标 0 到 i 的灯。每盏灯由对应位置的数字控制，奇数表示亮，偶数表示灭。一次操作选一个起点，把从起点到 i 的所有灯同时翻转，亮变灭，灭变亮。v[i] 是把这段灯全部熄灭所需的最少操作次数。每次换一个 i 都从原来的灯光状态开始。',
+   '翻转起点到末尾时，只有起点与它左边那盏灯的异同关系会变化。每处亮灭交界都必须消掉一次，依次从这些位置翻转也恰好够用。',a=>{let k=0;return a.map((x,i)=>k+=+((a[i-1]||0)%2!==x%2))},
   'if a[i]%2 != (a[i-1]%2 if i else 0): flips += 1\nv[i] = flips','if (a[i]%2 != (i ? a[i-1]%2 : 0)) ++flips;\nv[i] = flips;','flips = 0','int flips = 0;');
  for(const less of [true,false]){
   const op=less?'>=':'<=';
-  scan(1,seq,less?'左岸浅滩':'左岸高墙','单调栈','到左侧最近的严格较'+(less?'小':'大')+'元素的距离，没有则为 0','弹出所有'+(less?'大于等于':'小于等于')+'当前值的栈顶。剩下的栈顶就是最近的合法位置。每个位置只出入栈一次。',a=>{let st=[];return a.map((x,i)=>{while(st.length&&(less?a[st.at(-1)]>=x:a[st.at(-1)]<=x))st.pop();let r=i-(st.at(-1)??i);st.push(i);return r})},
+  scan(1,seq,less?'左岸浅滩':'左岸高墙','单调栈',
+   less?'从位置 i 向左找，遇到第一个严格小于 a[i] 的数就停。用 v[i] 记录走了几格。相等时要继续找，找不到就填 0。':'从位置 i 向左找，遇到第一个严格大于 a[i] 的数就停。用 v[i] 记录走了几格。跳过与当前数相等的位置，找不到就填 0。',
+   less?'用栈保存还可能被选中的下标。把栈顶大于或等于当前数的位置依次移走，剩下的栈顶就是最近的较小值。记下距离后再放入当前下标。':'用栈保存候选下标。依次移走栈顶小于或等于当前数的位置，剩下的栈顶就是最近的较大值。算完距离再把当前下标放进去。',a=>{let st=[];return a.map((x,i)=>{while(st.length&&(less?a[st.at(-1)]>=x:a[st.at(-1)]<=x))st.pop();let r=i-(st.at(-1)??i);st.push(i);return r})},
    'while st and a[st[-1]] '+op+' a[i]: st.pop()\nif st: v[i] = i-st[-1]\nst.append(i)',
    'while (!st.empty() && a[st.back()] '+op+' a[i]) st.pop_back();\nif (!st.empty()) v[i] = i-st.back();\nst.push_back(i);','st = []','vector<int> st;',{stack:less?'min':'max'});
  }
- scan(1,seq,'双步收费','动态规划','从下标 0 走到 i，每次前进 1 或 2 格，每经过一格支付该格费用（含起终点，跳过的格子不收费）的最小总费用','到达 i 的最后一步只可能来自前一格或前两格。取已知的较小费用，再加当前格费用。',a=>{let v=[];a.forEach((x,i)=>v.push(x+(i?Math.min(v[i-1],v[i-2]??Infinity):0)));return v},
+ scan(1,seq,'双步收费','动态规划',
+   '从格子 0 出发，每次向右走 1 格或 2 格，必须刚好停在格子 i。格子 i 的费用为 a[i]。起点和每次落脚的格子都要付费，跳过的格子免费。把到达 i 的最低总费用记为 v[i]。如果目标就是起点，只付一次。',
+   '先算起点的费用，走到格子 1 时两格都要付费。从格子 2 开始，在前面一格和前面两格的最低费用中取较小值，再加当前格的费用。',a=>{let v=[];a.forEach((x,i)=>v.push(x+(i?Math.min(v[i-1],v[i-2]??Infinity):0)));return v},
   'v[i] = a[i] + (min(v[max(0,i-2):i]) if i else 0)','v[i] = a[i] + (i ? min(v[i-1], v[max(i-2,0)]) : 0);');
- scan(1,seq,'错峰采矿','动态规划','前缀 a[0..i] 中选择互不相邻的元素能取得的最大和','不选当前项就沿用上个前缀，否则加上隔一格的最优值。',a=>{let x=0,y=0;return a.map(t=>{[x,y]=[y,Math.max(y,x+t)];return y})},
+ scan(1,seq,'错峰采矿','动态规划',
+   '只在位置 0 到 i 之间选矿点。矿点 i 的收益为 a[i]，相邻的两个矿点不能同时选。把最多能取得的收益总和记为 v[i]。每个范围都可以重新选择。',
+   '跳过当前矿点，就沿用上一格的最佳收益。选它，就把它的收益加到往前两格的最佳收益上。比较两种结果，缺少的前面部分按 0 算。',a=>{let x=0,y=0;return a.map(t=>{[x,y]=[y,Math.max(y,x+t)];return y})},
   'v[i] = max(v[i-1] if i else 0, a[i]+(v[i-2] if i>1 else 0))','v[i] = max(i ? v[i-1] : 0LL, a[i]+(i>1 ? v[i-2] : 0LL));');
 
- add(2,str,'边界回声','KMP','前缀 s[0..i] 的最长相等真前后缀长度，允许重叠，但不能是整个前缀','令 j 为上一格的答案。不匹配就跳到更短的边界 v[j−1]，匹配时将长度增加 1。',a=>{let v=[0];for(let i=1;i<a.length;i++){let j=v[i-1];while(j&&a[j]!==a[i])j=v[j-1];v.push(j+ +(a[i]===a[j]))}return v},
+ add(2,str,'边界回声','KMP',
+   '截取 s[0] 到 s[i]，只看这一段。分别从它的开头和结尾取同样多的字母，要求两段按原顺序读完全相同。两段可以重叠，但每段都必须比截取的整段短。最多能从每端取几个字母？把长度记为 v[i]，一个也取不到就填 0。',
+   '先试着把上一段相同的开头和结尾各延长一个字母。设原来匹配了 j 个字母，比较新字母和下标 j 处的字母。若不同，就尝试这 j 个字母自身更短的相同开头和结尾，长度可从 v[j−1] 查到。相同就把长度加 1，退到 0 仍不匹配就填 0。',a=>{let v=[0];for(let i=1;i<a.length;i++){let j=v[i-1];while(j&&a[j]!==a[i])j=v[j-1];v.push(j+ +(a[i]===a[j]))}return v},
   'for i in range(1,n):\n    j = v[i-1]\n    while j and s[i] != s[j]: j = v[j-1]\n    v[i] = j + (s[i] == s[j])',
   'for (int i=1; i<n; ++i) {\n    int j = v[i-1];\n    while (j && s[i] != s[j]) j = v[j-1];\n    v[i] = j + (s[i] == s[j]);\n}',{match:'border',example:'abababaca'});
- add(2,str,'前缀投影','Z 函数','从 i 开始的后缀与整个字符串的最长公共前缀长度，位置 0 的得分为 n','记录右端最远的已匹配区间 [l,r)。区间内部可复用相对下标 i−l 的匹配长度，但不超出 r，再向外扩展。',a=>{let z=[a.length],l=0,r=0;for(let i=1;i<a.length;i++){let k=i<r?Math.min(r-i,z[i-l]):0;while(i+k<a.length&&a[k]===a[i+k])k++;z.push(k);if(i+k>r){l=i;r=i+k}}return z},
+ add(2,str,'前缀投影','Z 函数',
+   '把同一个字符串看成两行。第一行从下标 0 开始读，第二行从下标 i 开始读。两行每次各读一个字母，第一次不同或任一行读完就停。把连续相同的字母对数记为 v[i]。当 i == 0 时，两行完全相同，填 n。',
+   '记住已经匹配到最右边的那段文字。新起点在这段内时，先沿用开头对应位置的匹配长度，但不能超过已知的右边界。再从尚未确认的位置逐字比较，必要时更新边界。',a=>{let z=[a.length],l=0,r=0;for(let i=1;i<a.length;i++){let k=i<r?Math.min(r-i,z[i-l]):0;while(i+k<a.length&&a[k]===a[i+k])k++;z.push(k);if(i+k>r){l=i;r=i+k}}return z},
   'v[0] = n\nl = r = 0\nfor i in range(1,n):\n    k = min(r-i,v[i-l]) if i < r else 0\n    while i+k<n and s[k]==s[i+k]: k += 1\n    v[i] = k\n    if i+k>r: l, r = i, i+k',
   'v[0] = n;\nint l=0, r=0;\nfor (int i=1; i<n; ++i) {\n    int k = i<r ? min(r-i, int(v[i-l])) : 0;\n    while (i+k<n && s[k]==s[i+k]) ++k;\n    v[i] = k;\n    if (i+k>r) { l=i; r=i+k; }\n}',{match:'z',example:'aabaabaab'});
  for(const even of [0,1]){
   const off=even?'-1':'',mid=even?'+1':'';
-  add(2,str,even?'双心折镜':'单心折镜','Manacher',even?'以 i−1 和 i 之间为中心的最长偶数回文子串的半长，位置 0 为 0':'以 i 为中心的最长奇数回文子串向右延伸的格数，不计中心本身',
-   '维护最靠右的回文区间 [l,r]。在区间内借用镜像中心的半径，最多到右边界，再逐对向外核对。',a=>{
+  add(2,str,even?'双心折镜':'单心折镜','Manacher',
+   even?'把下标 i 当作右半段的起点，中心是 s[i] 左边的缝。先比较 s[i−1] 和 s[i]，相同就向两边各移一格继续比较。遇到不同字母或越界就停。v[i] 表示配成了几对。当 i == 0 时左边没有字母，填 0。':'以 s[i] 为中心，先比较左右紧挨着它的两个字母。相同就继续向两侧各走一格，再比较下一对。遇到不同字母或越界就停止。v[i] 表示成功配对的次数，中心字母不计入。',
+   even?'记录右端伸得最远的偶数长度回文段。在段内找到与当前缝对称的那条缝，先借用它在边界内的配对数，再逐对向外比较。第一对就不同时，长度为 0。':'记下右端伸得最远的回文段。新中心落在段内时，先借用对称位置已经配好的对数，最多用到段的边缘。然后向外逐对比较，最后只记录一侧的长度。',a=>{
     let d=[],l=0,r=-1;
     for(let i=0;i<a.length;i++){
      let k=i>r?1-even:Math.min(d[l+r-i+even],r-i+1);
@@ -2866,59 +2976,88 @@ const Practice=(()=>{
  }
  for(const xor of [false,true]){
   const expr=xor?'key ^ a[i]':'key + (a[i]%2)*2 - 1';
-  scan(2,hash,xor?'静默区间':'黑白平衡',xor?'异或与哈希':'前缀差','以 i 结尾、'+(xor?'异或和为 0':'奇偶元素数量相同')+'的最长连续段长度，不存在则为 0',
-   '把'+(xor?'异或和':'奇数个数减偶数个数')+'作为前缀键。只保留每个键第一次出现的位置，使相同键之间的距离尽可能长。空前缀记为 −1。',
+  scan(2,hash,xor?'静默区间':'黑白平衡',xor?'异或与哈希':'前缀差',
+   xor?'找一段以 a[i] 结尾的非空连续数字，使这段数字依次按位异或的结果为 0。异或时每一位相同得 0，不同得 1。v[i] 是最长一段的长度，找不到就填 0。':'把奇数看成黑色，偶数看成白色。找一段以 a[i] 收尾的连续数字，使其中的黑色和白色一样多。把最长的这段有多少个数记为 v[i]，找不到就填 0。',
+   xor?'记录每个累计异或值第一次出现的下标，开始前的 0 对应下标 −1。再次遇到相同值时，用当前下标减去最早下标，便得到以这里结尾的最长长度。':'记录从开头到当前位置的黑白数量差。如果这个差以前出现过，中间一段的两种颜色就一样多。只保留每个差最早出现的下标，开始前差为 0，下标记为 −1。',
    a=>{let f=new Map([[0,-1]]),k=0;return a.map((x,i)=>{k=xor?k^x:k+x%2*2-1;if(!f.has(k))f.set(k,i);return i-f.get(k)})},
    'key = '+expr+'\nv[i] = i-first.setdefault(key, i)','key = '+expr+';\nfirst.emplace(key, i);\nv[i] = i-first[key];','first, key = {0:-1}, 0','unordered_map<ll,int> first{{0,-1}};\nll key = 0;',{prefix:xor?'xor':'diff',table:'first'});
  }
- scan(2,hash,'色彩贡献','贡献法','所有以 i 为右端点的非空子数组中，不同数的个数之和','新增元素会让从上一次出现位置之后开始的所有区间多出一种数。因此总贡献增加 i−last。',a=>{let f=new Map(),s=0;return a.map((x,i)=>{s+=i-(f.get(x)??-1);f.set(x,i);return s})},
+ scan(2,hash,'色彩贡献','贡献法',
+   '每个数字代表一种颜色。固定终点 i，从下标 0 到 i 分别选一个起点，得到所有以 a[i] 结尾的非空连续段。每段单独数不同颜色的种数，再把这些种数加起来，得到 v[i]。同一种颜色在不同段里要分别计算。',
+   '设这种颜色上次出现的位置是 j，从未出现就取 −1。只有起点在 j 之后的段会多一种颜色，连同只含当前项的新段，一共增加 i−j。把这个增量加到上一项的结果上。',a=>{let f=new Map(),s=0;return a.map((x,i)=>{s+=i-(f.get(x)??-1);f.set(x,i);return s})},
  'total += i-last.get(a[i], -1)\nlast[a[i]] = i\nv[i] = total',
  'total += i+1-last[a[i]];\nlast[a[i]] = i+1;\nv[i] = total;','last, total = {}, 0','unordered_map<ll,int> last;\nll total = 0;',{table:'last'});
- scan(2,hash,'等值引力','位置和','i 到所有与 a[i] 相等的位置的下标距离之和','同值位置分成左右两组。右边的位置和减去数量乘 i，左边的贡献则恰好相反。移动时把当前点转到左边。',a=>{
+ scan(2,hash,'等值引力','位置和',
+   '在整个数组里找到所有与 a[i] 相同的位置。对每个这样的位置，计算它和 i 的下标相差多少。把这些距离加起来，得到 v[i]。如果没有其他相同的数，填 0。',
+   '把相同数字的位置按当前下标分成左右两组。左侧用当前位置乘个数，再减去左侧下标之和，右侧用下标之和减去当前位置乘个数。向右扫描时同步更新两组的数量与总和。',a=>{
   let f=new Map(),g=new Map();a.forEach((x,i)=>{if(!f.has(x))f.set(x,[]);f.get(x).push(i)});
   let v=[];for(let ids of f.values()){let s=sum(ids),l=0;ids.forEach((i,j)=>{v[i]=i*(2*j-ids.length)+s-2*l;l+=i})}return v
  },'x = a[i]\nv[i] = total[x]-i*count[x]\ntotal[x] -= 2*i\ncount[x] -= 2',
  'll x = a[i];\nv[i] = total[x]-i*cnt[x];\ntotal[x] -= 2*i;\ncnt[x] -= 2;',
  'from collections import Counter, defaultdict\ncount, total = Counter(a), defaultdict(int)\nfor j, x in enumerate(a): total[x] += j',
  'unordered_map<ll,ll> cnt, total;\nfor (int j=0; j<n; ++j) { total[a[j]] += j; ++cnt[a[j]]; }',{table:'all'});
- up(2,'子树邮差','树形 DP','从节点 i 到其子树中所有节点的距离之和，每条边长 1','合并孩子时，除了它的内部距离和，还要为其子树中每个节点多走一条边。',a=>{let v=a.map(()=>0),d=sizes(a);for(let i=a.length-1;i;i--)v[a[i]]+=d[i]+v[i];return v},
+ up(2,'子树邮差','树形 DP',
+   '只考虑节点 i 和它下方的所有后代，这些节点组成 i 的子树。从 i 分别走到子树中的每个节点，每经过一条边算一步。把这些距离相加，得到 v[i]。到自身的距离为 0，不计返程。',
+   '从编号大的节点往回算，同时保存每棵子树的人数和距离总和。对每个孩子，把它的距离总和加上它那一支的人数，累加到父节点。',a=>{let v=a.map(()=>0),d=sizes(a);for(let i=a.length-1;i;i--)v[a[i]]+=d[i]+v[i];return v},
   'if i:\n    v[a[i]] += v[i]+sz[i]\n    sz[a[i]] += sz[i]','if (i) {\n    v[a[i]] += v[i]+sz[i];\n    sz[a[i]] += sz[i];\n}','sz = [1]*n','vector<ll> sz(n,1);');
- scan(2,tree,'每站为根','换根 DP','从 i 到全树所有节点的距离之和，每条边长 1','先逆序求子树大小。根的距离和等于所有非根子树大小之和。沿父边走向 i 时，子树内每个点近 1，其余点远 1。',a=>{let d=sizes(a),v=[sum(depths(a))];for(let i=1;i<a.length;i++)v.push(v[a[i]]+a.length-2*d[i]);return v},
+ scan(2,tree,'每站为根','换根 DP',
+   '把节点 i 当作出发点，沿树上的边可以上下双向行走。分别求从 i 到整棵树中每个节点的最短距离，每条边算一步。把所有距离相加，得到 v[i]，到自己为 0 步。',
+   '先从下往上统计每棵子树的节点数，所有非根子树的节点数之和就是从根出发的总距离。再从根往下换起点，进入的子树里每个节点少走一步，其余节点各多走一步。',a=>{let d=sizes(a),v=[sum(depths(a))];for(let i=1;i<a.length;i++)v.push(v[a[i]]+a.length-2*d[i]);return v},
   'if i: v[i] = v[a[i]]+n-2*sz[i]','if (i) v[i] = v[a[i]]+n-2*sz[i];',
   'sz = [1]*n\nfor j in range(n-1,0,-1): sz[a[j]] += sz[j]\nv[0] = sum(sz)-n','vector<ll> sz(n,1);\nfor (int j=n-1; j>0; --j) sz[a[j]] += sz[j];\nv[0] = accumulate(sz.begin(),sz.end(),0LL)-n;',{reroot:true});
- up(2,'守夜人','树上独立集','在 i 的子树中挑选互不直接相连的节点，最多能选多少个','选父节点时所有孩子必须放弃，不选父节点时每个孩子可以独立择优。保存选和不选两种状态。',a=>{let x=a.map(()=>1),y=a.map(()=>0);for(let i=a.length-1;i;i--){x[a[i]]+=y[i];y[a[i]]+=Math.max(x[i],y[i])}return x.map((z,i)=>Math.max(z,y[i]))},
+ up(2,'守夜人','树上独立集',
+   '只考虑节点 i 和它下方的所有后代。可以挑一些节点安排守夜人，但一条边的两个端点不能同时被选。用 v[i] 记录最多能选多少个。每个 i 都可以重新安排。',
+   '从下往上分别计算选当前节点和跳过它的最好结果。选它时加上各个孩子不被选的结果，跳过它时每个孩子都能自由取两种结果中较大的一种。最后取两者的较大值。',a=>{let x=a.map(()=>1),y=a.map(()=>0);for(let i=a.length-1;i;i--){x[a[i]]+=y[i];y[a[i]]+=Math.max(x[i],y[i])}return x.map((z,i)=>Math.max(z,y[i]))},
   'v[i] = max(take[i], skip[i])\nif i:\n    take[a[i]] += skip[i]\n    skip[a[i]] += v[i]',
   'v[i] = max(take[i], skip[i]);\nif (i) {\n    take[a[i]] += skip[i];\n    skip[a[i]] += v[i];\n}','take, skip = [1]*n, [0]*n','vector<ll> take(n,1), skip(n);');
- up(2,'树冠索道','子树直径','节点 i 的子树内两点间的最大距离，按边计，单点为 0','最远路径要么完全在某棵孩子子树中，要么经过当前节点。后者由最长和次长的两条下行链拼成。',a=>{let h=heights(a),c=children(a),v=a.map(()=>0);for(let i=a.length-1;i>=0;i--){let x=0,y=0;for(let j of c[i]){v[i]=Math.max(v[j],v[i]);let z=h[j]+1;if(z>x){y=x;x=z}else y=Math.max(y,z)}v[i]=Math.max(v[i],x+y)}return v},
+ up(2,'树冠索道','子树直径',
+   '节点 i 和它的所有后代组成 i 的子树。在这棵子树里任选两个节点，沿树上的路径从一个走到另一个，每条边算一步。用 v[i] 记录最多能走多少步。路径可以不经过 i。只有一个节点时填 0。',
+   '从叶子往上算，记录每个孩子向下能走的最远距离和它那一支的最长路径。经过当前节点时，把来自不同分支的两条最长路线接起来，缺的一条算 0。再和各分支内部的最长路径比较。',a=>{let h=heights(a),c=children(a),v=a.map(()=>0);for(let i=a.length-1;i>=0;i--){let x=0,y=0;for(let j of c[i]){v[i]=Math.max(v[j],v[i]);let z=h[j]+1;if(z>x){y=x;x=z}else y=Math.max(y,z)}v[i]=Math.max(v[i],x+y)}return v},
  'if i:\n    parent = a[i]\n    v[parent] = max(v[parent], v[i], h[parent]+h[i]+1)\n    h[parent] = max(h[parent], h[i]+1)',
  'if (i) {\n    int p = a[i];\n    v[p] = max({v[p], v[i], h[p]+h[i]+1});\n    h[p] = max(h[p], h[i]+1);\n}','h = [0]*n','vector<ll> h(n);');
 
- scan(2,math,'整除网络','倍数筛','整个数组中能整除 a[i] 的元素个数（含自身，重复按位置算）','统计频率后，从每个约数 d 向 d 的所有倍数发放频次。所有内循环的总长度是调和级数乘上最大值 A。',a=>{let f=freq(a);return a.map(x=>{let t=0;for(let d=1;d*d<=x;d++)if(x%d===0)t+=(f.get(d)||0)+(d*d===x?0:f.get(x/d)||0);return t})},
+ scan(2,math,'整除网络','倍数筛',
+   '固定 a[i] 作为被除数，依次用整个数组里的每个数去除它。只要能整除，就把对应位置算一次。v[i] 表示符合要求的位置总数。要算上 i 自己，相同数字出现在不同位置也要分别计数。',
+   '先统计每个数出现的次数。对每个出现过的数，从它本身开始逐个访问它的倍数，把出现次数加到这些倍数的计数上。最后按原数组顺序查询。',a=>{let f=freq(a);return a.map(x=>{let t=0;for(let d=1;d*d<=x;d++)if(x%d===0)t+=(f.get(d)||0)+(d*d===x?0:f.get(x/d)||0);return t})},
  'v[i] = cnt[a[i]]','v[i] = cnt[a[i]];',
  'A = max(a)\nf, cnt = [0]*(A+1), [0]*(A+1)\nfor x in a: f[x] += 1\nfor d in range(1,A+1):\n    for j in range(d,A+1,d): cnt[j] += f[d]',
  'int A = *max_element(a.begin(), a.end());\nvector<int> f(A+1), cnt(A+1);\nfor (ll x : a) ++f[x];\nfor (int d=1; d<=A; ++d)\n    for (int j=d; j<=A; j+=d) cnt[j] += f[d];',{time:'n + A log A'});
- scan(2,math,'互异位权','按位贡献','a[i] 与所有数组元素分别做按位异或后，所得数值的总和','每个二进制位独立贡献。当前位为 1 时统计其他数的 0，反之统计 1，再乘该位权重。',a=>{let d=range(14).map(j=>sum(a.map(x=>x>>j&1)));return a.map(x=>sum(d.map((c,j)=>((x>>j&1)?a.length-c:c)*2**j)))},
+ scan(2,math,'互异位权','按位贡献',
+   '固定 a[i]，把它与数组中的每一项分别做一次按位异或，包括它自己。异或时二进制同一位相同得 0，不同得 1。将这 n 个异或结果按普通加法求和，记为 v[i]。',
+   '先统计每一位上有多少个 1。当前位为 0 就数其他数中的 1，当前位为 1 就数 0。把不同的个数乘以这一位代表的数值，再把各位的贡献加起来。',a=>{let d=range(14).map(j=>sum(a.map(x=>x>>j&1)));return a.map(x=>sum(d.map((c,j)=>((x>>j&1)?a.length-c:c)*2**j)))},
  'for j in range(14):\n    c = n-ones[j] if a[i]>>j&1 else ones[j]\n    v[i] += c << j',
  'for (int j=0; j<14; ++j) {\n    ll c = (a[i]>>j&1) ? n-ones[j] : ones[j];\n    v[i] += c << j;\n}',
  'ones = [sum(x>>j&1 for x in a) for j in range(14)]','vector<int> ones(14);\nfor (ll x : a) for (int j=0; j<14; ++j) ones[j] += x>>j&1;',{time:'n log A'});
- scan(2,math,'重排搬运','排序与前缀和','把所有数变成 a[i] 的最少操作数，每次将任意一个数加一或减一','按数值排序，在排序后的位置分别合并左侧和右侧的差。记得将代价写回原下标。',a=>{let s=sum(a),v=[],l=0;range(a.length).sort((i,j)=>a[i]-a[j]).forEach((i,k)=>{v[i]=s-2*l+a[i]*(2*k-a.length);l+=a[i]});return v},
+ scan(2,math,'重排搬运','排序与前缀和',
+   '固定目标值 a[i]。每次操作可以选数组中的一个数，让它加 1 或减 1。把所有数都变成这个目标值，最少需要多少次操作？将次数记为 v[i]。换目标时从原数组重新开始。',
+   '把数值和原下标一起排序，并记录从开头到各处的和。目标左边的数统一补高，右边的数统一降低，用两侧的数量和总和分别算差距。把总次数写回原下标。',a=>{let s=sum(a),v=[],l=0;range(a.length).sort((i,j)=>a[i]-a[j]).forEach((i,k)=>{v[i]=s-2*l+a[i]*(2*k-a.length);l+=a[i]});return v},
  'j = order[i]\nv[j] = total-2*left+a[j]*(2*i-n)\nleft += a[j]',
  'int j = order[i];\nv[j] = total-2*left+a[j]*(2*i-n);\nleft += a[j];',
  'order = sorted(range(n), key=a.__getitem__)\ntotal, left = sum(a), 0','vector<int> order(n);\niota(order.begin(),order.end(),0);\nsort(order.begin(),order.end(),[&](int x,int y){return a[x]<a[y];});\nll total = accumulate(a.begin(),a.end(),0LL), left = 0;',{time:'n log n',sort:true});
- scan(2,math,'公因数轨迹','GCD 压缩','以 i 结尾的所有非空连续区间中，最大公约数有多少种','上一格的每一种值与当前项取 gcd，加上当前项本身即可。不同公约数沿整除链严格下降时至少减半。',a=>{let st=new Set();return a.map(x=>{st=new Set([x,...[...st].map(y=>gcd(x,y))]);return st.size})},
+ scan(2,math,'公因数轨迹','GCD 压缩',
+   '把所有以 a[i] 结尾的非空连续段列出来。每段求一个最大公约数，也就是能整除这段中每个数的最大正整数。把重复结果合并后，剩下的不同结果个数就是 v[i]。只有一个数时，最大公约数就是它自己。',
+   '先记下只含当前数的新段。再把上一格所有不同的最大公约数分别与当前数求最大公约数，把相同的结果合并。保存这批结果给下一格使用。',a=>{let st=new Set();return a.map(x=>{st=new Set([x,...[...st].map(y=>gcd(x,y))]);return st.size})},
  'st = {gcd(y,a[i]) for y in st} | {a[i]}\nv[i] = len(st)',
  'unordered_set<ll> cur{a[i]};\nfor (ll y : st) cur.insert(gcd(y,a[i]));\nst.swap(cur);\nv[i] = st.size();','from math import gcd\nst = set()','unordered_set<ll> st;',{time:'n log² A'});
- scan(2,seq,'逆序账本','树状数组','左侧比 a[i] 严格大的元素个数','树状数组按值维护频率，查询不大于当前值的数量后用 i 减掉它。更新时沿最低位向上累加。',a=>{let bit=Array(10001).fill(0);return a.map((x,i)=>{let k=i;for(let j=x;j;j-=j&-j)k-=bit[j];for(let j=x;j<=10000;j+=j&-j)bit[j]++;return k})},
+ scan(2,seq,'逆序账本','树状数组',
+   '只看位置 i 的左边，数一数有几个位置上的数严格大于 a[i]，把个数记为 v[i]。相等不算，重复出现的较大值按位置分别计数。',
+   '按数值记录已经出现的次数。用树状数组快速求出不大于当前数的总个数，用 i 减去它，最后把当前数的次数加 1。',a=>{let bit=Array(10001).fill(0);return a.map((x,i)=>{let k=i;for(let j=x;j;j-=j&-j)k-=bit[j];for(let j=x;j<=10000;j+=j&-j)bit[j]++;return k})},
  'j, v[i] = a[i], i\nwhile j:\n    v[i] -= bit[j]\n    j -= j & -j\nj = a[i]\nwhile j <= A:\n    bit[j] += 1\n    j += j & -j',
  'v[i] = i;\nfor (int j=a[i]; j; j-=j&-j) v[i] -= bit[j];\nfor (int j=a[i]; j<=A; j+=j&-j) ++bit[j];','A = max(a)\nbit = [0]*(A+1)','int A = *max_element(a.begin(),a.end());\nvector<int> bit(A+1);',{time:'A + n log A'});
- scan(2,seq,'上升落脚点','耐心排序','必须以位置 i 收尾的最长严格递增子序列长度，可跳过元素','维护每个长度的最小末项。当前值替换的第一个不小于它的位置，加一才是本项的答案，并非全局长度。',a=>{let d=[];return a.map(x=>{let l=0,r=d.length;while(l<r){let m=l+r>>1;if(d[m]<x)l=m+1;else r=m}d[l]=x;return l+1})},
+ scan(2,seq,'上升落脚点','耐心排序',
+   '从开头到位置 i 可以跳过一些数，但不能改变顺序，且最后必须选 a[i]。要求每个选中的数都严格大于上一个。用 v[i] 记录最多能选几个数。',
+   '给每种长度保留尽可能小的结尾。用二分查找找到第一个不小于当前数的结尾并替换它，找不到就追加。写入位置的下标加 1 是以当前数结尾的长度。',a=>{let d=[];return a.map(x=>{let l=0,r=d.length;while(l<r){let m=l+r>>1;if(d[m]<x)l=m+1;else r=m}d[l]=x;return l+1})},
  'j = bisect_left(tails,a[i])\nv[i] = j+1\nif j == len(tails): tails.append(a[i])\nelse: tails[j] = a[i]',
  'auto it = lower_bound(tails.begin(), tails.end(), a[i]);\nv[i] = it-tails.begin()+1;\nif (it == tails.end()) tails.push_back(a[i]);\nelse *it = a[i];','from bisect import bisect_left\ntails = []','vector<ll> tails;',{time:'n log n'});
- scan(2,seq,'滚动中位数','对顶堆','将前缀 a[0..i] 排序后的中位数，长度为偶数时取较小的中间元素','小的一半放入大根堆，大的一半放小根堆。让左堆长度等于右堆或比它多 1，左堆堆顶即答案。',a=>{let d=[];return a.map((x,i)=>{let l=0,r=i;while(l<r){let m=(l+r)>>1;if(d[m]<x)l=m+1;else r=m}d.splice(l,0,x);return d[i>>1]})},
+ scan(2,seq,'滚动中位数','对顶堆',
+   '每到一个位置 i，就把 a[0] 到 a[i] 这几个数从小到大排列。奇数个时取正中间的数，偶数个时取中间两个里较小的数。把取出的数记为 v[i]，不改变原数组的顺序。',
+   '较小的一组用大根堆，方便拿出其中最大值。较大的一组用小根堆，方便拿出其中最小值。让较小组与较大组数量相同或多一个，较小组的最大值就是答案。',a=>{let d=[];return a.map((x,i)=>{let l=0,r=i;while(l<r){let m=(l+r)>>1;if(d[m]<x)l=m+1;else r=m}d.splice(l,0,x);return d[i>>1]})},
  'heappush(lo,-a[i])\nheappush(hi,-heappop(lo))\nif len(hi)>len(lo): heappush(lo,-heappop(hi))\nv[i] = -lo[0]',
  'lo.push(a[i]);\nhi.push(lo.top()); lo.pop();\nif (hi.size()>lo.size()) { lo.push(hi.top()); hi.pop(); }\nv[i] = lo.top();',
  'from heapq import heappush, heappop\nlo, hi = [], []','priority_queue<ll> lo;\npriority_queue<ll,vector<ll>,greater<ll>> hi;',{time:'n log n'});
- scan(2,seq,'谷底总值','单调栈','以 i 为右端点的所有非空子数组的最小值之和','找到左侧上一个严格更小的位置 j。起点在 j 右边的区间贡献当前值，其余贡献直接复用 v[j]。',a=>{let st=[],v=[];a.forEach((x,i)=>{while(st.length&&a[st.at(-1)]>=x)st.pop();let j=st.at(-1)??-1;v.push((v[j]||0)+(i-j)*x);st.push(i)});return v},
+ scan(2,seq,'谷底总值','单调栈',
+   '固定终点 i，起点依次取 0 到 i。对每一段从起点到 i 的连续数字，先取出其中的最小值。再把所有段的最小值加起来，得到 v[i]。即使不同段的最小值相同，也要重复相加。',
+   '用栈找左侧最近且严格更小的位置 j。起点在 j 右边的每段都取当前数作最小值，其余段沿用 v[j] 的总和。找不到更小值时，所有段都取当前数。',a=>{let st=[],v=[];a.forEach((x,i)=>{while(st.length&&a[st.at(-1)]>=x)st.pop();let j=st.at(-1)??-1;v.push((v[j]||0)+(i-j)*x);st.push(i)});return v},
  'while st and a[st[-1]] >= a[i]: st.pop()\nj = st[-1] if st else -1\nv[i] = (v[j] if j>=0 else 0)+(i-j)*a[i]\nst.append(i)',
  'while (!st.empty() && a[st.back()]>=a[i]) st.pop_back();\nint j = st.empty() ? -1 : st.back();\nv[i] = (j<0 ? 0 : v[j])+(i-j)*a[i];\nst.push_back(i);','st = []','vector<int> st;',{stack:'min'});
 
@@ -2945,15 +3084,119 @@ const Practice=(()=>{
   const a=[[4,3,4,7,3,4,2,7],[2,6,2,3,2,6,4,1],[5,2,2,5,1,8,2],[2,4,6,4,2,3,2,4],[3,3,2,6,3,2,3,1]][j];
   return t.kind===math?a.map((x,i)=>x*[12,6,4,2,3,2,1,1][i]):a
  }
- const format=t=>'第一行是整数 n，第二行是'+(t.kind===str?'字符串 s。':t.kind===tree?'父节点数组 a，包含 n 个以空格分隔的整数。':'n 个以空格分隔的正整数。');
+ // Hints give a starting point. Worked solutions and skill cards use the full idea.
+ const topicHints={
+  字母阶梯:'想一想，什么情况下能把新字母接到上一段末尾？',
+  镜面对照:'把字符串对折，配对的两个下标相加是多少？',
+  元音灯塔:'读入一个新字母时，之前数过的元音还需要再数一遍吗？',
+  相同尾音:'从最右边开始看，两个相邻字母相同时可以复用什么？',
+  回声编号:'不同的数要分别计数，这一次出现也算在内。',
+  重逢间隔:'一个数出现过很多次时，哪一次的位置对下一次最有用？',
+  图鉴扩容:'如果这个数以前出现过，种数会变化吗？',
+  同伴清单:'先数出每个数在整个数组里出现了几次。',
+  树屋楼层:'父节点的编号更小，能否先算出父节点到根的距离？',
+  下属档案:'从每个孩子出发，看看该给谁的计数加 1。',
+  枝头邻居:'同一个父节点的所有孩子，答案有什么共同点？',
+  树上路牌:'已知父节点的编号，还可以用它再查一次数组。',
+  环形站台:'走完一整圈后，站台编号会发生变化吗？',
+  整箱配送:'先装满尽可能多的箱子，再看还有没有剩下的物品。',
+  十进制拆包:'一个整数除以 10 的余数，刚好是哪一位？',
+  双灯开关:'观察一个正整数和它减 1 后的二进制，最右边的 1 有什么变化？',
+  低谷回升:'每读入一个新数，只需要把它和之前的最低值比较。',
+  尾部灯带:'相邻两个起点的求和范围只差哪一项？',
+  邻里温差:'先看当前位置实际有几个邻居，再比较差距。',
+  逆序检票:'从数组末尾往前看，已经读过的最大值能不能继续用？',
+  无重电文:'加入新字母后，如果它重复了，应该从左边删到哪里？',
+  双色墨水:'第三种字母出现时，怎样尽可能多地保留右边这段？',
+  回文工坊:'回文串的左右两边要成对，只有哪个位置可以放一个落单的字母？',
+  三字暗号:'读到一个 c 时，前面每一种选出 a、b 的方法都能用上。',
+  成双入场:'新读到一个数时，前面有多少个数能和它配成新的一对？',
+  孤独徽章:'一个数第一次、第二次、第三次出现，对答案的影响一样吗？',
+  七日结算:'两个累计和除以 7 的余数相同，它们的差有什么特点？',
+  异或归零:'一个数和自己异或会抵消。两个相同的累计异或值说明了什么？',
+  森林户籍:'如果每个孩子都报出自己那一支的人数，父节点还要加上谁？',
+  最长枝条:'如果知道每个孩子最多还能走几步，你会选哪一个孩子？',
+  叶片收集:'一个叶子该向自己的父节点报多少个叶子？',
+  同层信标:'先确定每个节点在哪一层，再对同一层的节点一起计数。',
+  切绳刻度:'段长必须能同时整除每根绳子的长度。',
+  矩形拼片:'确定较短的一条边后，另一条边还有几种选择？',
+  补齐楼梯:'前面的高度已经确定，下一阶至少要补到多高？',
+  最少翻灯:'在最左边想象一盏始终熄灭的灯。一次翻转会改变哪些相邻灯的异同关系？',
+  左岸浅滩:'左边一个更远且不比当前数小的候选位置，以后还用得上吗？',
+  左岸高墙:'如果当前数更高又更近，左边较矮的位置以后还有用吗？',
+  双步收费:'到达目标前的最后一步，可能从哪两个格子出发？',
+  错峰采矿:'考虑最后一个矿点。选它和跳过它，前面还能选到哪里？',
+  边界回声:'上一段的开头和结尾已经相同。多读一个字母后，先试试能否接着匹配。',
+  前缀投影:'如果一段文字已经和开头完全重合，在这段里面换个起点，哪些比较可以省掉？',
+  单心折镜:'在一段左右对称的文字里，中心两侧对称位置的匹配结果有什么联系？',
+  双心折镜:'先画出字母之间的缝。两条缝对称时，哪些已经比较过的字母可以直接配对？',
+  黑白平衡:'黑色记作加 1，白色记作减 1。什么时候一段的总变化为 0？',
+  静默区间:'如果两次算出的累计异或值相同，中间那段的异或结果是多少？',
+  色彩贡献:'新颜色加入后，哪些起点对应的段里原本没有这种颜色？',
+  等值引力:'把同一个数出现的下标列出来，分别看看左边和右边的距离怎么加。',
+  子树邮差:'从父节点出发去孩子那一支，每个目的地都比从孩子出发多走几步？',
+  每站为根:'起点从父节点移到一个孩子后，哪些节点近了一步，哪些远了一步？',
+  守夜人:'如果选了当前节点，它的直接孩子还能选吗？孙节点呢？',
+  树冠索道:'最长路径有两种可能，它是否经过当前节点？',
+  整除网络:'换个方向看，一个数能给它的哪些倍数增加计数？',
+  互异位权:'只看二进制的某一位，有多少个数在这一位与当前数不同？',
+  重排搬运:'对一个固定目标值，较小的数要补多少，较大的数要减多少？',
+  公因数轨迹:'把上一格结尾的每一段都接上当前数，最大公约数会怎样变？',
+  逆序账本:'左边一共 i 个数，减去不大于当前数的个数还剩什么？',
+  上升落脚点:'要给一条递增序列接上新数，同样长度下，哪种结尾最容易接？',
+  滚动中位数:'把读过的数分成较小和较大两组，中间偏左的数应放在哪组？',
+  谷底总值:'往左找到第一个比当前数小的位置。哪些起点对应的最小值一定是当前数？'
+ };
+ const goalHints={
+  sum:'每个位置都贡献一次，总和会不会超出普通整数的范围？',
+  peak:'如果出现两个同样大的数，要保留哪个下标？',
+  rise:'从某一项开始，什么情况会打断连续上升？',
+  jumps:'有 n 个位置，实际需要走几步？',
+  record:'追平已有的最高值时，纪录次数是否增加？',
+  odd:'只看每个数除以 2 的余数，什么时候需要重新计数？',
+  mean:'不做小数除法，能否判断某一项超过平均值？',
+  gain:'如果确定了卖出的日期，只需知道此前价格的哪个信息？',
+  pairs:'一个数第 3 次出现时，新增了几对？',
+  ind:'如果选择最后一项，它前面的哪一项就不能选？',
+  balance:'切口向右移一格后，哪一项从右段移到了左段？',
+  unique:'如果读到重复的数，左端至少要移到哪里？',
+  lis:'长度相同的两种选法，哪个结尾更容易继续接上新数？',
+  dist:'把数排序后，两数之差的绝对值是否还要分情况讨论？',
+  rect:'如果选定一根最矮的柱子，向两边最远能扩到哪里？'
+ };
+ const outputs={
+  all:'完整的数组 v',
+  sum:'所有项的总和',
+  peak:'最大值第一次出现的下标',
+  rise:'最长连续严格递增段的长度',
+  jumps:'所有相邻项的差的绝对值之和',
+  record:'创下新纪录的总次数',
+  odd:'最长奇偶交替段的长度',
+  mean:'严格高于平均值的项数',
+  gain:'能获得的最大利润',
+  pairs:'符合要求的下标对数',
+  ind:'不选相邻位置时的最大总和',
+  balance:'两段总和之差的最小绝对值',
+  unique:'最长无重复连续段的长度',
+  lis:'最长严格递增子序列的长度',
+  dist:'所有位置对的绝对差之和',
+  rect:'能放下的最大矩形面积'
+ };
+ function format(t){
+  if(t.kind===str)return '第一行给出字符串长度 n。第二行给出由 n 个小写英文字母组成的字符串 s。';
+  if(t.kind===tree)return '第一行给出节点数 n。第二行按节点编号给出数组 a 的 n 个整数，用空格分隔。首项 a[0] == 0，只是占位，不代表一条边。';
+  return '第一行给出数组长度 n。第二行按下标从小到大给出数组 a 的 n 个正整数，用空格分隔。'
+ }
  function describe(t,g){
-  const intro=t.kind===str?'给你一个长度为 n 的字符串 s，下标从 0 开始。':
-   t.kind===tree?'给你一棵有 n 个节点的树，根节点为 0。对每个非根节点 i，a[i] 表示它的父节点。':
-   '给你一个长度为 n 的正整数数组 a，下标从 0 开始。';
-  const definition=t.name==='环形站台'?
-   '环线上有 n 个站台，顺时针编号从 0 到 n−1，首尾相连。\n\n给你一个长度为 n 的正整数数组 a。从站台 i 出发，顺时针走 a[i] 步，将到达的站台编号记为 v[i]。':
-   intro+'\n\n'+(t.kind===tree?'节点':'位置')+' i 的得分 v[i] 为'+t.definition+'。';
-  return definition+'\n\n**'+(g===goals.all&&t.name==='环形站台'?'请按出发站台的编号顺序，输出每次到达的站台编号。':g.task)+'**'+(g===goals.balance?'\n\n当 `n == 1` 时，输出 0。':'')
+  const intro=t.kind===str?'给你一个长度为 n 的字符串 s，字母的下标从 0 开始。':
+   t.kind===tree?'有一棵树，节点从 0 编到 n−1。节点 0 是根。对于其他节点 i，a[i] 是它的父节点编号，也就是从 i 往根走一步到达的节点。':
+   t.name==='环形站台'?'':'给你一个长度为 n 的正整数数组 a，下标从 0 开始。';
+  const lines=intro?[intro]:[];
+  const target=t.kind===tree?'节点':'位置';
+  if(g===goals.all)lines.push(t.definition,'**'+g.task+'**');
+  else lines.push('**第一步**　算出每个'+target+'对应的 v[i]，按'+(t.kind===tree?'节点编号':'下标')+'排成数组 v。',t.definition,
+   '**第二步**　用数组 v 求最终答案。',g.task);
+  return lines.join('\n\n')
  }
  const problems=[];
  // Interleave topics so consecutive pages introduce different algorithms.
@@ -2966,10 +3209,10 @@ const Practice=(()=>{
   const tags=[...new Set([t.kind,t.tag,...(j?[g.tag]:[])])];
   problems.push({name:t.name+(j?' · '+g.name:''),level:l,topic:t,goal:g,key,rating,limit,tags,tag:tags.join(' / '),
    desc:describe(t,g),
-   hint:t.idea.split('。')[0]+'。',idea:t.idea+(j?g.note:''),input:format(t),
+   hint:topicHints[t.name]+(j?'\n\n第二步提示　'+goalHints[key]:''),idea:t.idea+(j?g.note:''),input:format(t),
    constraints:['1 ≤ n ≤ '+(limit===10000?'10⁴':limit),...(t.kind===str?
     ['s.length == n','s[i] ∈ {a, …, z}']:t.kind===tree?['a[0] == 0','0 ≤ a[i] < i（非根节点）']:['1 ≤ a[i] ≤ 10⁴'])],
-   output:j?'输出一个整数。':'按下标顺序输出 n 个整数，以空格分隔。',
+   output:j?'只输出一个整数，表示'+outputs[key]+'。无需输出数组 v。':'在一行中按'+(t.kind===tree?'节点编号':'下标')+'顺序输出 v 的 n 项，用空格分隔。',
    complexity:'时间 O('+time+') · 辅助空间 O(n'+(/A \+|A log/.test(time)?' + A':'')+')'+(time.includes('A')?'，A 为输入最大值':''),
    example:sampleData(t,j),oracle:a=>g.solve(t.solve(a)),seed:index*11+j
   })
@@ -3009,9 +3252,11 @@ const Challenges=(()=>{
  const problems=[
  {
   name:'连胜补给站',tag:'连续计数',example:[1,1,0,1,1,1,0,1],
-  desc:'小猫经过 n 个补给站。1 表示拿到金币，0 表示错过。求连续拿到金币的最长长度。如果没有拿到，输出 0。',
-  hint:'遇到 0 时，跨过它的连续段不可能有效。',
-  idea:'从左到右扫描。遇到 1，把当前连续长度加一。遇到 0 就清零。每次都更新历史最大值，避免漏掉末尾的一段。',
+  desc:'小猫依次经过 n 个补给站。a[i] 为 1 表示在这一站拿到了金币，为 0 表示错过。\n\n小猫最多能连续多少站都拿到金币？如果一次也没拿到，答案为 0。',
+  hint:'经过一个空站后，下一次拿到金币时，连续站数该从几开始？',
+  idea:'用两个数分别记录当前连续站数和到目前为止的最长纪录。拿到金币就把当前站数加 1，错过就清零。每站都更新最长纪录，这样最后一段也不会漏掉。',
+  input:'第一行给出站数 n。第二行按经过顺序给出 n 个 0 或 1，用空格分隔。',
+  output:'输出最长连续站数。',
   complexity:'时间 O(n) · 额外空间 O(1)',
   oracle:a=>Math.max(...a.join('').split('0').map(s=>s.length)),
   py:`best = streak = 0
@@ -3033,9 +3278,11 @@ cout << best << '\\n';`,
  },
  {
   name:'矿车冲刺',tag:'定长滑窗',arg:'k',example:[2,1,5,1,3,2],param:3,
-  desc:'矿车沿轨道经过 n 个格子，第 i 格可收集 aᵢ 枚金币。加速器只能使用一次，连续覆盖恰好 k 格。求最多能收集多少枚金币。',
-  hint:'窗口右移一格时，只有两个位置发生变化。',
-  idea:'先计算最左边 k 格的总和。之后每次减掉移出去的元素，再加上新进入的元素。每个窗口只需常数次运算。',
+  desc:'轨道上有 n 格，a[i] 是第 i 格的金币数，下标从 0 开始。你可以任选一个起点启动一次加速器，只收集从这里开始连续 k 格的金币，不能超出轨道。\n\n怎样选能让收到的金币最多？只需给出金币总数。',
+  hint:'把起点向右挪一格，原先选中的 k 格里有几格可以继续用？',
+  idea:'先把最左边 k 格的金币相加。每往右移动一格，就减去刚离开的那格，再加上刚进入的那格。把每次得到的总数与之前的最大值比较。',
+  input:'第一行给出格子数 n 和覆盖长度 k。第二行按轨道顺序给出 n 个金币数，用空格分隔。',
+  output:'输出连续 k 格内能收集的最多金币数。',
   complexity:'时间 O(n) · 额外空间 O(1)',
   oracle:(a,k)=>Math.max(...a.slice(k-1).map((_,i)=>a.slice(i,i+k).reduce((x,y)=>x+y,0))),
   py:`s = sum(a[:k])
@@ -3059,9 +3306,11 @@ cout << best << '\\n';`,
  },
  {
   name:'逆风航线',tag:'最大子段和',example:[-3,4,-1,2,-6,3,1],
-  desc:'飞艇沿途会获得或损失能量。请在 n 段航线中选择一段非空连续区间，让总能量变化最大。即使全是负值，也必须选至少一段。',
-  hint:'如果之前的累加值为负，保留它会让后面的区间变差。',
-  idea:'只考虑以当前位置结尾的最优值。比较从当前格重新起飞和延续上一段，留下更大的结果。同时维护所有结尾的最大值。',
+  desc:'一条航线分成 n 段。每段的能量变化用 a[i] 表示，正数代表获得能量，负数代表消耗能量。\n\n任选连续的一段或多段飞行，求能量变化之和的最大值。即使每一段都消耗能量，也必须至少飞一段。',
+  hint:'如果飞到上一段时累计变化是负数，继续带着这笔损失划算吗？',
+  idea:'每次只比较两种飞法，从当前段重新起飞，或接在上一段的最佳连续航程后面。保留较大的变化值，再和历史最佳结果比较。初值用第一段的变化值，才能处理全为负数的情况。',
+  input:'第一行给出航段数 n。第二行依次给出 n 个能量变化值，用空格分隔。',
+  output:'输出最大的能量变化总和，结果可以是负数。',
   complexity:'时间 O(n) · 额外空间 O(1)',
   oracle:a=>{let b=-Infinity;for(let i=0;i<a.length;i++){let s=0;for(let j=i;j<a.length;j++)b=Math.max(b,s+=a[j])}return b},
   py:`end = best = a[0]
@@ -3083,9 +3332,11 @@ cout << best << '\\n';`,
  },
  {
   name:'最短补给线',tag:'双指针',arg:'s',param:7,example:[2,3,1,2,4,3],
-  desc:'沿路每个仓库有正整数份物资。找到总量至少为 s 的最短连续区间，输出其长度。没有这样的区间就输出 0。',
-  hint:'所有数量都为正。总量达标时，可以尝试移动左端点。',
-  idea:'右端逐格加入物资。一旦达标，先记录长度，再连续移走最左边的仓库，直到总量不足。两个端点都只向右移动。',
+  desc:'路边按顺序排着 n 个仓库，每个仓库都有正整数份物资。你要选一段连续的仓库，从中取得至少 s 份物资。\n\n最少需要选几个仓库？如果全部加起来仍然不够，答案为 0。',
+  hint:'物资总量足够时，能否去掉最左边的仓库，少走一站？',
+  idea:'从左到右逐个加入新的仓库。总量达标就记下当前长度，再移走最左边的仓库，直到总量不足。保留所有达标长度中的最小值。',
+  input:'第一行给出仓库数 n 和所需物资量 s。第二行按道路顺序给出 n 个仓库的物资量，用空格分隔。',
+  output:'输出满足要求的最少仓库数。无法满足时输出 0。',
   complexity:'时间 O(n) · 额外空间 O(1)',
   oracle:(a,s)=>{let b=Infinity;for(let i=0;i<a.length;i++){let x=0;for(let j=i;j<a.length;j++)if((x+=a[j])>=s){b=Math.min(b,j-i+1);break}}return b===Infinity?0:b},
   py:`left = total = 0
@@ -3117,9 +3368,11 @@ cout << (ans > n ? 0 : ans) << '\\n';`,
  },
  {
   name:'跃过浮石',tag:'动态规划',example:[10,30,40,20,25],
-  desc:'从第一块浮石出发，每次可以向前跳 1 或 2 块。每次消耗等于起点与落点的高度差绝对值。求到达最后一块石头的最小总消耗。仅有一块时输出 0。',
-  hint:'到达第 i 块时，最后一步只可能来自前一块或前两块。',
-  idea:'令 dp[i] 表示到达下标 i 的最小总消耗。起点为 0，之后比较两种合法前驱的已知成本加跳跃成本。下方第二排是已求出的 dp 值。',
+  desc:'从第一块浮石出发，目标是最后一块。每次可以跳到下一块，也可以跳过一块落在下下块。一次跳跃消耗的能量是起跳和落脚两块石头的高度差的绝对值。\n\n求到达终点的最小总消耗。当 n == 1 时，无需跳跃，消耗为 0。',
+  hint:'回看最后一次跳跃，可能从哪两块石头起跳？',
+  idea:'第一块石头的消耗为 0。分别用前一块和前两块石头的最小总消耗，加上这次跳跃的高度差绝对值。只比较存在的起点，保留较小的结果。',
+  input:'第一行给出浮石数 n。第二行按从起点到终点的顺序给出 n 个高度，用空格分隔。',
+  output:'输出跳到最后一块浮石所需的最少能量。',
   complexity:'时间 O(n) · 额外空间 O(n)',
   oracle:a=>{const d=Array(a.length).fill(Infinity);d[0]=0;for(let i=0;i<a.length;i++)for(let j=i+1;j<=i+2&&j<a.length;j++)d[j]=Math.min(d[j],d[i]+Math.abs(a[j]-a[i]));return d.at(-1)},
   py:`dp = [0] * n
@@ -3146,9 +3399,11 @@ cout << dp.back() << '\\n';`,
  },
  {
   name:'下一座高塔',tag:'单调栈',example:[3,1,4,4,2,6,5],
-  desc:'给出从左到右 n 座塔的高度。对每座塔，输出向右遇到的第一座严格更高的塔距离它几格。若不存在，输出 0。相同高度不算更高。',
-  hint:'把暂时没有答案的位置存起来，新塔可以同时解决多个位置。',
-  idea:'栈里存还在等待的下标，塔高从栈底到栈顶单调不增。新塔更高就弹出栈顶，用下标差填入答案。每个下标至多入栈、出栈一次。',
+  desc:'从左到右排着 n 座塔，相邻两塔相距 1 格。站在每座塔上向右看，找到第一座比它严格更高的塔，和它一样高的塔要跳过。\n\n分别求到这座更高的塔有几格远。右边没有更高的塔时，距离记为 0。',
+  hint:'一座新塔出现时，它可以同时成为左边多座塔等到的第一座高塔。',
+  idea:'用栈存放仍在等更高塔的下标。新塔比栈顶的塔高时，取出那个下标，用两座塔的下标差填入答案。重复到栈空或遇到不低于新塔的塔，再放入新下标。最后仍在等待的塔填 0。',
+  input:'第一行给出塔的数量 n。第二行从左到右给出 n 个塔高，用空格分隔。',
+  output:'按原顺序输出 n 个距离，相邻两个数用空格分隔。',
   complexity:'时间 O(n) · 额外空间 O(n)',
   oracle:a=>a.map((v,i)=>a.slice(i+1).findIndex(x=>x>v)+1).join(' '),
   py:`st = []
@@ -3184,8 +3439,6 @@ for (int i = 0; i < n; i++)
  const bounds=['a[i] ∈ {0, 1}','0 ≤ a[i] ≤ 10⁸','−10⁸ ≤ a[i] ≤ 10⁸','1 ≤ a[i] ≤ 10⁸','0 ≤ a[i] ≤ 10⁸','0 ≤ a[i] ≤ 10⁸'];
  problems.forEach((p,i)=>{
   p.level=i>>1;p.tags=['序列',p.tag];p.rating=[850,1050,1400,1525,1750,1900][i];
-  p.input='第一行输入'+(p.arg?'两个整数 n 和 '+p.arg:'一个整数 n')+'。第二行输入 n 个整数，以空格分隔。';
-  p.output=i===5?'按从左到右的顺序输出 n 个距离，以空格分隔。':'输出一个整数。';
   p.constraints=['1 ≤ n ≤ 10⁵',bounds[i]];
   if(p.arg)p.constraints.push(p.arg==='k'?'1 ≤ k ≤ n':'1 ≤ s ≤ 10⁹')
  });
@@ -5523,72 +5776,72 @@ if(__exports != exports)module.exports = exports;return module.exports}));
 // the actual score sequence calculated for their own input.
 const Statement=(()=>{
  const examples={
-  连胜补给站:'第 4 到第 6 个站都能拿到金币。这一段连续经过 3 个补给站，是最长的一段。',
-  矿车冲刺:'选择第 3 到第 5 格，得到 `5 + 1 + 3 = 9` 枚金币。其他窗口的金币总数都不超过 9。',
-  逆风航线:'选择连续的三段航线 `[4, -1, 2]`，总能量变化为 `4 − 1 + 2 = 5`。',
-  最短补给线:'最后两个仓库正好有 `4 + 3 = 7` 份物资，任何单个仓库都不够。',
-  跃过浮石:'依次经过第 1、2、4、5 块浮石，消耗为 `20 + 10 + 5 = 35`。',
-  下一座高塔:'第一座塔高 3，右侧第一座更高的塔在第 3 个位置，相距 2 格。最后两座塔右侧都没有更高的塔。',
-  字母阶梯:'子串 `ab` 严格递增，长度为 2。接下来的 `a` 小于 `b`，因此从长度 1 重新开始。',
-  无重电文:'以下标 3 结尾的最长无重复子串是 `bac`。再向左扩展就会出现两个 `a`。',
-  边界回声:'前缀 `abababa` 的开头和结尾都是 `ababa`，所以 `v[6] = 5`。',
-  回声编号:'数字 4 出现在下标 0、2、5，对应得分依次为 1、2、3。',
-  成双入场:'数字 4 出现 3 次，可组成 3 对。数字 3 和 7 各贡献 1 对，合计 5 对。',
-  黑白平衡:'整个数组有 4 个奇数、4 个偶数，因此以最后一个位置结尾的最长平衡区间长度为 8。',
-  树屋楼层:'从节点 6 到根的路径为 `6 → 3 → 1 → 0`，共经过 3 条边。',
-  森林户籍:'节点 1 的子树包含节点 1、3、4、6、7，共 5 个节点。',
-  子树邮差:'节点 1 到节点 3、4 各有 1 条边，到节点 6、7 各有 2 条边，总距离为 6。',
-  环形站台:'从站台 1 走 18 步，绕两圈后再走 2 步，到达站台 3，所以 `v[1] = 3`。',
-  切绳刻度:'前两根绳长为 48 和 18。两根都能切成长度为 6 的小段，且没有更大的公共段长。',
-  整除网络:'数组中的 48、16、8 和 2 都能整除 48，所以 `v[0] = 4`。',
-  低谷回升:'在前四个数中，最低值是 3。当前位置的值为 7，回升了 `7 − 3 = 4`。',
-  左岸浅滩:'下标 2 处的 4 左边紧邻 3，距离为 1。下标 4 处的 3 左侧没有更小的数。',
-  逆序账本:'下标 6 处的值为 2，左侧 6 个数都比它大。',
-  镜面对照:'下标 1 和 6 对称，分别是 `b` 和 `a`，字母距离为 1。',
-  双色墨水:'末尾的 `bbaa` 只含两种字符，再往左就会包含 `c`，所以最后一项是 4。',
-  前缀投影:'从下标 3 开始的后缀是 `aabaab`，与开头的 6 个字符完全相同。',
-  重逢间隔:'下标 5 处的 4 上一次出现在下标 2，间隔为 `5 − 2 = 3`。',
-  孤独徽章:'前 3 项为 `[4, 3, 4]`，只有 3 恰好出现一次。',
-  静默区间:'下标 1 到 3 的三个数满足 `3 XOR 4 XOR 7 = 0`，以 3 结尾的最长合法段长度为 3。',
-  下属档案:'节点 1 的直接孩子是 3 和 4。节点 6、7 是节点 3 的孩子，不计入节点 1 的得分。',
-  最长枝条:'从根到叶节点 6 可以沿 `0 → 1 → 3 → 6` 行走，最长路径有 3 条边。',
-  每站为根:'根到所有节点的距离和为 14。移到节点 1 后，5 个节点近了 1 步，3 个节点远了 1 步，距离和变为 12。',
-  整箱配送:'下标 2 对应 16 个物品，每箱容量是 3。装满 5 箱后还剩 1 个物品，需要第 6 箱。',
-  矩形拼片:'面积为 18 时，长宽组合有 `1 × 18`、`2 × 9` 和 `3 × 6`，共 3 种。',
-  互异位权:'用 48 与每个元素异或，得到 `[0, 34, 32, 62, 57, 56, 50, 55]`，总和为 346。',
-  尾部灯带:'最后两项是 2 和 7，所以 `v[6] = 2 + 7 = 9`。',
-  左岸高墙:'下标 5 处的 4 左侧最近的更高值是下标 3 处的 7，距离为 2。',
-  上升落脚点:'以下标 3 收尾时，可以依次选择 3、4、7，最长长度为 3。',
-  元音灯塔:'元音 `a` 出现在下标 0、2、6、7，所以最后一个前缀包含 4 个元音。',
-  回文工坊:'可以拼出长度为 7 的回文串 `aabcbaa`。剩下的一个 `b` 无法再加入。',
-  单心折镜:'以中间的 `c` 为中心，左右各有 3 个字符可以配对，故 `v[3] = 3`。',
-  图鉴扩容:'前 3 个元素只有 4 和 3 两种。读入 7 后，不同数的个数增加到 3。',
-  七日结算:'以下标 3 结尾的 `[7]` 和 `[3, 4, 7]` 的和都能被 7 整除。',
-  色彩贡献:'以下标 2 结尾的三个子数组中，不同数的个数分别为 1、2、2，总和为 5。',
-  枝头邻居:'节点 6 和 7 的父节点都是 3，彼此各有一个兄弟姐妹。',
-  叶片收集:'整棵树的叶子为节点 4、5、6、7。节点 1 的子树中有 4、6、7 三个叶子。',
-  守夜人:'选择节点 0、4、5、6、7，任意两个都没有边直接相连，最多可以选 5 个。',
-  十进制拆包:'48 的十位是 4，个位是 8，所以 `v[0] = 4 + 8 = 12`。',
-  补齐楼梯:'前三项为 48、18、16。把后两项分别增加 30 和 32，得到非递减的 `[48, 48, 48]`，共增加 62。',
-  重排搬运:'以 48 为目标，所需操作次数为 `0 + 30 + 32 + 34 + 39 + 40 + 46 + 41 = 262`。',
-  邻里温差:'下标 3 处是 7，左右邻居是 4 和 3。两个差值中较大的是 4。',
-  双步收费:'从下标 0 直接跳到下标 2，只需支付起点和终点的费用 `4 + 4 = 8`。',
-  滚动中位数:'前四项排序后是 `[3, 4, 4, 7]`，较小的中间元素为 4。',
-  相同尾音:'从下标 4 开始有两个连续的 `b`，从下标 5 开始只剩一个。',
-  三字暗号:'前五个字符为 `ababc`。最后的 `c` 可以和前面 3 组不同的 `ab` 组成暗号。',
-  双心折镜:'下标 1 和 2 之间是 `abba` 的对称中心，左右各有 2 个字符。',
-  同伴清单:'4 共出现 3 次。对其中任一位置，排除自身后还剩 2 个同伴。',
-  异或归零:'以下标 3 结尾时，只有 `[3, 4, 7]` 的异或和等于 0。',
-  等值引力:'除下标 0 外，4 还出现在下标 2 和 5，距离之和为 `2 + 5 = 7`。',
-  树上路牌:'节点 6 的父节点是 3，节点 3 的父节点是 1，故 `v[6] = 1`。',
-  同层信标:'节点 3、4、5 到根的距离都是 2，所以它们各有 2 个同层伙伴。',
-  树冠索道:'路径 `6 → 3 → 1 → 0 → 2 → 5` 包含 5 条边，是整棵树的一条最长路径。',
-  双灯开关:'48 的二进制表示为 `110000`，其中有 2 个 1。',
-  最少翻灯:'前五项只有最后一盏灯亮，翻转最后一盏即可。第六项加入后，需要再翻转一次。',
-  公因数轨迹:'以下标 1 结尾的两个区间分别为 `[18]` 和 `[48, 18]`，最大公约数分别为 18 和 6。',
-  逆序检票:'从下标 6 开始的后缀为 `[2, 7]`，因此 `v[6] = 7 − 2 = 5`。',
-  错峰采矿:'选择下标 0、3、5、7，彼此不相邻，得分为 `4 + 7 + 4 + 7 = 22`。',
-  谷底总值:'以下标 2 结尾的区间分别为 `[4]`、`[3, 4]` 和 `[4, 3, 4]`。最小值之和为 10。'
+  连胜补给站:'两处 0 把拿到金币的站分成三段，长度依次为 2、3、1。第 4 到第 6 站这一段最长，所以输出 3。',
+  矿车冲刺:'每次选 3 格，四种起点对应的总数依次是 8、7、9、6。选第 3 到第 5 格，得到 5 + 1 + 3 共 9 枚金币，最多。',
+  逆风航线:'从第二段开始连续飞三段，能量先增加 4，接着减少 1，最后增加 2，合计增加 5。再飞一段会损失 6，后面两段合计也只增加 4。',
+  最短补给线:'最后两个仓库有 4 和 3 份物资，合起来正好达到 7。单个仓库最多只有 4 份，所以选 2 个已经最少。',
+  跃过浮石:'依次落在第 1、2、4、5 块浮石上，高度依次是 10、30、20、25。三跳分别消耗 20、10、5，合计 35。若从第 3 块直接跳到终点，最少也要消耗 30 + 15，共 45。',
+  下一座高塔:'第 1 座塔高 3，往右先遇到 1，再遇到 4，所以距离为 2。第 3 座塔高 4，右边另一座 4 不算，直到第 6 座的 6 才够高，距离为 3。最后两座都填 0。',
+  字母阶梯:'开头的 a、b 按字母表顺序上升，前两项是 1、2。接着的 a 比 b 小，只能从这个 a 重新开始，第三项回到 1。',
+  镜面对照:'共 8 个字母，下标 1 与 6 配对。两处分别是 b 和 a，相隔 1 步，因此两处都填 1。首尾都是 a，两处都填 0。',
+  元音灯塔:'下标 0、2、6、7 处都是 a，其他位置没有元音。每到这四处就多算一次，最后得到 4。',
+  相同尾音:'从下标 4 开始依次看到 b、b、a，读到 a 时停下，所以填 2。从下标 5 开始只有一个 b，所以填 1。',
+  回声编号:'4 出现在下标 0、2、5。读到这三处时，它分别是第一次、第二次和第三次出现，所以依次填 1、2、3。',
+  重逢间隔:'下标 5 处是 4。左侧下标 0、2 都是 4，最近的是 2，所以距离为 5 − 2，得到 3。',
+  图鉴扩容:'前三项是 4、3、4，第二个 4 没有增加新种类，所以填 2。读到下一个数 7 后，种类变成 3 种。',
+  同伴清单:'下标 0、2、5 上都是 4。对其中任何一个位置，另外两处都是同伴，所以都填 2。只有一个 2，它没有同伴，填 0。',
+  树屋楼层:'节点 6 依次经过 3、1、0 到达根，一共走了 3 步。节点 3 少走第一步，所以它到根只需 2 步。',
+  下属档案:'节点 3、4 的父节点都是 1，所以节点 1 有 2 个直接孩子。节点 6、7 的父节点是 3，只计入节点 3。',
+  枝头邻居:'节点 6 和 7 都是节点 3 的孩子。去掉自己后各剩 1 个同伴。节点 5 是节点 2 唯一的孩子，所以填 0。',
+  树上路牌:'从节点 6 先走到 3，再走到 1，所以填 1。从节点 2 走一步就到了根，无法再向上走，填 0。',
+  环形站台:'环线上有 8 站。从站台 1 走 18 步，先走 16 步回到 1，再走 2 步到 3。从站台 0 走 48 步正好绕 6 圈，所以仍在 0。',
+  整箱配送:'下标 2 对应 16 件货，每箱最多装 3 件。5 箱只能装 15 件，还剩 1 件要单独装，所以需要 6 箱。',
+  十进制拆包:'48 的十位是 4，个位是 8，相加得到 12。这里直接填 12，不再把 1 和 2 相加。',
+  双灯开关:'48 写成二进制是 110000，只有前两位是 1，所以填 2。16 写成 10000，只有一位是 1，填 1。',
+  低谷回升:'读到下标 3 时，已经看到 4、3、4、7。最低值为 3，当前值为 7，所以填 4。下一个 3 等于最低值，填 0。',
+  尾部灯带:'最后一项是 7，所以末尾填 7。往左一格多了 2，填 9。再往左多了 4，填 13。',
+  邻里温差:'下标 3 处是 7，左邻居是 4，右邻居是 3。两侧分别相差 3 和 4，所以取较大的 4。',
+  逆序检票:'从下标 6 到末尾只有 2 和 7。最大值是 7，减去起点的 2 得到 5。最后一个位置只能和自己比较，填 0。',
+  无重电文:'读到下标 3 的 c 时，结尾的 bac 没有重复字母。再向左加一个 a 就会有两个 a，所以最多保留 3 个字母。',
+  双色墨水:'末尾的 bbaa 只用了 b 和 a，长度是 4。再往左加一个 c 就会出现第三种字母，所以最后一项是 4。',
+  回文工坊:'全部字母中有 4 个 a、3 个 b、1 个 c。两对 a 和一对 b 可以放在两侧，中间放 c，拼成 aabcbaa，长 7。剩下的 b 无法再配对。',
+  三字暗号:'前五个字母是 ababc。最后的 c 可以接在下标对 (0, 1)、(0, 3)、(2, 3) 后面，所以到这里已有 3 种选法。',
+  成双入场:'读到下标 5 时，4 已经出现 3 次，可以组成 3 对。3 出现 2 次，可以组成 1 对。加起来共有 4 对。',
+  孤独徽章:'前两项 4 和 3 都只出现了一次，有 2 种。加入第三项 4 后，4 已经重复，只剩下 3 符合要求，变成 1 种。',
+  七日结算:'以下标 3 的 7 收尾，从右往左逐个加入数字，总和依次为 7、11、14、18。只有 7 和 14 能被 7 整除，所以有 2 段。',
+  异或归零:'以下标 3 的 7 收尾，向左扩展时异或结果依次是 7、3、0、4。只有 3、4、7 组成的这段符合要求，所以填 1。',
+  森林户籍:'节点 1 的孩子是 3、4，节点 3 下面还有 6、7。连同节点 1 自己，一共是 1、3、4、6、7 这 5 个节点。',
+  最长枝条:'从根可以走 0 → 1 → 3 → 6，共 3 步。走向另一个孩子 2 最多再到 5，一共只有 2 步，所以根填 3。',
+  叶片收集:'节点 3 下面有叶子 6 和 7。节点 1 的另一个孩子 4 本身也是叶子。因此节点 1 下方共有 3 个叶子，整棵树还要加上 5。',
+  同层信标:'节点 3、4、5 离根都要走 2 步，即使它们的父节点不同，也在同一层。每个节点除去自己后还有 2 个伙伴。',
+  切绳刻度:'48 和 18 都能切成长度为 6 的小段，分别得到 8 段和 3 段。加入长度 16 后，6 不再合适，能共用的最大段长降到 2。',
+  矩形拼片:'面积为 18 时，短边可以取 1、2、3，对应的长边是 18、9、6。把 3 × 6 转成 6 × 3 仍是同一种，所以填 3。',
+  补齐楼梯:'前三项是 48、18、16。后两项分别补 30 和 32 就能变成 48、48、48，所以第三项填 62。第一项不能降低，后面两项也不能低于它。',
+  最少翻灯:'前六盏灯是灭、灭、灭、灭、亮、灭。从下标 4 翻到末尾，最后两盏变成灭、亮。再单独翻最后一盏，共用 2 次。一次操作无法只改变倒数第二盏。',
+  左岸浅滩:'下标 2 处的 4 左边就是 3，只走 1 格。下标 4 处是 3，左边另一个 3 和它相等，其他数更大，所以找不到，填 0。',
+  左岸高墙:'下标 5 处是 4。向左先遇到 3，还不够高，再遇到下标 3 的 7。走了 2 格，所以填 2。',
+  双步收费:'前三格费用是 4、3、4。从 0 经 1 到 2 要付 11，直接从 0 跳到 2 只付 4 + 4，共 8。因此前三项是 4、7、8。',
+  错峰采矿:'前四项最多选下标 0 和 3，得到 11。加入下标 5 和 7 的两处收益后，选中的下标为 0、3、5、7，互不相邻，总收益是 4 + 7 + 4 + 7，共 22。',
+  边界回声:'前七个字母是 abababa。取 6 个时两端分别为 ababab 和 bababa，取 5 个时都是 ababa。虽然中间有重叠，仍然符合要求，所以填 5。',
+  前缀投影:'从下标 3 开始是 aabaab，和开头 6 个字母完全一致，第二行读完，所以填 6。从下标 1 开始只匹配第一个 a，接着 b 与 a 不同，所以填 1。',
+  单心折镜:'在 abacaba 中，以中间的 c 为中心，依次匹配到 a、b、a 三对。整段有 7 个字母，但只数配对，所以这里填 3。',
+  双心折镜:'开头是 abba。下标 2 左边的缝夹在两个 b 之间，先配上 b 和 b，再配上 a 和 a，得到 2 对。下标 1 左边是 a 和 b，第一对就不同，填 0。',
+  黑白平衡:'前四个数是 4、3、4、7，有两个偶数和两个奇数，长度为 4。再加一个 3 后，从这个 3 往左找不到两色一样多的一段，所以该处填 0。',
+  静默区间:'以下标 3 为终点，3 和 4 异或得到 7，再和 7 异或得到 0。再加上开头的 4 就不为 0 了，所以最长是下标 1 到 3，共 3 项。',
+  色彩贡献:'到下标 2 时有三段。单独的 4 有 1 种颜色，3、4 有 2 种，4、3、4 也只有 2 种。三段各自计数后相加，得到 5。',
+  等值引力:'数字 4 在下标 0、2、5 出现。站在下标 0，距离之和为 2 + 5，得到 7。站在下标 2，两边分别相距 2 和 3，所以填 5。',
+  子树邮差:'从节点 1 到 3、4 各走 1 步，到 6、7 各走 2 步，到自己走 0 步。把这些距离相加得到 6，其他分支不计入。',
+  每站为根:'从根出发的距离分别是 0、1、1、2、2、2、3、3，共 14。起点换到节点 1 后，它那一支的 5 个节点各近一步，其余 3 个各远一步，得到 14 − 5 + 3，也就是 12。',
+  守夜人:'选根 0 后，1 和 2 都不能选。节点 3、6、7 里选 6 和 7 更好，再选 4 和 5，共选 5 个。跳过根时，两支分别最多选 3 个和 1 个，只能选 4 个。',
+  树冠索道:'从 6 到 5 可以走 6 → 3 → 1 → 0 → 2 → 5。根两边最远分别是 3 步和 2 步，合起来是 5 步。只在节点 1 下方走，最长是 6 → 3 → 1 → 4，共 3 步。',
+  整除网络:'48 分别除以数组中的 48、16、8、2，都没有余数。其余四个数都不能整除 48，所以第一项是 4。这里算的是能除尽 48 的数。',
+  互异位权:'48 与自己异或得到 0。48 与 18 的二进制分别是 110000 和 010010，异或得到 100010，即 34。全部结果是 0、34、32、62、57、56、50、55，相加得到 346。',
+  重排搬运:'以 48 为目标，各位置分别要增加 0、30、32、34、39、40、46、41。每次只能把一个数增减 1，所以最少要做 262 次操作。',
+  公因数轨迹:'以下标 2 结尾的三段分别是 16，18、16，以及 48、18、16。最大公约数依次是 16、2、2。去掉重复的 2 后只剩两种，所以填 2。',
+  逆序账本:'下标 4 处是 3。左边的 4、3、4、7 中有三个数比 3 大，另一个 3 不算，所以填 3。下标 6 处是 2，左边六个数都比它大。',
+  上升落脚点:'以下标 3 的 7 收尾，可以选下标 1、2、3，得到 3、4、7，长度为 3。以下标 4 的 3 收尾时，前面没有更小的数，只能选它自己。',
+  滚动中位数:'前两项排序后为 3、4，取 3。前四项排序后为 3、4、4、7，中间两个数都是 4，所以第四项填 4。',
+  谷底总值:'下标 2 处是 4。以它收尾的三段是单独的 4，后两项 3、4，以及前三项 4、3、4。最小值分别是 4、3、3，两个 3 都要加，结果为 10。'
  };
  const parser=new marked.Marked({gfm:true,renderer:{
   html:({text})=>escapeHTML(text),
@@ -5597,32 +5850,388 @@ const Statement=(()=>{
  }});
  // Preserve authored Markdown and mark variables in the shared topic definitions.
  function notation(s){
-  return s.replaceAll('aᵢ','a[i]').replace(/`[^`\n]+`|(?:[asv]\[[^\]\n]+\]|\bi[+−-]1\b|\bn−1\b|\b[abceijknosuv]\b|\b\d+\b)/g,
+  return s.replaceAll('aᵢ','a[i]').replace(/`[^`\n]+`|(?:v\[i\] == v\[j\]|a\[0\] == 0|[in] == [01]|i < j|[asv]\[[^\]\n]+\]|\bi[+−-]1\b|\bn−1\b|\b[abceijknosuv]\b|\b\d+\b)/g,
     token=>token.startsWith('`')?token:'`'+token+'`')
  }
- function explanation(p,output){
+ // The four extensions have different sample inputs. Keep a worked step for each one.
+ const worked={
+  字母阶梯:{
+   sum:['开头的 abc 逐个变大，所以前三项是 1、2、3。接着的 b 比 c 小，重新从 1 开始。','把这 8 项相加，前 3 项的和是 6，其余项的和是 6，合计 12。'],
+   peak:['开头三个 a 相等，不能连成上升的一段，前三项都是 1。第四个字母 b 可以接在 a 后面，填 2。','最大值 3 出现在下标 8。取最早的位置，输出 8。'],
+   odd:['开头的 ab 长度为 2，接下来的 a 让这一段中断。再读到 c 时，结尾的 ac 又有 2 个字母。','取下标 0 到 4 的 1、2、1、2、1。相邻两项都是一奇一偶，最长能取 5 项。'],
+   mean:['开头的 cba 一直变小，前三项都填 1。末尾的 abc 一直变大，最后一项填 3。','总和是 14，平均值为 14/9。下标 3、5、7、8 处的数严格大于平均值，共 4 项。']
+  },
+  无重电文:{
+   sum:['读到 abcb 时，后一个 b 和前面的 b 重复，只能留下 cb，所以第四项为 2。','把这 8 项相加，前 3 项的和是 6，其余项的和是 10，合计 16。'],
+   pairs:['开头连续的 a 不能同时保留。读到第四个字母 b 时可以留下 ab，因此第四项是 2。','数值 1 出现 4 次，能配成 6 对。数值 2 出现 2 次，能配成 1 对。数值 3 出现 3 次，能配成 3 对。合计 10 对。'],
+   balance:['开头 aba 中的两个 a 重复。第三项只保留 ba，再接一个 c 得到 bac，长度从 2 变成 3。','从左到右试各个切口，差的绝对值依次是 15、11、7、1、5、7、11。在下标 3 后切开，两段的和为 8 和 9，最小差为 1。'],
+   ind:['开头 cba 没有重复，长度为 3。再添 b 后只能保留 ab，长度变成 2。','选下标 0、2、4、6、8，对应的数是 1、3、2、2、3。这些下标互不相邻，最大总和为 11。']
+  },
+  边界回声:{
+   sum:['读到 abcba 时，两端都是 a。长度为 2、3、4 的开头和结尾都不同，所以第五项是 1。','把这 8 项相加，前 3 项的和是 0，其余项的和是 5，合计 5。'],
+   rect:['开头 aaa 的前两个和后两个字母都是 aa。两段可以重叠，所以第三项填 2。','选下标 1 到 2 的柱子，宽度为 2，最矮的柱子高 1。两者相乘，最大面积为 2。'],
+   dist:['开头 aba 的两端都是 a，但 ab 和 ba 不同，所以第三项填 1。','让每一项只和左边的数配对，这样不会重复。下标 1 到 7 各自得到的距离总和为 0、2、1、1、1、1、6，合计 12。'],
+   lis:['前六个字母 cbabac 的两端都是 c。中间没有另一个 c 可以作为较长结尾的起点，所以第六项是 1。','选下标 0、5，对应的数是 0、1。这些数按原顺序严格递增，最长能选 2 项。']
+  },
+  回声编号:{
+   sum:['2 出现在下标 0、2、4。它在这些位置依次是第 1、2、3 次出现。','把这 8 项相加，前 3 项的和是 4，其余项的和是 8，合计 12。'],
+   peak:['5 出现在下标 0、3。它在这些位置依次是第 1、2 次出现。','最大值 3 出现在下标 6。取最早的位置，输出 6。'],
+   rise:['2 出现在下标 0、4、6。它在这些位置依次是第 1、2、3 次出现。','取下标 2 到 3 的 1、2。从第二项起，每项都比前一项大，最长能取 2 项。'],
+   mean:['3 出现在下标 0、1、4、6。它在这些位置依次是第 1、2、3、4 次出现。','总和是 15，平均值为 15/8。下标 1、4、5、6 处的数严格大于平均值，共 4 项。']
+  },
+  成双入场:{
+   sum:['下标 2 第一次与之前的数配成一对。两处都是 2，较早的下标为 0，因此此时总对数为 1。','把这 8 项相加，前 3 项的和是 1，其余项的和是 16，合计 17。'],
+   balance:['下标 2 第一次与之前的数配成一对。两处都是 2，较早的下标为 1，因此此时总对数为 1。','从左到右试各个切口，差的绝对值依次是 11、11、9、5、1、3。在下标 4 后切开，两段的和为 5 和 6，最小差为 1。'],
+   pairs:['下标 3 第一次与之前的数配成一对。两处都是 4，较早的下标为 1，因此此时总对数为 1。','数值 0 出现 3 次，能配成 3 对。数值 2 出现 2 次，能配成 1 对。合计 4 对。'],
+   ind:['下标 1 第一次与之前的数配成一对。两处都是 3，较早的下标为 0，因此此时总对数为 1。','选下标 1、3、5、7，对应的数是 1、1、4、7。这些下标互不相邻，最大总和为 13。']
+  },
+  黑白平衡:{
+   sum:['固定下标 3 为终点，按长度从短到长，各段的奇数个数减偶数个数依次为 1、0、-1、-2。结果为 0 的段长为 2，最长有 2 项。','把这 8 项相加，前 3 项的和是 0，其余项的和是 6，合计 6。'],
+   dist:['固定下标 1 为终点，按长度从短到长，各段的奇数个数减偶数个数依次为 -1、0。结果为 0 的段长为 2，最长有 2 项。','让每一项只和左边的数配对，这样不会重复。下标 1 到 6 各自得到的距离总和为 2、2、10、10、20、12，合计 56。'],
+   lis:['固定下标 5 为终点，按长度从短到长，各段的奇数个数减偶数个数依次为 1、0、-1、-2、-3、-4。结果为 0 的段长为 2，最长有 2 项。','选下标 0、5，对应的数是 0、2。这些数按原顺序严格递增，最长能选 2 项。'],
+   rect:['固定下标 2 为终点，按长度从短到长，各段的奇数个数减偶数个数依次为 -1、0、1。结果为 0 的段长为 2，最长有 2 项。','选下标 3 到 7 的柱子，宽度为 5，最矮的柱子高 4。两者相乘，最大面积为 20。']
+  },
+  树屋楼层:{
+   sum:['节点 2 往上先到 1，再到根 0，走了 2 步。','把这 7 项相加，前 3 项的和是 3，其余项的和是 7，合计 10。'],
+   peak:['节点 6 往上依次经过 5、2、0，走了 3 步。','最大值 3 出现在下标 6、7。取最早的位置，输出 6。'],
+   odd:['节点 5 沿着 4、2、0 走到根，距离是 3 步。','取下标 0 到 1 的 0、1。相邻两项都是一奇一偶，最长能取 2 项。'],
+   rise:['从节点 7 到根走 7 → 6 → 3 → 0，共 3 步。','取下标 0 到 2 的 0、1、2。从第二项起，每项都比前一项大，最长能取 3 项。']
+  },
+  森林户籍:{
+   sum:['节点 1 下方有节点 2、3，算上它自己，共 3 个节点。','把这 7 项相加，前 3 项的和是 11，其余项的和是 6，合计 17。'],
+   pairs:['节点 2 下方有 4、5，节点 5 下方还有 6、7。加上 2 自己，共 5 个节点。','数值 1 出现 5 次，能配成 10 对。合计 10 对。'],
+   balance:['节点 2 下方有 3、4、5、6，连同自身共 5 个节点。','从左到右试各个切口，差的绝对值依次是 5、3、7、11、15、17。在下标 1 后切开，两段的和为 8 和 11，最小差为 3。'],
+   unique:['节点 1 的孩子是 2、4、5，连同自身共 4 个节点。','取下标 0 到 3 的 8、4、1、3。这一段没有重复的数，最长能取 4 项。']
+  },
+  子树邮差:{
+   sum:['根有两个孩子，另有四个节点距根 2 步。从根出发的距离之和是 2 × 1 + 4 × 2，共 10。','把这 7 项相加，前 3 项的和是 12，其余项的和是 2，合计 14。'],
+   dist:['从节点 2 到 4、5 各走 1 步，到 6、7 各走 2 步，共 6 步。','让每一项只和左边的数配对，这样不会重复。下标 1 到 7 各自得到的距离总和为 13、13、19、19、21、21、21，合计 127。'],
+   rect:['从节点 2 到 3、4 各走 1 步，到 6、5 各走 2 步，距离和为 6。','选下标 0 的柱子，宽度为 1，最矮的柱子高 12。两者相乘，最大面积为 12。'],
+   ind:['从节点 3 到 6 走 1 步，到 7 走 2 步，算上自己的 0 步，共 3 步。','选下标 0、3、6，对应的数是 13、3、1。这些下标互不相邻，最大总和为 17。']
+  },
+  环形站台:{
+   sum:['从站台 1 走 36 步，绕完 4 圈后还剩 4 步，所以停在站台 5。','把这 8 项相加，前 3 项的和是 7，其余项的和是 6，合计 13。'],
+   peak:['从站台 1 走 12 步，绕完 1 圈后还剩 5 步，所以停在站台 6。','最大值 6 出现在下标 1、3。取最早的位置，输出 1。'],
+   record:['从站台 1 走 24 步，绕完 3 圈后还剩 0 步，所以停在站台 1。','下标 0、1、2、3 处创下新纪录，对应的数为 0、1、2、3。相等不重复计算，共 4 次。'],
+   rise:['从站台 1 走 18 步，绕完 2 圈后还剩 2 步，所以停在站台 3。','取下标 2 到 3 的 2、7。从第二项起，每项都比前一项大，最长能取 2 项。']
+  },
+  切绳刻度:{
+   sum:['前三根绳子长 24、36、8。前两根的最大公约数是 12，再和 8 求最大公约数，得到共同段长 4。','把这 8 项相加，前 3 项的和是 40，其余项的和是 9，合计 49。'],
+   pairs:['前三根绳子长 60、12、8。前两根的最大公约数是 12，再和 8 求最大公约数，得到共同段长 4。','数值 1 出现 3 次，能配成 3 对。合计 3 对。'],
+   balance:['前三根绳子长 24、24、24。前两根的最大公约数是 24，再和 24 求最大公约数，得到共同段长 24。','从左到右试各个切口，差的绝对值依次是 40、8、56、72、76、80、84。在下标 1 后切开，两段的和为 48 和 40，最小差为 8。'],
+   ind:['前三根绳子长 36、18、8。前两根的最大公约数是 18，再和 8 求最大公约数，得到共同段长 2。','选下标 0、2、4、6，对应的数是 36、2、1、1。这些下标互不相邻，最大总和为 40。']
+  },
+  整除网络:{
+   sum:['用数组里的数分别去除 24，能整除的位置是下标 0、2、3、4、5、6、7。每个位置都算一次，共 7 个。','把这 8 项相加，前 3 项的和是 16，其余项的和是 14，合计 30。'],
+   lis:['用数组里的数分别去除 60，能整除的位置是下标 0、1、3、4、6。每个位置都算一次，共 5 个。','选下标 2、5，对应的数是 2、3。这些数按原顺序严格递增，最长能选 2 项。'],
+   rect:['用数组里的数分别去除 24，能整除的位置是下标 0、1、2、3、4、5、6、7。每个位置都算一次，共 8 个。','选下标 0 到 2 的柱子，宽度为 3，最矮的柱子高 8。两者相乘，最大面积为 24。'],
+   dist:['用数组里的数分别去除 36，能整除的位置是下标 0、1、3、4、5、6、7。每个位置都算一次，共 7 个。','让每一项只和左边的数配对，这样不会重复。下标 1 到 7 各自得到的距离总和为 3、5、4、6、11、11、18，合计 58。']
+  },
+  低谷回升:{
+   sum:['读到下标 1 时，最低值是 2。当前值 6 减去它，回升了 4。','把这 8 项相加，前 3 项的和是 4，其余项的和是 7，合计 11。'],
+   peak:['读到下标 3 时，最低值是 2。当前值 5 减去它，回升了 3。','最大值 7 出现在下标 5。取最早的位置，输出 5。'],
+   record:['读到下标 1 时，最低值是 2。当前值 4 减去它，回升了 2。','下标 0、1、2 处创下新纪录，对应的数为 0、2、4。相等不重复计算，共 3 次。'],
+   odd:['读到下标 3 时，最低值是 2。当前值 6 减去它，回升了 4。','取下标 3 到 7 的 4、1、0、1、0。相邻两项都是一奇一偶，最长能取 5 项。']
+  },
+  左岸浅滩:{
+   sum:['从下标 6 的 4 向左找，最近的严格更小值在下标 4，是 2，相距 2 格。','把这 8 项相加，前 3 项的和是 1，其余项的和是 4，合计 5。'],
+   gain:['从下标 6 的 2 向左找，最近的严格更小值在下标 4，是 1，相距 2 格。','在下标 0 处以 0 买入，到下标 6 处以 2 卖出。卖价减去买价，最多赚 2。'],
+   unique:['从下标 3 的 4 向左找，最近的严格更小值在下标 0，是 2，相距 3 格。','取下标 2 到 4 的 1、3、0。这一段没有重复的数，最长能取 3 项。'],
+   ind:['从下标 4 的 3 向左找，最近的严格更小值在下标 2，是 2，相距 2 格。','选下标 4、6，对应的数是 2、1。这些下标互不相邻，最大总和为 3。']
+  },
+  逆序账本:{
+   sum:['下标 2 处是 2，左边比它大的有 6，共 1 个位置。','把这 8 项相加，前 3 项的和是 1，其余项的和是 12，合计 13。'],
+   lis:['下标 1 处是 2，左边比它大的有 5，共 1 个位置。','选下标 0、1、4，对应的数是 0、1、4。这些数按原顺序严格递增，最长能选 3 项。'],
+   rect:['下标 3 处是 4，左边比它大的有 6，共 1 个位置。','选下标 4 到 6 的柱子，宽度为 3，最矮的柱子高 3。两者相乘，最大面积为 9。'],
+   dist:['下标 2 处是 2，左边比它大的有 3、3，共 2 个位置。','让每一项只和左边的数配对，这样不会重复。下标 1 到 7 各自得到的距离总和为 0、4、2、4、17、7、41，合计 75。']
+  },
+  镜面对照:{
+   sum:['下标 2 和 5 对称，分别是 c 和 a，在字母表中相差 2 步。','把这 8 项相加，前 3 项的和是 2，其余项的和是 4，合计 6。'],
+   peak:['第一个 a 和最后一个 c 相隔 2 步，中间位置的 b 和自身配对，相差 0 步。','最大值 2 出现在下标 0、8。取最早的位置，输出 0。'],
+   rise:['两端都是 a，差为 0。下标 1 的 b 和下标 6 的 c 相隔 1 步。','取下标 0 到 1 的 0、1。从第二项起，每项都比前一项大，最长能取 2 项。'],
+   jumps:['下标 3 的 b 和下标 5 的 c 对称，相差 1 步。正中间的 a 和自己相差 0 步。','相邻两项分别相差 0、0、1、1、1、1、0、0。这些差都是非负数，加起来得到 4。']
+  },
+  双色墨水:{
+   sum:['读到 abcb，末尾 bcb 恰好只用两种字母，再加 a 就会有三种，所以第四项填 3。','把这 8 项相加，前 3 项的和是 5，其余项的和是 17，合计 22。'],
+   balance:['前五个字母 aaabb 只含两种。再读一个 c 后，只能保留 bbc，所以长度从 5 变成 3。','从左到右试各个切口，差的绝对值依次是 22、18、12、4、6、12、16、20。在下标 3 后切开，两段的和为 10 和 14，最小差为 4。'],
+   unique:['开头 aba 只用两种字母。读到 c 后，末尾 ac 符合要求，bac 有三种字母，因此第四项填 2。','取下标 0 到 2 的 1、2、3。这一段没有重复的数，最长能取 3 项。'],
+   ind:['前五个字母是 cbaba。去掉开头的 c 就只剩 b 和 a 两种，所以第五项填 4。','选下标 0、2、4、6、8，对应的数是 1、2、4、3、2。这些下标互不相邻，最大总和为 12。']
+  },
+  前缀投影:{
+   sum:['从下标 5 开始是 aba，前两个字母和开头相同，第三个 a 与 c 不同，所以填 2。','把这 8 项相加，前 3 项的和是 8，其余项的和是 4，合计 12。'],
+   rect:['从下标 1 开始读，头两个 a 都能配上，第三个 b 和开头的 a 不同，所以填 2。','选下标 0 的柱子，宽度为 1，最矮的柱子高 9。两者相乘，最大面积为 9。'],
+   pairs:['从下标 2 开始读，先匹配一个 a，接着 c 和 b 不同，所以填 1。','数值 0 出现 5 次，能配成 10 对。数值 1 出现 2 次，能配成 1 对。合计 11 对。'],
+   dist:['从下标 5 开始是 cabc，开头是 cbab。只有首字母 c 匹配，所以填 1。','让每一项只和左边的数配对，这样不会重复。下标 1 到 8 各自得到的距离总和为 9、9、9、9、12、10、10、14，合计 82。']
+  },
+  重逢间隔:{
+   sum:['2 出现在下标 0、2、4。第二次见到它时，离上一次相隔 2 − 0，即 2 格。','把这 8 项相加，前 3 项的和是 2，其余项的和是 6，合计 8。'],
+   peak:['5 出现在下标 0、3。第二次见到它时，离上一次相隔 3 − 0，即 3 格。','最大值 4 出现在下标 6。取最早的位置，输出 6。'],
+   jumps:['2 出现在下标 0、4、6。第二次见到它时，离上一次相隔 4 − 0，即 4 格。','相邻两项分别相差 0、0、2、2、4、2、2。这些差都是非负数，加起来得到 12。'],
+   mean:['3 出现在下标 0、1、4、6。第二次见到它时，离上一次相隔 1 − 0，即 1 格。','总和是 9，平均值为 9/8。下标 4、5、6 处的数严格大于平均值，共 3 项。']
+  },
+  孤独徽章:{
+   sum:['前四项是 2、6、2、3，只出现一次的有 6、3，共 2 种。','把这 8 项相加，前 3 项的和是 4，其余项的和是 10，合计 14。'],
+   unique:['前四项是 5、2、2、5，每个数都出现了两次，所以第四项是 0。','取下标 1 到 3 的 2、1、0。这一段没有重复的数，最长能取 3 项。'],
+   gain:['前四项是 2、4、6、4，只出现一次的有 2、6，共 2 种。','在下标 0 处以 1 买入，到下标 2 处以 3 卖出。卖价减去买价，最多赚 2。'],
+   pairs:['前四项是 3、3、2、6，只出现一次的有 2、6，共 2 种。','数值 1 出现 4 次，能配成 6 对。数值 2 出现 3 次，能配成 3 对。合计 9 对。']
+  },
+  静默区间:{
+   sum:['固定下标 6 为终点，按长度从短到长，异或结果依次为 4、2、0、3、1、7、5。结果为 0 的段长为 3，最长有 3 项。','把这 8 项相加，前 3 项的和是 0，其余项的和是 9，合计 9。'],
+   rect:['固定下标 2 为终点，按长度从短到长，异或结果依次为 2、0、5。结果为 0 的段长为 2，最长有 2 项。','选下标 2 到 3 的柱子，宽度为 2，最矮的柱子高 2。两者相乘，最大面积为 4。'],
+   ind:['固定下标 2 为终点，按长度从短到长，异或结果依次为 6、2、0。结果为 0 的段长为 3，最长有 3 项。','选下标 2、4，对应的数是 3、3。这些下标互不相邻，最大总和为 6。'],
+   dist:['固定下标 1 为终点，按长度从短到长，异或结果依次为 3、0。结果为 0 的段长为 2，最长有 2 项。','让每一项只和左边的数配对，这样不会重复。下标 1 到 7 各自得到的距离总和为 2、2、2、2、2、2、19，合计 31。']
+  },
+  下属档案:{
+   odd:['节点 1、4 的父节点都是 0，所以根有 2 个直接孩子。','没有相邻两项能满足条件，只能单独选一项，所以最长是 1。'],
+   jumps:['编号 1、2、3 的父节点都是 0，所以根有 3 个直接孩子。','相邻两项分别相差 3、2、2、0、2、2、0。这些差都是非负数，加起来得到 11。'],
+   rise:['节点 3、4 直接连着节点 2，5、6 隔了一层，所以节点 2 只填 2。','取下标 1 到 2 的 0、2。从第二项起，每项都比前一项大，最长能取 2 项。'],
+   mean:['节点 2、4、5 都是节点 1 的直接孩子，所以节点 1 填 3。','总和是 7，平均值为 7/8。下标 0、1、3、6 处的数严格大于平均值，共 4 项。']
+  },
+  最长枝条:{
+   sum:['从根走 0 → 1 → 2 就到叶子。其他叶子也都距根 2 步，所以根填 2。','把这 7 项相加，前 3 项的和是 3，其余项的和是 1，合计 4。'],
+   unique:['从根走 0 → 2 → 5 → 6 需要 3 步，没有更深的叶子。','取下标 0 到 2 的 3、0、2。这一段没有重复的数，最长能取 3 项。'],
+   ind:['从节点 2 走到 4 再走到 5，共 2 步。走另一支到 6 也只需 2 步。','选下标 0、2、4，对应的数是 3、2、1。这些下标互不相邻，最大总和为 6。'],
+   pairs:['从节点 3 经 6 到 7 要走 2 步，再从根出发就多走 1 步，所以根填 3。','数值 1 出现 2 次，能配成 1 对。数值 0 出现 4 次，能配成 6 对。合计 7 对。']
+  },
+  每站为根:{
+   sum:['从根出发的距离和是 10。换到节点 1 后有 3 个节点近一步，4 个远一步，得到 11。','把这 7 项相加，前 3 项的和是 37，其余项的和是 59，合计 96。'],
+   lis:['从根出发的距离和是 13。移到节点 2 后，5 个节点近一步，3 个远一步，得到 11。','选下标 0、4、6，对应的数是 13、17、19。这些数按原顺序严格递增，最长能选 3 项。'],
+   rect:['从根出发的距离和是 12。移到节点 2 后，5 个节点近一步，2 个远一步，得到 9。','选下标 0 到 6 的柱子，宽度为 7，最矮的柱子高 9。两者相乘，最大面积为 63。'],
+   dist:['从根出发的距离和是 13。换到节点 1 后，4 个节点近一步，4 个远一步，仍为 13。','让每一项只和左边的数配对，这样不会重复。下标 1 到 7 各自得到的距离总和为 0、12、8、16、16、16、58，合计 126。']
+  },
+  整箱配送:{
+   sum:['下标 2 这一批有 8 件，每箱装 3 件。装满 2 箱后还剩 2 件，再用一箱，共 3 箱。','把这 8 项相加，前 3 项的和是 45，其余项的和是 8，合计 53。'],
+   gain:['下标 2 这一批有 8 件，每箱装 3 件。装满 2 箱后还剩 2 件，再用一箱，共 3 箱。','在下标 4 处以 1 买入，到下标 5 处以 3 卖出。卖价减去买价，最多赚 2。'],
+   odd:['下标 2 这一批有 24 件，每箱装 3 件。装满 8 箱后刚好装完，不用再开一箱。','取下标 4 到 5 的 2、1。相邻两项都是一奇一偶，最长能取 2 项。'],
+   mean:['下标 2 这一批有 8 件，每箱装 3 件。装满 2 箱后还剩 2 件，再用一箱，共 3 箱。','总和是 56，平均值为 56/8。下标 0、1 处的数严格大于平均值，共 2 项。']
+  },
+  矩形拼片:{
+   sum:['面积 24 的长宽组合为 1 × 24、2 × 12、3 × 8、4 × 6，交换长宽不重复计数，共 4 种。','把这 8 项相加，前 3 项的和是 11，其余项的和是 10，合计 21。'],
+   unique:['面积 60 的长宽组合为 1 × 60、2 × 30、3 × 20、4 × 15、5 × 12、6 × 10，交换长宽不重复计数，共 6 种。','取下标 0 到 2 的 6、3、2。这一段没有重复的数，最长能取 3 项。'],
+   gain:['面积 24 的长宽组合为 1 × 24、2 × 12、3 × 8、4 × 6，交换长宽不重复计数，共 4 种。','在下标 6 处以 1 买入，到下标 7 处以 2 卖出。卖价减去买价，最多赚 1。'],
+   pairs:['面积 36 的长宽组合为 1 × 36、2 × 18、3 × 12、4 × 9、6 × 6，交换长宽不重复计数，共 5 种。','数值 3 出现 2 次，能配成 1 对。数值 2 出现 3 次，能配成 3 对。数值 1 出现 2 次，能配成 1 对。合计 5 对。']
+  },
+  互异位权:{
+   sum:['把 24 与每一项分别异或，依次得到 0、60、16、30、30、20、28、25。用普通加法相加，第一项为 209。','把这 8 项相加，前 3 项的和是 603，其余项的和是 491，合计 1094。'],
+   dist:['把 60 与每一项分别异或，依次得到 0、48、52、54、63、44、62。用普通加法相加，第一项为 323。','让每一项只和左边的数配对，这样不会重复。下标 1 到 6 各自得到的距离总和为 208、232、230、236、359、281，合计 1546。'],
+   ind:['把 24 与每一项分别异或，依次得到 0、0、0、16、30、30、26、28。用普通加法相加，第一项为 130。','选下标 0、2、4、7，对应的数是 130、130、110、106。这些下标互不相邻，最大总和为 476。'],
+   rect:['把 36 与每一项分别异或，依次得到 0、54、44、40、45、32、39、37。用普通加法相加，第一项为 291。','选下标 0 到 7 的柱子，宽度为 8，最矮的柱子高 93。两者相乘，最大面积为 744。']
+  },
+  尾部灯带:{
+   sum:['从倒数第三个位置到末尾是 6、4、1，所以这一项填三数之和 11。','把这 8 项相加，前 3 项的和是 68，其余项的和是 46，合计 114。'],
+   jumps:['从倒数第三个位置到末尾是 1、8、2，所以这一项填三数之和 11。','相邻两项分别相差 5、2、2、5、1、8。这些差都是非负数，加起来得到 23。'],
+   odd:['从倒数第三个位置到末尾是 3、2、4，所以这一项填三数之和 9。','取下标 5 到 6 的 9、6。相邻两项都是一奇一偶，最长能取 2 项。'],
+   mean:['从倒数第三个位置到末尾是 2、3、1，所以这一项填三数之和 6。','总和是 95，平均值为 95/8。下标 0、1、2、3 处的数严格大于平均值，共 4 项。']
+  },
+  左岸高墙:{
+   sum:['从下标 3 的 3 向左找，最近的严格更大值在下标 1，是 6，相距 2 格。','把这 8 项相加，前 3 项的和是 1，其余项的和是 5，合计 6。'],
+   pairs:['从下标 2 的 2 向左找，最近的严格更大值在下标 0，是 5，相距 2 格。','数值 0 出现 3 次，能配成 3 对。数值 1 出现 3 次，能配成 3 对。合计 6 对。'],
+   unique:['从下标 7 的 4 向左找，最近的严格更大值在下标 2，是 6，相距 5 格。','取下标 5 到 7 的 2、1、5。这一段没有重复的数，最长能取 3 项。'],
+   balance:['从下标 6 的 3 向左找，最近的严格更大值在下标 3，是 6，相距 3 格。','从左到右试各个切口，差的绝对值依次是 7、7、5、5、3、1、5。在下标 5 后切开，两段的和为 3 和 4，最小差为 1。']
+  },
+  上升落脚点:{
+   sum:['下标 2 的 2 左边没有更小的数。必须以它收尾时只能单独选它，长度是 1。','把这 8 项相加，前 3 项的和是 4，其余项的和是 10，合计 14。'],
+   dist:['下标 1 的 2 左边没有更小的数。必须以它收尾时只能单独选它，长度是 1。','让每一项只和左边的数配对，这样不会重复。下标 1 到 6 各自得到的距离总和为 0、0、3、1、9、5，合计 18。'],
+   rect:['下标 4 的 2 左边没有更小的数。必须以它收尾时只能单独选它，长度是 1。','选下标 0 到 7 的柱子，宽度为 8，最矮的柱子高 1。两者相乘，最大面积为 8。'],
+   pairs:['下标 1 的 3 左边没有更小的数。必须以它收尾时只能单独选它，长度是 1。','数值 1 出现 5 次，能配成 10 对。数值 2 出现 3 次，能配成 3 对。合计 13 对。']
+  },
+  元音灯塔:{
+   sum:['下标 0、4、5、7 各有一个 a。读到下标 5 时已有 3 个元音，末尾总共 4 个。','把这 8 项相加，前 3 项的和是 3，其余项的和是 13，合计 16。'],
+   jumps:['开头的三个 a 都是元音，计数依次变为 1、2、3。后面的 b、b、c 不增加计数。','相邻两项分别相差 1、1、0、0、0、1、0、0。这些差都是非负数，加起来得到 3。'],
+   odd:['开头 aba 有两个 a。中间的 c、b、b、c 都不增加计数，最后一个 a 让总数变成 3。','取下标 1 到 2 的 1、2。相邻两项都是一奇一偶，最长能取 2 项。'],
+   mean:['前两个字母 c、b 都不是元音，先填两个 0。下标 2 读到第一个 a，计数才变成 1。','总和是 15，平均值为 15/9。下标 4、5、6、7、8 处的数严格大于平均值，共 5 项。']
+  },
+  回文工坊:{
+   sum:['前五个字母 abcba 本身就正反相同，五个字母全能用，所以第五项为 5。','把这 8 项相加，前 3 项的和是 3，其余项的和是 25，合计 28。'],
+   pairs:['前五个字母 aaabb 可以排成 ababa，两个 a 和两个 b 配成对，剩一个 a 居中，长度为 5。','数值 3 出现 2 次，能配成 1 对。数值 5 出现 2 次，能配成 1 对。数值 7 出现 2 次，能配成 1 对。合计 3 对。'],
+   unique:['前四个字母 abac 里只有 a 能配成一对，b 和 c 最多留一个放中间，所以第四项为 3。','取下标 1 到 2 的 1、3。这一段没有重复的数，最长能取 2 项。'],
+   balance:['前六个字母 cbabac 里 a、b、c 各有两个，可以排成 abccba，六个全能用。','从左到右试各个切口，差的绝对值依次是 36、34、32、26、16、4、10、24。在下标 5 后切开，两段的和为 17 和 21，最小差为 4。']
+  },
+  单心折镜:{
+   sum:['以下标 2 的 c 为中心，先匹配两侧的 b，再匹配两侧的 a，共 2 对。','把这 8 项相加，前 3 项的和是 2，其余项的和是 1，合计 3。'],
+   rect:['以下标 1 的 a 为中心，左右两个 a 正好配成 1 对，左侧已经到头。','选下标 1 的柱子，宽度为 1，最矮的柱子高 1。两者相乘，最大面积为 1。'],
+   dist:['以下标 1 的 b 为中心，左右各有一个 a，配成 1 对。','让每一项只和左边的数配对，这样不会重复。下标 1 到 7 各自得到的距离总和为 1、1、1、1、1、1、1，合计 7。'],
+   ind:['以下标 5 的 c 为中心，先配上两个 a，再配上两个 b，接着 a 和 c 不同，所以有 2 对。','选下标 2、5，对应的数是 1、2。这些下标互不相邻，最大总和为 3。']
+  },
+  图鉴扩容:{
+   sum:['前四项是 2、6、2、3。每种数只算一次，剩下 2、6、3，所以第四项为 3。','把这 8 项相加，前 3 项的和是 5，其余项的和是 18，合计 23。'],
+   rise:['前四项是 5、2、2、5。每种数只算一次，剩下 5、2，所以第四项为 2。','取下标 3 到 5 的 2、3、4。从第二项起，每项都比前一项大，最长能取 3 项。'],
+   mean:['前四项是 2、4、6、4。每种数只算一次，剩下 2、4、6，所以第四项为 3。','总和是 24，平均值为 24/8。下标 5、6、7 处的数严格大于平均值，共 3 项。'],
+   jumps:['前四项是 3、3、2、6。每种数只算一次，剩下 3、2、6，所以第四项为 3。','相邻两项分别相差 0、1、1、0、0、0、1。这些差都是非负数，加起来得到 3。']
+  },
+  七日结算:{
+   sum:['固定下标 4 为终点，按长度从短到长，各段总和除以 7 的余数依次为 2、5、0、6、1。结果为 0 的段长为 3，共 1 段。','把这 8 项相加，前 3 项的和是 0，其余项的和是 2，合计 2。'],
+   pairs:['固定下标 1 为终点，按长度从短到长，各段总和除以 7 的余数依次为 2、0。结果为 0 的段长为 2，共 1 段。','数值 0 出现 4 次，能配成 6 对。数值 1 出现 2 次，能配成 1 对。合计 7 对。'],
+   ind:['固定下标 3 为终点，按长度从短到长，各段总和除以 7 的余数依次为 4、3、0、2。结果为 0 的段长为 3，共 1 段。','选下标 3、6，对应的数是 1、2。这些下标互不相邻，最大总和为 3。'],
+   unique:['固定下标 3 为终点，按长度从短到长，各段总和除以 7 的余数依次为 6、1、4、0。结果为 0 的段长为 4，共 1 段。','取下标 2 到 3 的 0、1。这一段没有重复的数，最长能取 2 项。']
+  },
+  色彩贡献:{
+   sum:['前三项是 2、6、2。以下标 2 为终点，长度为 1、2、3 的三段中，颜色种数依次为 1、2、2，相加得到 5。','把这 8 项相加，前 3 项的和是 9，其余项的和是 87，合计 96。'],
+   dist:['前三项是 5、2、2。以下标 2 为终点，长度为 1、2、3 的三段中，颜色种数依次为 1、1、2，相加得到 4。','让每一项只和左边的数配对，这样不会重复。下标 1 到 6 各自得到的距离总和为 2、4、13、33、63、87，合计 202。'],
+   rect:['前三项是 2、4、6。以下标 2 为终点，长度为 1、2、3 的三段中，颜色种数依次为 1、2、3，相加得到 6。','选下标 5 到 7 的柱子，宽度为 3，最矮的柱子高 18。两者相乘，最大面积为 54。'],
+   balance:['前三项是 3、3、2。以下标 2 为终点，长度为 1、2、3 的三段中，颜色种数依次为 1、2、2，相加得到 5。','从左到右试各个切口，差的绝对值依次是 84、80、70、52、28、2、36。在下标 5 后切开，两段的和为 44 和 42，最小差为 2。']
+  },
+  枝头邻居:{
+   sum:['节点 2 和 3 同属节点 1，排除自己后各有 1 个同伴。','把这 7 项相加，前 3 项的和是 2，其余项的和是 4，合计 6。'],
+   peak:['根的孩子有 1、2、3。每个孩子都还有另外两个同伴，所以这三处都填 2。','最大值 2 出现在下标 1、2、3。取最早的位置，输出 1。'],
+   jumps:['节点 5 是节点 4 唯一的孩子，没有同父节点的同伴，填 0。','相邻两项分别相差 1、0、0、0、1、0。这些差都是非负数，加起来得到 2。'],
+   mean:['节点 2、4、5 的父节点都是 1。对其中任何一个节点，另外两个都是同伴。','总和是 8，平均值为 8/8。下标 2、4、5 处的数严格大于平均值，共 3 项。']
+  },
+  叶片收集:{
+   sum:['整棵树里，节点 2、3、5、6 都没有孩子，所以根填 4。','把这 7 项相加，前 3 项的和是 7，其余项的和是 5，合计 12。'],
+   balance:['根下面的叶子是 1、3、4、6、7，共 5 个。','从左到右试各个切口，差的绝对值依次是 5、3、3、5、7、11、13。在下标 1 后切开，两段的和为 6 和 9，最小差为 3。'],
+   pairs:['节点 2 下方的 3、4 各有一个孩子，两个孩子 6 和 5 都是叶子，所以节点 2 填 2。','数值 1 出现 5 次，能配成 10 对。合计 10 对。'],
+   ind:['节点 1 的三个孩子 2、4、5 都没有孩子，因此节点 1 填 3。','选下标 0、2、4、6，对应的数是 4、1、1、1。这些下标互不相邻，最大总和为 7。']
+  },
+  守夜人:{
+   sum:['根和四个叶子 2、3、5、6 可以同时选，共 5 个。若跳过根，两边各最多选 2 个。','把这 7 项相加，前 3 项的和是 8，其余项的和是 5，合计 13。'],
+   dist:['在节点 2 那一支选 4、6、7，再选根的另外两个孩子 1、3，就能选到 5 个。','让每一项只和左边的数配对，这样不会重复。下标 1 到 7 各自得到的距离总和为 4、4、6、6、7、7、7，合计 41。'],
+   balance:['在节点 2 那一支可以选 2、5、6，再选根的另一个孩子 1，合计 4 个。','从左到右试各个切口，差的绝对值依次是 4、2、4、6、8、10。在下标 1 后切开，两段的和为 5 和 7，最小差为 2。'],
+   rect:['节点 1 那一支最多选 2、4、5，节点 3 那一支最多选 3、7，合计 5 个。','选下标 0 到 7 的柱子，宽度为 8，最矮的柱子高 1。两者相乘，最大面积为 8。']
+  },
+  十进制拆包:{
+   sum:['第一个数是 24，把各位数字相加，2 + 4 得到 6。','把这 8 项相加，前 3 项的和是 23，其余项的和是 20，合计 43。'],
+   peak:['第一个数是 60，把各位数字相加，6 + 0 得到 6。','最大值 8 出现在下标 2。取最早的位置，输出 2。'],
+   gain:['第一个数是 24，把各位数字相加，2 + 4 得到 6。','在下标 0 处以 6 买入，到下标 3 处以 8 卖出。卖价减去买价，最多赚 2。'],
+   mean:['第一个数是 36，把各位数字相加，3 + 6 得到 9。','总和是 46，平均值为 46/8。下标 0、1、2、4 处的数严格大于平均值，共 4 项。']
+  },
+  补齐楼梯:{
+   sum:['前四项为 24、36、8、6。依次补到 24、36、36、36，共需加 58 次。','把这 8 项相加，前 3 项的和是 28，其余项的和是 581，合计 609。'],
+   pairs:['前四项为 60、12、8、10。依次补到 60、60、60、60，共需加 150 次。','数组里没有重复的值，找不到相等的一对，输出 0。'],
+   ind:['前四项为 24、24、24、8。依次补到 24、24、24、24，共需加 16 次。','选下标 3、5、7，对应的数是 16、52、94。这些下标互不相邻，最大总和为 162。'],
+   balance:['前四项为 36、18、8、12。依次补到 36、36、36、36，共需加 70 次。','从左到右试各个切口，差的绝对值依次是 719、683、591、451、257、1、325。在下标 5 后切开，两段的和为 360 和 359，最小差为 1。']
+  },
+  重排搬运:{
+   sum:['目标为 24 时，每项需要的操作次数分别为 0、12、16、18、18、12、20、23，合计 119 次。','把这 8 项相加，前 3 项的和是 373，其余项的和是 357，合计 730。'],
+   rect:['目标为 60 时，每项需要的操作次数分别为 0、48、52、50、57、44、58，合计 309 次。','选下标 0 到 6 的柱子，宽度为 7，最矮的柱子高 75。两者相乘，最大面积为 525。'],
+   lis:['目标为 24 时，每项需要的操作次数分别为 0、0、0、16、18、18、22、20，合计 94 次。','选下标 3、6，对应的数是 62、82。这些数按原顺序严格递增，最长能选 2 项。'],
+   dist:['目标为 36 时，每项需要的操作次数分别为 0、18、28、24、27、32、33、35，合计 197 次。','让每一项只和左边的数配对，这样不会重复。下标 1 到 7 各自得到的距离总和为 108、168、162、174、170、178、214，合计 1174。']
+  },
+  邻里温差:{
+   sum:['下标 1 处是 6，与左邻居相差 4，与右邻居相差 4，取较大的差 4。','把这 8 项相加，前 3 项的和是 12，其余项的和是 15，合计 27。'],
+   peak:['下标 1 处是 2，与左邻居相差 3，与右邻居相差 0，取较大的差 3。','最大值 7 出现在下标 4、5。取最早的位置，输出 4。'],
+   rise:['下标 1 处是 4，与左邻居相差 2，与右邻居相差 2，取较大的差 2。','取下标 5 到 6 的 1、2。从第二项起，每项都比前一项大，最长能取 2 项。'],
+   mean:['下标 1 处是 3，与左邻居相差 0，与右邻居相差 1，取较大的差 1。','总和是 17，平均值为 17/8。下标 2、3、4 处的数严格大于平均值，共 3 项。']
+  },
+  双步收费:{
+   sum:['前三格的费用是 2、6、2。逐格走要付 10，从 0 直接跳到 2 只付 2 + 2，所以第三项填 4。','把这 8 项相加，前 3 项的和是 14，其余项的和是 46，合计 60。'],
+   ind:['前三格的费用是 5、2、2。逐格走要付 9，从 0 直接跳到 2 只付 5 + 2，所以第三项填 7。','选下标 1、3、5，对应的数是 7、12、16。这些下标互不相邻，最大总和为 35。'],
+   balance:['前三格的费用是 2、4、6。逐格走要付 12，从 0 直接跳到 2 只付 2 + 6，所以第三项填 8。','从左到右试各个切口，差的绝对值依次是 73、61、45、25、5、21、45。在下标 4 后切开，两段的和为 36 和 41，最小差为 5。'],
+   unique:['前三格的费用是 3、3、2。逐格走要付 8，从 0 直接跳到 2 只付 3 + 2，所以第三项填 5。','取下标 0 到 5 的 3、6、5、11、8、10。这一段没有重复的数，最长能取 6 项。']
+  },
+  滚动中位数:{
+   sum:['前四项排序后是 2、2、3、6。取中间偏左的第二个数，得到 2。','把这 8 项相加，前 3 项的和是 6，其余项的和是 11，合计 17。'],
+   lis:['前四项排序后是 2、2、5、5。取中间偏左的第二个数，得到 2。','每个数的右边都没有比它更大的数，跳过中间项也无法上升，所以最长只能选 1 项。'],
+   rect:['前四项排序后是 2、4、4、6。取中间偏左的第二个数，得到 4。','选下标 2 到 7 的柱子，宽度为 6，最矮的柱子高 3。两者相乘，最大面积为 18。'],
+   dist:['前四项排序后是 2、3、3、6。取中间偏左的第二个数，得到 3。','让每一项只和左边的数配对，这样不会重复。下标 1 到 7 各自得到的距离总和为 0、0、0、0、0、0、0，合计 0。']
+  },
+  相同尾音:{
+   sum:['从下标 4 开始连续读到两个 a，再往右是 b，所以这一项为 2。','把这 8 项相加，前 3 项的和是 3，其余项的和是 6，合计 9。'],
+   peak:['开头三个字母都是 a。从下标 0、1、2 分别开始读，可以连续读到 3、2、1 个 a。','最大值 3 出现在下标 0。取最早的位置，输出 0。'],
+   jumps:['下标 4 和 5 都是 b，下标 6 是 c。所以从前一个 b 开始填 2，从后一个开始填 1。','相邻两项分别相差 0、0、0、1、1、0、0。这些差都是非负数，加起来得到 2。'],
+   mean:['每个字母和紧跟着它的字母都不同，没有任何一处能连续读到两个相同字母，所以每一项都是 1。','总和是 9，平均值为 9/9。所有项都等于平均值，所以输出 0。']
+  },
+  三字暗号:{
+   sum:['前三个字母正好是 abc，可以选一次。后面再没有 c，选法总数保持为 1。','把这 8 项相加，前 3 项的和是 1，其余项的和是 5，合计 6。'],
+   balance:['第一个 c 前面有三个 a 和两个 b，且 a 都在 b 前面，所以这个 c 可以组成 3 × 2 共 6 种选法。','从左到右试各个切口，差的绝对值依次是 34、34、34、34、34、22、10、2。在下标 7 后切开，两段的和为 18 和 16，最小差为 2。'],
+   pairs:['第一个 c 前面是 aba，只有最前面的 a 能与 b 配对，所以第四项为 1。','数值 0 出现 3 次，能配成 3 对。数值 1 出现 3 次，能配成 3 对。数值 6 出现 2 次，能配成 1 对。合计 7 对。'],
+   ind:['读到第二个 c 时，它前面的 cbaba 里，只有下标 2 的 a 和下标 3 的 b 能按顺序配对，所以第六项为 1。','选下标 5、8，对应的数是 1、5。这些下标互不相邻，最大总和为 6。']
+  },
+  双心折镜:{
+   sum:['下标 5 左边的缝夹在两个 a 之间，再往外还有一对 b，下一对 c 和 a 不同，所以填 2。','把这 8 项相加，前 3 项的和是 0，其余项的和是 2，合计 2。'],
+   rect:['下标 1 左边是两个 a，可以配 1 对。最左边已到头，不能继续。','选下标 1 到 2 的柱子，宽度为 2，最矮的柱子高 1。两者相乘，最大面积为 2。'],
+   lis:['下标 5 左边的缝向外依次配上两边的 b、c、a，共 3 对。','选下标 0、5，对应的数是 0、3。这些数按原顺序严格递增，最长能选 2 项。'],
+   dist:['每条缝两侧紧挨着的字母都不同，第一对就无法配上。开头也没有左侧字母，所以全部填 0。','让每一项只和左边的数配对，这样不会重复。下标 1 到 8 各自得到的距离总和为 0、0、0、0、0、0、0、0，合计 0。']
+  },
+  同伴清单:{
+   sum:['2 出现在下标 0、2、4。这 3 个位置中去掉自己，每处还有 2 个同伴。','把这 8 项相加，前 3 项的和是 5，其余项的和是 3，合计 8。'],
+   peak:['5 出现在下标 0、3。这 2 个位置中去掉自己，每处还有 1 个同伴。','最大值 2 出现在下标 1、2、6。取最早的位置，输出 1。'],
+   record:['2 出现在下标 0、4、6。这 3 个位置中去掉自己，每处还有 2 个同伴。','下标 0 处创下新纪录，对应的数为 2。相等不重复计算，共 1 次。'],
+   odd:['3 出现在下标 0、1、4、6。这 4 个位置中去掉自己，每处还有 3 个同伴。','取下标 2 到 4 的 1、0、3。相邻两项都是一奇一偶，最长能取 3 项。']
+  },
+  异或归零:{
+   sum:['固定下标 6 为终点，按长度从短到长，异或结果依次为 4、2、0、3、1、7、5。结果为 0 的段长为 3，共 1 段。','把这 8 项相加，前 3 项的和是 0，其余项的和是 2，合计 2。'],
+   pairs:['固定下标 2 为终点，按长度从短到长，异或结果依次为 2、0、5。结果为 0 的段长为 2，共 1 段。','数值 0 出现 5 次，能配成 10 对。数值 1 出现 2 次，能配成 1 对。合计 11 对。'],
+   ind:['固定下标 2 为终点，按长度从短到长，异或结果依次为 6、2、0。结果为 0 的段长为 3，共 1 段。','选下标 2、4，对应的数是 1、1。这些下标互不相邻，最大总和为 2。'],
+   balance:['固定下标 1 为终点，按长度从短到长，异或结果依次为 3、0。结果为 0 的段长为 2，共 1 段。','从左到右试各个切口，差的绝对值依次是 2、0、0、0、0、0、0。在下标 1 后切开，两段的和为 1 和 1，最小差为 0。']
+  },
+  等值引力:{
+   sum:['2 出现在下标 0、2、4。从下标 0 到另外各处的距离之和为 2 + 4，共 6。','把这 8 项相加，前 3 项的和是 14，其余项的和是 10，合计 24。'],
+   lis:['5 出现在下标 0、3。从下标 0 到另外各处的距离之和为 3，共 3。','选下标 0、1、6，对应的数是 3、6、9。这些数按原顺序严格递增，最长能选 3 项。'],
+   rect:['2 出现在下标 0、4、6。从下标 0 到另外各处的距离之和为 4 + 6，共 10。','选下标 0 到 1 的柱子，宽度为 2，最矮的柱子高 8。两者相乘，最大面积为 16。'],
+   dist:['3 出现在下标 0、1、4、6。从下标 0 到另外各处的距离之和为 1 + 4 + 6，共 11。','让每一项只和左边的数配对，这样不会重复。下标 1 到 7 各自得到的距离总和为 2、14、23、17、23、43、48，合计 170。']
+  },
+  树上路牌:{
+   sum:['节点 2 沿着 1 再到 0，两步后到根，所以填 0。这棵树最多只有两层子节点，所以所有位置都填 0。','把这 7 项相加，前 3 项的和是 0，其余项的和是 0，合计 0。'],
+   jumps:['从 6 往上先到 5，再到 2，所以节点 6 填 2。','相邻两项分别相差 0、0、0、0、0、2、0。这些差都是非负数，加起来得到 2。'],
+   rise:['从 5 往上依次到 4、2，从 6 往上依次到 3、2，两处都填 2。','取下标 4 到 5 的 0、2。从第二项起，每项都比前一项大，最长能取 2 项。'],
+   odd:['从节点 7 往上先到 6，再到 3，所以节点 7 填 3。','取下标 6 到 7 的 0、3。相邻两项都是一奇一偶，最长能取 2 项。']
+  },
+  同层信标:{
+   sum:['节点 2、3、5、6 都在距根 2 步的那层。去掉自身后，每个节点还有 3 个同层伙伴。','把这 7 项相加，前 3 项的和是 4，其余项的和是 10，合计 14。'],
+   pairs:['节点 1、2、3 都在根的下一层，所以每个节点有 2 个同层伙伴。','数值 2 出现 3 次，能配成 3 对。数值 1 出现 4 次，能配成 6 对。合计 9 对。'],
+   unique:['节点 5、6 虽然父节点不同，但到根都是 3 步，所以各有 1 个同层伙伴。','取下标 0 到 1 的 0、1。这一段没有重复的数，最长能取 2 项。'],
+   balance:['节点 2、4、5、6 到根都是 2 步，每个节点除去自己还剩 3 个同层伙伴。','从左到右试各个切口，差的绝对值依次是 14、12、6、4、2、8、14。在下标 4 后切开，两段的和为 8 和 6，最小差为 2。']
+  },
+  树冠索道:{
+   sum:['路径 2 → 1 → 0 → 4 → 5 连起两侧最远的叶子，经过 4 条边。','把这 7 项相加，前 3 项的和是 6，其余项的和是 2，合计 8。'],
+   dist:['从节点 1 到 6 经过 0、2、5，一共 4 步，是整棵树的最长距离。','让每一项只和左边的数配对，这样不会重复。下标 1 到 7 各自得到的距离总和为 4、4、7、7、9、9、9，合计 49。'],
+   rect:['路径 6 → 3 → 2 → 4 → 5 长 4 步，虽然没有经过根，仍是整棵树的最长路径。','选下标 0 的柱子，宽度为 1，最矮的柱子高 4。两者相乘，最大面积为 4。'],
+   pairs:['从 2 走到 7 要经过 1、0、3、6，连起根两侧最深的节点，共走 5 步。','数值 2 出现 2 次，能配成 1 对。数值 0 出现 4 次，能配成 6 对。合计 7 对。']
+  },
+  双灯开关:{
+   sum:['24 的二进制是 11000，里面有 2 个 1，因此第一项填 2。','把这 8 项相加，前 3 项的和是 5，其余项的和是 8，合计 13。'],
+   peak:['60 的二进制是 111100，里面有 4 个 1，因此第一项填 4。','最大值 4 出现在下标 0。取最早的位置，输出 0。'],
+   odd:['24 的二进制是 11000，里面有 2 个 1，因此第一项填 2。','取下标 2 到 4 的 2、1、2。相邻两项都是一奇一偶，最长能取 3 项。'],
+   jumps:['36 的二进制是 100100，里面有 2 个 1，因此第一项填 2。','相邻两项分别相差 0、1、1、0、1、1、1。这些差都是非负数，加起来得到 5。']
+  },
+  最少翻灯:{
+   sum:['下标 7 是第一盏亮灯。只看到这里时，前面全灭，单独翻转这盏就够了，因此这里填 1。','把这 8 项相加，前 3 项的和是 0，其余项的和是 1，合计 1。'],
+   balance:['下标 4 是第一盏亮灯。只看到这里时，前面全灭，单独翻转这盏就够了，因此这里填 1。','从左到右试各个切口，差的绝对值依次是 5、5、5、5、3、1。在下标 5 后切开，两段的和为 3 和 2，最小差为 1。'],
+   pairs:['所有输入都是偶数，灯本来就全灭。无论取到哪个位置都不必翻转。','数值 0 出现 8 次，能配成 28 对。合计 28 对。'],
+   ind:['下标 4 是第一盏亮灯。只看到这里时，前面全灭，单独翻转这盏就够了，因此这里填 1。','选下标 5、7，对应的数是 2、3。这些下标互不相邻，最大总和为 5。']
+  },
+  公因数轨迹:{
+   sum:['以下标 2 结尾，从单独的 8 开始向左扩展，三段的最大公约数分别是 8、4、4。去重后有 2 种。','把这 8 项相加，前 3 项的和是 5，其余项的和是 10，合计 15。'],
+   pairs:['以下标 2 结尾，从单独的 8 开始向左扩展，三段的最大公约数分别是 8、4、4。去重后有 2 种。','数值 1 出现 2 次，能配成 1 对。数值 2 出现 5 次，能配成 10 对。合计 11 对。'],
+   dist:['以下标 2 结尾，从单独的 24 开始向左扩展，三段的最大公约数分别是 24、24、24。去重后有 1 种。','让每一项只和左边的数配对，这样不会重复。下标 1 到 7 各自得到的距离总和为 0、0、0、4、4、2、5，合计 15。'],
+   rect:['以下标 2 结尾，从单独的 8 开始向左扩展，三段的最大公约数分别是 8、2、2。去重后有 2 种。','选下标 2 到 6 的柱子，宽度为 5，最矮的柱子高 2。两者相乘，最大面积为 10。']
+  },
+  逆序检票:{
+   sum:['最后三项是 6、4、1，其中最大的是 6。减去这三项的第一项 6，得到 0。','把这 8 项相加，前 3 项的和是 8，其余项的和是 7，合计 15。'],
+   peak:['最后三项是 1、8、2，其中最大的是 8。减去这三项的第一项 1，得到 7。','最大值 7 出现在下标 4。取最早的位置，输出 4。'],
+   jumps:['最后三项是 3、2、4，其中最大的是 4。减去这三项的第一项 3，得到 1。','相邻两项分别相差 2、2、0、2、1、1、2。这些差都是非负数，加起来得到 10。'],
+   odd:['最后三项是 2、3、1，其中最大的是 3。减去这三项的第一项 2，得到 1。','取下标 4 到 6 的 0、1、0。相邻两项都是一奇一偶，最长能取 3 项。']
+  },
+  错峰采矿:{
+   sum:['前三处收益为 2、6、2。选中间一处能得 6，选两端能得 4，最好是 6。','把这 8 项相加，前 3 项的和是 14，其余项的和是 64，合计 78。'],
+   ind:['前三处收益为 5、2、2。选中间一处能得 2，选两端能得 7，最好是 7。','选下标 0、2、4、6，对应的数是 5、7、10、18。这些下标互不相邻，最大总和为 40。'],
+   pairs:['前三处收益为 2、4、6。选中间一处能得 4，选两端能得 8，最好是 8。','数值 8 出现 2 次，能配成 1 对。合计 1 对。'],
+   balance:['前三处收益为 3、3、2。选中间一处能得 3，选两端能得 5，最好是 5。','从左到右试各个切口，差的绝对值依次是 58、52、42、24、6、16、40。在下标 4 后切开，两段的和为 29 和 35，最小差为 6。']
+  },
+  谷底总值:{
+   sum:['前三项是 2、6、2。以下标 2 为终点，长度为 1、2、3 的三段中，最小值依次为 2、2、2，相加得到 6。','把这 8 项相加，前 3 项的和是 16，其余项的和是 61，合计 77。'],
+   lis:['前三项是 5、2、2。以下标 2 为终点，长度为 1、2、3 的三段中，最小值依次为 2、2、2，相加得到 6。','选下标 0、2、3、5，对应的数是 5、6、11、13。这些数按原顺序严格递增，最长能选 4 项。'],
+   rect:['前三项是 2、4、6。以下标 2 为终点，长度为 1、2、3 的三段中，最小值依次为 6、4、2，相加得到 12。','选下标 2 到 7 的柱子，宽度为 6，最矮的柱子高 10。两者相乘，最大面积为 60。'],
+   dist:['前三项是 3、3、2。以下标 2 为终点，长度为 1、2、3 的三段中，最小值依次为 2、2、2，相加得到 6。','让每一项只和左边的数配对，这样不会重复。下标 1 到 7 各自得到的距离总和为 3、3、21、21、21、39、28，合计 136。']
+  }
+ };
+ function explanation(p){
   if(!p.topic||p.key==='all')return examples[p.name];
-  const v=p.topic.solve(p.example),scores='`v = ['+v.join(', ')+']`';
-  const target={
-   sum:'相加得到',peak:'最高分首次出现的下标为',rise:'最长连续递增段的长度为',
-   jumps:'将相邻差的绝对值相加得到',record:'刷新最高分的次数为',odd:'最长奇偶交替段的长度为',
-   mean:'超过平均分的位置数为',gain:'最多获利',pairs:'同分下标对的数量为',
-   ind:'选择互不相邻的位置，最大和为',balance:'最佳切分的两段总分差为',
-   unique:'最长无重复连续段的长度为',lis:'最长严格递增子序列的长度为',
-   dist:'所有下标对的绝对差之和为',rect:'最大矩形面积为'
-  };
-  return '先得到 '+scores+'。'+target[p.key]+' `'+output+'`。'
+  const [first,second]=worked[p.topic.name][p.key];
+  const values=p.topic.solve(p.example).join('、');
+  return '**第一步**　'+first+'按顺序得到数组 `v`，各项是 '+values+'。\n\n**第二步**　'+second
  }
  function markdown(p,ex){
-  const explain=explanation(p,ex.output);
+  const explain=explanation(p);
   const sample=['**输入**','', '```text',ex.input.trimEnd(),'```','',
-   '**输出**','', '```text',ex.output,'```','', '**解释**　'+explain].join('\n');
+   '**输出**','', '```text',ex.output,'```','', '**解释**','',explain].join('\n');
   return [
    notation(p.desc),
    '**输入格式**　'+notation(p.input),
    '**输出格式**　'+notation(p.output),
    '### 示例 1',
-   sample.split('\n').map(line=>'> '+line).join('\n'),
+   sample.split('\n').map(line=>line?'> '+line:'>').join('\n'),
    '### 约束条件',
    p.constraints.map(c=>'- `'+c+'`').join('\n')
   ].join('\n\n')
