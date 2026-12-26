@@ -110,9 +110,8 @@ const url=require('node:url').pathToFileURL(require('node:path').resolve(__dirna
    if(mask===15)assert.equal(await read('run.score'),2050);
    await hit('quit')
   }
-  console.log('PASS all 15 routes and all 306 skill payloads');
+  console.log('PASS all 15 routes and all 360 skill payloads');
   assert.deepEqual(errors,[]);
   console.log('PASS module selection, mixed banks, real Python/C++ judging, skills, isolated drafts, pause, timeout');
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
-

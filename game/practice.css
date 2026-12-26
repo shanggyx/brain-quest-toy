@@ -243,4 +243,31 @@ dialog:has(#plan-form),dialog:has(#records){width:min(94vw,630px);padding:18px 2
  .power-text small{grid-column:1/-1;grid-row:2;text-align:left}
  .home .launch button{font-size:clamp(14px,4vw,18px)}
 }
+.ql{overflow-wrap:anywhere}
+.ql .oj-line{flex-wrap:wrap;gap:8px}
+.ql #ql-line{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 Consolas,monospace;padding:12px 14px;margin:8px 0;background:#192b46;color:#b3ffde;border-radius:8px}
+.ql #explain{height:auto;white-space:normal;overflow-wrap:anywhere}
+.ql #ql-vars{font:14px/1.5 Consolas,monospace;color:#203553}
+.ql-var{display:flex;align-items:flex-start;gap:6px;padding:5px 0;border-bottom:1px dashed #bac8d9}
+.ql-var>b{min-width:46px;width:15%;padding-top:3px;color:#315593}
+.ql-row{display:flex;flex-wrap:wrap;gap:3px;min-width:0}
+.ql-matrix{display:grid;gap:3px;max-width:82%;overflow:auto}
+.ql-matrix .ql-row{flex-wrap:nowrap}
+.ql-var span{display:inline-block;min-width:24px;border:1px solid #b6c8de;background:#eef4ff;border-radius:5px;text-align:center;padding:2px 5px}
+.ql-var span.diff{background:#ffe68a;border-color:#e8ac27;animation:q-pop .24s ease-out}
+@keyframes q-pop{from{transform:translateY(-3px)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.ql-var span.diff{animation:none}}
 
+.ql-scalars,.ql-tape,.ql-map>div{display:flex;gap:4px;flex-wrap:wrap}
+.ql-scalars{gap:5px 14px;margin-bottom:6px}
+.ql-scalars .diff{background:#ffe68a;border-radius:4px;padding:1px 4px}
+.ql-caption{font-weight:700;font-size:13px;color:#365379;margin:10px 0 6px}
+.ql-tree{display:block;width:100%;max-width:320px;max-height:230px;margin:auto}
+.ql-map{display:grid;justify-content:center;gap:4px;overflow:auto}
+.ql-map>div{flex-wrap:nowrap}
+.ql-tape{justify-content:center}
+.ql-tape>div,.ql-map span{box-sizing:border-box;min-width:28px;text-align:center;font:bold 15px/1.25 Consolas,monospace;border:1px solid #a0b5d5;border-radius:6px;padding:6px;background:white;color:#183463}
+.ql-tape .range{background:#ccf7e2}
+.ql-tape .cursor,.ql-map .cursor{background:#ffdf73;outline:2px solid #244c86;outline-offset:-2px}
+.ql-tape small{display:block;color:#4d6287;font-weight:400;margin-top:3px;font-size:11px}
+.ql #explain{min-height:0;margin:5px 0}

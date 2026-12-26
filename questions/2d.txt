@@ -1,0 +1,169 @@
+CF545C 林场采伐 贪心 aD,b 1,3,7,8/2,2,2,1 nlogn 1650
+树的位置为 a，高度为 b。每棵可站立或向左、右倒下覆盖等长线段。树与树不能接触，包括端点。最多砍几棵？|从左往右优先向左倒。|排序后记录已占用的最右点。左侧放不下才试右侧，并给下一棵树留出位置。|第一棵左倒，第二棵右倒至 5，第三棵只能站立，最后右倒，共 3 棵。
+trees=sorted(zip(a,b))+[(10**9,0)]
+end=-10**9
+ans=0
+for i,(x,h) in enumerate(trees[:-1]):
+ if x-h>end:end=x;ans+=1
+ elif x+h<trees[i+1][0]:end=x+h;ans+=1
+ else:end=x
+=ans
+>vector<pair<int,int>>v;for(int i=0;i<n;i++)v.emplace_back(a[i],b[i]);sort(v.begin(),v.end());v.emplace_back(1e9,0);int end=-1e9,ans=0;for(int i=0;i<n;i++){auto [x,h]=v[i];if(x-h>end)end=x,ans++;else if(x+h<v[i+1].first)end=x+h,ans++;else end=x;}=ans
+
+CF1703D 双词拼接 集合 s01_ 0_1_01_010_110 n² 1600
+下划线分隔词表，空词忽略。每个词能否拼成两个表中非空词的连接？允许同一个词用两次。逐词输出 1 或 0，没词输出 EMPTY。|只枚举目标内部的切口。|把词放入集合。依次检查左右两片是否都出现过。|01 可拆为 0 和 1，010 可拆为 01 和 0，110 不行，输出 0 0 1 1 0。
+words=s.replace('_',' ').split()
+v=set(words)
+if not words:print('EMPTY')
+for w in words:
+ ok=any(w[:j] in v and w[j:] in v for j in range(1,len(w)))
+ print(int(ok),end=' ')
+>replace(s.begin(),s.end(),'_',' ');istringstream in(s);string w;vector<string>words;while(in>>w)words.push_back(w);unordered_set<string>v(words.begin(),words.end());if(words.empty())cout<<"EMPTY";for(auto &x:words){bool ok=false;for(int j=1;j<x.size();j++)if(v.count(x.substr(0,j))&&v.count(x.substr(j)))ok=true;cout<<ok<<" ";}
+
+CF474D 花束拼法 递推 k1:10,x1:1000,y1:1000 2/2/4 max(x,y) 1600
+可以依次接上单朵红花或连续 k 朵白花。总长度在 x 与 y 之间含两端，顺序不限边界大小。共有多少种色串？对 1000000007 取余。|按最后一块的颜色分类。|以红结尾就去掉一朵，以白结尾去掉 k 朵。长度零有一种空方案。|长度 2、3、4 分别有 2、3、5 种，合计 10。
+mod=1000000007
+d=[1]
+for i in range(1,max(x,y)+1):d.append((d[-1]+(d[i-k] if i>=k else 0))%mod)
+=sum(d[min(x,y):])%mod
+>ll mod=1000000007,ans=0;vector<ll>d{1};for(int i=1;i<=max(x,y);i++){d.push_back((d.back()+(i>=k?d[i-k]:0))%mod);if(i>=min(x,y))ans+=d.back();}=ans%mod
+
+CF550C 八的倍数 数位 sDigits#100 1234 n³ 1600
+从 s 中按顺序保留一至三位组成 8 的倍数，允许前导零。输出能组成的最小数，无解输出 −1。|无须真的删除字符。|枚举长度和递增下标。用余数筛选并不断取最小值。|可取 24，单个数字都不行，最小为 24。
+from itertools import combinations
+ans=1000
+for k in range(1,4):
+ for digits in combinations(s,k):
+  x=int(''.join(digits))
+  if x%8==0:ans=min(ans,x)
+=ans if ans<1000 else -1
+>int ans=1000;auto test=[&](int x){if(x%8==0)ans=min(ans,x);};for(int i=0;i<s.size();i++){int x=s[i]-48;test(x);for(int j=i+1;j<s.size();j++){int y=x*10+s[j]-48;test(y);for(int k=j+1;k<s.size();k++)test(y*10+s[k]-48);}}=ans<1000?ans:-1
+
+ABC222D 上下界序列 动态规划 a1:40,b1:40 1,1,2/2,3,3 nV 1800
+构造非递减整数序列，每项在对应的 a[i] 与 b[i] 之间，含两端且端点可逆。输出不同序列数对 998244353 的余数。|末项取某值时，前一项至多等于它。|逐行累加前一行方案数。只在当前允许的范围内保留累计值。|首位取 1 时后两位有 5 种，取 2 时有 3 种，共 8 种。
+dp=[1]+[0]*40
+for x,y in zip(a,b):
+ l,r=sorted((x,y))
+ total=0
+ for j in range(41):
+  total=(total+dp[j])%998244353
+  dp[j]=total if l<=j<=r else 0
+=sum(dp)%998244353
+>ll d[41]={1};for(int i=0;i<n;i++){ll t=0;for(int j=0;j<=40;j++){t=(t+d[j])%998244353;d[j]=min(a[i],b[i])<=j&&j<=max(a[i],b[i])?t:0;}}=accumulate(d,d+41,0LL)%998244353
+
+CF478D 双色积木 背包 x1:200,y1:200 4/3 x√(x+y) 1800
+有 x 块红积木和 y 块蓝积木。第 i 层用 i 块同色积木，从第 1 层开始连续搭。最高塔有几种配色方案？|总数决定高度。|把每层看成可选为红色的一件物品。按红色用量倒序累加，最后检查蓝色够不够。|最高三层共 6 块，红色可用 3 或 4 块，方案为第 3 层、第 1 和 2 层、第 1 和 3 层，共 3 种。
+d=[1]+[0]*x
+total=0
+h=1
+while total+h<=x+y:
+ for i in range(x,h-1,-1):d[i]+=d[i-h]
+ total+=h;h+=1
+=sum(d[max(0,total-y):])
+>vector<ll>d(x+1);d[0]=1;int t=0;for(int h=1;t+h<=x+y;h++){for(int i=x;i>=h;i--)d[i]+=d[i-h];t+=h;}=accumulate(d.begin()+max(0LL,t-y),d.end(),0LL)
+
+ABC312C 市场清算 二分 a,b 3,5,8/7,5,4 nlogV 1600
+每个卖家报价 a[i]，市价不低于它就愿卖。每个买家上限 b[i]，市价不超过它就愿买。求愿卖人数不少于愿买人数的最低非负整数市价。|价格越高愿意卖的人越多。|用二分寻找首次满足条件的价格。检查时分别计数，等于报价也参与。|价格 4 时一卖三买，价格 5 时两卖两买，最低 5。
+l,r=-1,101
+while r-l>1:
+ mid=(l+r)//2
+ sell=sum(x<=mid for x in a)
+ buy=sum(x>=mid for x in b)
+ if sell>=buy:r=mid
+ else:l=mid
+=r
+>int l=-1,r=101;while(r-l>1){int m=(l+r)/2,c=0;for(int x:a)c+=x<=m;for(int x:b)c-=x>=m;if(c>=0)r=m;else l=m;}=r
+
+CF371C 汉堡工坊 二分 sBSC,x0:100,y0:100,z0:100,k1:10000 BBS/3/1/0/6 n+logk 1700
+配方 s 每个字母代表一份材料。B、S、C 分别库存 x、y、z，补一份分别花 2、3、5 元。预算 k 最多做多少份？|能做某个数量也能做更少。|统计每份各材料用量。二分数量，只给缺少的部分计价。|两份需 4 个 B 和 2 个 S，补货花 5，三份超预算，最多 2。
+need=[s.count(c) for c in 'BSC']
+l,r=0,x+y+z+k+1
+while r-l>1:
+ mid=(l+r)//2
+ cost=sum(max(0,v*mid-a)*p for v,a,p in zip(need,[x,y,z],[2,3,5]))
+ if cost<=k:l=mid
+ else:r=mid
+=l
+>ll a=count(s.begin(),s.end(),'B'),b=count(s.begin(),s.end(),'S'),c=s.size()-a-b,l=0,r=x+y+z+k+1;while(r-l>1){ll m=(l+r)/2,t=max(0LL,m*a-x)*2+max(0LL,m*b-y)*3+max(0LL,m*c-z)*5;if(t<=k)l=m;else r=m;}=l
+
+CF466C 三等分 前缀和 a-5:5 1,2,3,0,3 n 1650
+把数组切成三个非空连续段，三段和相同。不同切法有多少种？|确定第二刀时数已有的第一刀。|前缀达到总和的三分之二时累加此前候选数。再更新第一刀计数，避免两刀重合。|第一刀在 2 后，第二刀可以在 3 后或 0 后，共 2 种。
+total=sum(a)
+p=cnt=ans=0
+for x in a[:-1]:
+ p+=x
+ if p*3==total*2:ans+=cnt
+ if p*3==total:cnt+=1
+=ans
+>int t=accumulate(a.begin(),a.end(),0),p=0,c=0,ans=0;for(int i=0;i<n-1;i++){p+=a[i];if(p*3==2*t)ans+=c;if(p*3==t)c++;}=ans
+
+CF1520D 等距数对 哈希 a 1,2,4,4,5 n 1600
+统计下标 i 小于 j 且后一个数减前一个数恰好等于下标差的数对。|移项后左右各只含一个下标。|把值减下标作为键。每出现一次，之前同键的所有位置都能与它配对。|第 1、2、4、5 项的值与编号相等，互配得到 6 对。
+cnt={}
+ans=0
+for i,x in enumerate(a):
+ key=x-i
+ ans+=cnt.get(key,0)
+ cnt[key]=cnt.get(key,0)+1
+=ans
+>unordered_map<int,int>v;int ans=0;for(int i=0;i<n;i++)ans+=v[a[i]-i]++;=ans
+
+CF1352E 特殊元素 前缀和 a 1,2,3,3,5 n² 1600
+若某项的值等于数组里某段长度至少为 2 的连续和，就称该项特殊。统计特殊位置数，可以重复计同值。|先建可行和值表。|枚举每段左端并向右累加。最后逐项查询所得集合。|1 加 2 得 3，2 加 3 得 5，两处 3 和一处 5 均满足，共 3 项。
+seen=set()
+for i in range(n):
+ v=a[i]
+ for j in range(i+1,n):
+  v+=a[j]
+  if v>100:break
+  seen.add(v)
+=sum(x in seen for x in a)
+>bool seen[101]={};for(int i=0;i<n;i++){int t=a[i];for(int j=i+1;j<n;j++){t+=a[j];if(t>100)break;seen[t]=true;}}int ans=0;for(int x:a)ans+=seen[x];=ans
+
+CF1472D 奇偶选牌 博弈 a 2,5,8,3 nlogn 1600
+两人轮流取一张直到取完。先手拿到偶数才得牌面分，后手拿到奇数才得牌面分。双方都最大化自己的净胜分，输出先手分减后手分。|取走对方的高分牌也有价值。|按从大到小取牌。拿走最大牌能得分或阻止对方得到它，换取较小牌不会更优。|依次取 8、5、3、2，只有前两张计分，分差 3。
+ans=0
+for i,x in enumerate(sorted(a,reverse=True)):
+ if i%2==x%2:ans+=x if i%2==0 else -x
+=ans
+>sort(a.rbegin(),a.rend());int ans=0;for(int i=0;i<n;i++)if(i%2==a[i]%2)ans+=i%2?-a[i]:a[i];=ans
+
+CF1538C 范围配对 二分 a-50:50,x-70:70,y-70:70 1,3,5,7/5/9 nlogn 1650
+有多少对不同下标的数，相加落在 x 与 y 之间含两端？边界顺序不限，每对只算一次。|固定较小的数。|排序后在它右侧二分找另一个数的范围。用上下界位置差得出数量。|1 加 5、1 加 7、3 加 5 都在范围内，共 3 对。
+from bisect import bisect_left,bisect_right
+a.sort()
+l,r=sorted([x,y])
+ans=0
+for i,v in enumerate(a):ans+=bisect_right(a,r-v,i+1)-bisect_left(a,l-v,i+1)
+=ans
+>sort(a.begin(),a.end());if(x>y)swap(x,y);int ans=0;for(int i=0;i<n;i++){auto b=a.begin()+i+1;ans+=upper_bound(b,a.end(),y-a[i])-lower_bound(b,a.end(),x-a[i]);}=ans
+
+CF1899C 交替能量 线性DP a-30:30 -5,2,3,6,4 n 1600
+选一段非空连续数组，要求相邻元素奇偶不同。输出最大段和。|决定要不要接在上一项后面。|奇偶相同必须重新开始。不同也只接上正收益。|2、3、6 相邻奇偶交替，总和 11，不能再接 4。
+best=cur=a[0]
+for i in range(1,n):
+ cur=a[i]+(max(cur,0) if (a[i]-a[i-1])%2 else 0)
+ best=max(best,cur)
+=best
+>ll ans=a[0],v=ans;for(int i=1;i<n;i++){v=a[i]+((a[i]-a[i-1])%2?max(v,0LL):0);ans=max(ans,v);}=ans
+
+P1002 骑士禁区 动态规划 x1:18,y1:18,u0:18,v0:18 2/2/0/2 xy 1600
+从坐标原点走到 (x,y)，每步只能让一个坐标加一。骑士位于 (u,v)，本格和两坐标绝对差分别为 1 与 2 或 2 与 1 的格子都禁入。输出路线数。|先标出骑士能到的位置。|跳过禁格。其他格子从左和下方累计方案。|骑士攻击 (1,0) 和 (2,1)，且占据 (0,2)，只能经 (0,1)、(1,1)、(1,2) 到达，有 1 条。
+dp=[[0]*(y+1) for _ in range(x+1)]
+for i in range(x+1):
+ for j in range(y+1):
+  if (i-u)**2+(j-v)**2 in (0,5):continue
+  dp[i][j]=int(i+j==0)+(dp[i-1][j] if i else 0)+(dp[i][j-1] if j else 0)
+=dp[x][y]
+>ll d[20][20]={};for(int i=0;i<=x;i++)for(int j=0;j<=y;j++){int r=(i-u)*(i-u)+(j-v)*(j-v);if(r&&r!=5)d[i][j]=(!i&&!j)+(i?d[i-1][j]:0)+(j?d[i][j-1]:0);}=d[x][y]
+
+CF1526C1 探险补给 堆 a-20:20 4,-4,1,-3,1,-3 nlogn 1750
+初始体力 0，按顺序选择喝或跳过，喝后体力加上对应数。任何时刻不能为负。最多喝几瓶？|体力不足时撤回最亏的一瓶。|暂时全选并压入小根堆。体力为负就移除最小项，保住相同瓶数下最大的体力。|跳过 −4 后其余五瓶均能喝完，全喝会为负，答案 5。
+import heapq
+q=[]
+hp=0
+for x in a:
+ heapq.heappush(q,x);hp+=x
+ if hp<0:hp-=heapq.heappop(q)
+=len(q)
+>priority_queue<int,vector<int>,greater<int>>q;int hp=0;for(int x:a){q.push(x);hp+=x;if(hp<0)hp-=q.top(),q.pop();}=q.size()

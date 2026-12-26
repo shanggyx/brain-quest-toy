@@ -1,0 +1,145 @@
+P1428 回望鱼群 枚举 a 3,1,4,2 n² 950
+小鱼排成一行，体长记在 a 中。依次输出每条鱼前方有多少条比自己短，队首在左。|一样长的不算。|依次固定一条鱼。检查它左边的每个位置，把严格更小的计入。|4 前面两条都短，2 前面只有 1 更短，得到 0 0 2 1。
+for i in range(n):print(sum(x<a[i] for x in a[:i]),end=' ')
+>for(int i=0;i<n;i++)cout<<count_if(a.begin(),a.begin()+i,[&](ll x){return x<a[i];})<<" ";
+
+P1423 逐渐减速 模拟 x1:99 5 天数 900
+第一天游 2 千米，以后每天游前一天的 98%。总路程第一次达到 x 千米需要几天？|每天结束再更新速度。|保留当天的距离和累计路程。累计值第一次达标就停下。|前两天共 3.96 千米，第三天游完超过 5。
+d=2.0
+total=days=0
+while total<x:
+ total+=d
+ d*=0.98
+ days+=1
+=days
+>double d=2,total=0;int days=0;while(total<x){total+=d;d*=0.98;days++;}=days
+
+P1046 摘果凳 计数 x1:100,a1:150 80/60,110,120 n 800
+伸手能摸到 x 厘米高，站上凳子再高 30 厘米。数组给出果实高度，能摘几个？|刚好碰到也算。|先加上凳子的高度。逐个检查果实是否在范围内。|可以摸到 110 厘米，前两个都能摘。
+ans=0
+for h in a:
+ if h<=x+30:ans+=1
+=ans
+>int ans=0;for(int h:a)if(h<=x+30)ans++;=ans
+
+P1047 路边树苗 覆盖 x1:100,a0:100,b0:100 8/1,3/4,5 nx 1050
+从 0 到 x 的每个整数点有一棵树。每对 a[i] 和 b[i] 指定要移走的区间，两端也移走，顺序不限。还剩几棵？|重叠位置只能移走一次。|用一排标记表示树是否还在。清空所有施工区后数剩下的标记。|移走 1 到 5，剩下 0、6、7、8。
+alive=[1]*(x+1)
+for l,r in zip(a,b):
+ for j in range(min(l,r),min(x,max(l,r))+1):alive[j]=0
+=sum(alive)
+>vector<int>v(x+1,1);for(int i=0;i<n;i++)for(int j=min(a[i],b[i]);j<=min(x,max(a[i],b[i]));j++)v[j]=0;=accumulate(v.begin(),v.end(),0)
+
+ABC270C 两站连线 祖先 aT 0,0,0,1,2,3 n 950
+节点从 0 编号，0 是根，其他节点 i 连接父节点 a[i]。输出从编号最大节点到根的简单路径，含两端。|每次向父节点走。|从末节点反复查父节点。到达 0 时立刻停止。|5 的父亲是 3，再经 1 到 0，得到 5 3 1 0。
+x=n-1
+path=[x]
+while x:x=a[x];path.append(x)
+=*path
+>int x=n-1;while(x){cout<<x<<" ";x=a[x];}cout<<0;
+
+ABC283C 双零按键 贪心 sDigits 10000300 n 1000
+键盘有十个数字键和一个双零键，每次追加键上的内容。最少几次输入 s？|一串零从左往右配对。|能用双零就用，否则按一位。连续零内这样能取到最多不重叠的对。|按 1、00、00、3、00，共 5 次。
+i=ans=0
+while i<len(s):
+ i+=2 if s[i:i+2]=='00' else 1
+ ans+=1
+=ans
+>int ans=0;for(int i=0;i<s.size();ans++)i+=s.substr(i,2)=="00"?2:1;=ans
+
+P1567 升温日记 连续段 a-10:40 3,5,5,6,9 n 950
+每天测一次气温。最长连续升温段包含几天？段内每天都要比前一天热，第一天也计入。|相等时重新开始。|每遇到一次升温就延长当前段。否则从今天重新计数。|第二个 5 到 9 形成 3 天的连续段。
+cur=best=1
+for i in range(1,n):
+ cur=cur+1 if a[i]>a[i-1] else 1
+ best=max(best,cur)
+=best
+>int cur=1,best=1;for(int i=1;i<n;i++){cur=a[i]>a[i-1]?cur+1:1;best=max(best,cur);}=best
+
+P1179 门牌印刷 数位 x1:10000,k0:9 22/2 xlogx 950
+从 1 到 x 印制门牌，数字 k 一共印几次？不补前导零。|同一块门牌可能贡献多次。|逐一把门牌写成十进制字符串。累加目标字符出现次数。|2 和 12 各一次，20、21 各一次，22 两次，共 6 次。
+ans=0
+for i in range(1,x+1):ans+=str(i).count(str(k))
+=ans
+>int ans=0;for(int i=1;i<=x;i++)for(char c:to_string(i))ans+=c-'0'==k;=ans
+
+P1085 忙碌日历 枚举 a1:10,b1:10 4,6,7/3,5,4 n 850
+每天的上课和训练小时数分别在 a 和 b 里。只考虑合计超过 8 小时的日子，输出最忙的一天，从 1 编号，并列选最早。没有就输出 0。|超过当前纪录才更换。|初始纪录设为 8。按天相加并保存首次破纪录的日期。|第二、三天都是 11 小时，选第 2 天。
+best=8
+day=0
+for i in range(n):
+ if a[i]+b[i]>best:best=a[i]+b[i];day=i+1
+=day
+>int best=8,day=0;for(int i=0;i<n;i++)if(a[i]+b[i]>best)best=a[i]+b[i],day=i+1;=day
+
+P1909 整包采购 枚举 x1:1000,a,b 9/4,5/7,10 n 950
+至少买 x 支笔，只能选一种包装。第 i 种每包 a[i] 支，售价 b[i] 元。最少花多少钱？|各自算够用的最少包数。|对每种包装把需求量除以容量并向上取整。乘单价后取最低费用。|小包要 3 包共 21 元，大包 2 包只需 20 元。
+best=10**9
+for size,price in zip(a,b):best=min(best,(x+size-1)//size*price)
+=best
+>ll best=1e9;for(int i=0;i<n;i++)best=min(best,(x+a[i]-1)/a[i]*b[i]);=best
+
+P5723 素数背包 数论 x1:5000 20 x√x 1050
+按从小到大依次放入质数，和不能超过 x。输出能放几个，不能跳过。|试除到平方根即可。|从 2 起找质数。下一个质数装不下时停止。|2、3、5、7 共 17，再放 11 超了，装 4 个。
+ans=0
+for v in range(2,x+1):
+ if any(v%d==0 for d in range(2,int(v**0.5)+1)):continue
+ if v>x:break
+ x-=v
+ ans+=1
+=ans
+>int ans=0;for(int v=2;v<=x;v++){bool ok=true;for(int d=2;d*d<=v;d++)if(v%d==0)ok=false;if(ok)x-=v,ans++;}=ans
+
+P5726 评委复核 极值 a 4,9,9,5 n 850
+去掉一份最高分和一份最低分，输出剩余总分。评分不足三份时输出 0。|并列最高也只去掉一个。|求总和与两端极值。只减去两份评分。|去掉 4 和一个 9，留下 9 和 5，合计 14。
+ans=sum(a)
+if n>=3:ans-=max(a)+min(a)
+else:ans=0
+=ans
+>ll ans=accumulate(a.begin(),a.end(),0LL);=n<3?0:ans-*max_element(a.begin(),a.end())-*min_element(a.begin(),a.end())
+
+P5728 相近成绩 枚举 G0:100 75,80:80,83:70,90 n²m 1050
+每行是一名学生的各科成绩。两人每科相差都不超过 5 分，且总分相差不超过 10 分，算一对。共有多少对？|只和前面的学生比。|枚举两名学生。逐科检查完还需检查总分差。|前两人分别差 5、3 分，总分差 8，只有这一对合格。
+ans=0
+for i in range(n):
+ for j in range(i):
+  if abs(sum(g[i])-sum(g[j]))<=10 and all(abs(x-y)<=5 for x,y in zip(g[i],g[j])):ans+=1
+=ans
+>int ans=0;for(int i=0;i<n;i++)for(int j=0;j<i;j++){int d=0;bool ok=true;for(int k=0;k<m;k++){d+=g[i][k]-g[j][k];ok&=abs(g[i][k]-g[j][k])<=5;}ans+=ok&&abs(d)<=10;}=ans
+
+P5737 闰年清单 枚举 x1600:2200,y1600:2200 1896/1904 年数 900
+在 x 和 y 之间含两端，有多少个公历闰年？两个年份顺序任意。|整百年要单独考虑。|能被 400 整除一定是闰年。其余年份必须能被 4 整除且不能被 100 整除。|1896 和 1904 是，1900 不是，共 2 个。
+ans=0
+for v in range(min(x,y),max(x,y)+1):
+ if v%400==0 or v%4==0 and v%100!=0:ans+=1
+=ans
+>int ans=0;for(int v=min(x,y);v<=max(x,y);v++)ans+=v%400==0||(v%4==0&&v%100!=0);=ans
+
+P5709 吃苹果 向上取整 x1:100,y1:50,z0:500 8/4/9 1 900
+共有 x 个苹果，每 y 分钟吃完一个，吃完马上开始下一个。过去 z 分钟时，完好无缺的还剩几个？|刚吃了一口也算动过。|把用时除以每个苹果需要的时间并向上取整。剩下的数量最低为零。|9 分钟时第三个已经动过，留下 5 个。
+used=(z+y-1)//y
+=max(0,x-used)
+>ll used=(z+y-1)/y;=max(0LL,x-used)
+
+P5710 两种特征 逻辑 x1:100 8 1 850
+特征甲为偶数，特征乙为大于 4 且不超过 12。依次判断 x 是否同时满足、至少满足一个、只满足一个、都不满足。每项用 1 或 0 表示。|只满足一个意味着真假不同。|先单独算出两个条件。再用与、或、不等和取反组合。|8 两项都满足，所以得到 1 1 0 0。
+u=x%2==0
+v=4<x<=12
+= int(u and v),int(u or v),int(u!=v),int(not(u or v))
+>bool u=x%2==0,v=x>4&&x<=12;cout<<(u&&v)<<" "<<(u||v)<<" "<<(u!=v)<<" "<<!(u||v);
+
+P1427 倒序读带 模拟 a-50:50 2,8,-1,0,7 n 850
+从左往右读数，遇到第一个 0 就停下，没遇到就读到末尾。按倒序输出读到的非零数，没读到任何数就输出 EMPTY。|先找到停止位置。|先把零之前的数存起来。再从末尾向前输出。|读到 2、8、−1 后停止，倒序为 −1 8 2。
+v=[]
+for x in a:
+ if x==0:break
+ v.append(x)
+if v:print(*v[::-1])
+else:print('EMPTY')
+>int j=find(a.begin(),a.end(),0)-a.begin();if(!j)cout<<"EMPTY";while(j)cout<<a[--j]<<" ";
+
+CF451A 划线游戏 博弈 x1:1000,y1:1000 5/3 1 950
+有 x 条横线和 y 条竖线。两人轮流选一个交点并擦掉经过它的两条线，无法操作就输。先手能赢吗？|每回合各少一条线。|较少的一类耗尽就结束。总步数为奇数时先手最后行动。|三轮后竖线用尽，第三轮是先手操作。
+turns=min(x,y)
+!turns%2==1
+>ll turns=min(x,y);!turns%2

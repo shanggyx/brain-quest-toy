@@ -1,0 +1,143 @@
+ABC167D 传送门 环检测 aI,k1:1000000000 1,2,3,1/8 n 1700
+站点从 0 起编号，从 0 出发，每次从 i 传到 a[i]。第 k 次后在哪？|首次回到旧站后就会重复。|登记各站第一次到达的步数。用环长取余跳过整圈。|第一步到 1，此后每三步回到 1，第八步到 2。
+seen={}
+path=[]
+x=0
+while x not in seen:
+ seen[x]=len(path);path.append(x)
+ x=a[x]
+i=seen[x]
+=path[k] if k<i else path[i+(k-i)%(len(path)-i)]
+>vector<int>seen(n,-1),p;int x=0;while(seen[x]<0){seen[x]=p.size();p.push_back(x);x=a[x];}int i=seen[x];=k<i?p[k]:p[i+(k-i)%(p.size()-i)]
+
+HJ16 配套购买 背包 a1:50,b,k1:400 2,3,6,2/3,7,10,9/8 nk 1750
+商品每两件一组，第一件是主件，第二件是附件，末组可只有主件。买附件必须同时买该组主件。价格为 a，价值为 b，每件限买一次。预算 k 内最大价值多少？|每组只有不买、只买主件、全买三种。|分组更新背包。每个选项只能从上一组结果转移。|第二组一起买恰好花 8，价值 19，高于其他组合。
+dp=[0]*(k+1)
+for i in range(0,n,2):
+ prev=dp[:]
+ w=v=0
+ for j in range(i,min(n,i+2)):
+  w+=a[j];v+=b[j]
+  for h in range(w,k+1):dp[h]=max(dp[h],prev[h-w]+v)
+=dp[k]
+>vector<ll>d(k+1);for(int i=0;i<n;i+=2){auto p=d;int w=0,v=0;for(int j=i;j<min(n,i+2);j++){w+=a[j];v+=b[j];for(int h=w;h<=k;h++)d[h]=max(d[h],p[h-w]+v);}}=d[k]
+
+P2678 跳石间隔 二分 aD,k0:500 2,5,8,9/2 nlogV 1700
+河岸在 0 和 10001，河中石头的位置见 a。最多移走 k 块后按位置依次跳过所有剩余石头。最短一跳最大能有多远？|给定最小距离后尽早保留石头。|从左向右删去过近的点。最后一跳太短时改删前一个保留点，二分可行距离。|删 2 和 8 后依次跳 5、4、9992，最短 4。要达到 5 则无法保留两块。
+a.sort()
+l,r=1,10002
+while r-l>1:
+ mid=(l+r)//2
+ last=cnt=0
+ for x in a+[10001]:
+  if x-last<mid:cnt+=1
+  else:last=x
+ if cnt<=k:l=mid
+ else:r=mid
+=l
+>sort(a.begin(),a.end());a.push_back(10001);int l=1,r=10002;while(r-l>1){int m=(l+r)/2,t=0,c=0;for(int x:a)if(x-t<m)c++;else t=x;if(c<=k)l=m;else r=m;}=l
+
+P1541 步卡棋盘 状态压缩 a1:3#24,b 1,2,1/4,7,2 n³ 1800
+起点在 0，每张步卡必须用一次，顺序任选，步数见 a。落到第 j 格得第 j 个 b 值，超过 n 的格子不计分。求最高得分。|知道三类卡各用几张，就知道落点。|用三种已用数量作为状态。枚举最后一张卡，取前一状态最大值加落点收益。|按 1、1、2 走会依次得 4、7、0，共 11。
+x,y,z=[a.count(i) for i in (1,2,3)]
+dp={(0,0,0):0}
+for i in range(x+1):
+ for j in range(y+1):
+  for h in range(z+1):
+   p=i+2*j+3*h
+   if p:dp[i,j,h]=max(dp.get((i-1,j,h),0),dp.get((i,j-1,h),0),dp.get((i,j,h-1),0))+(b[p-1] if p<=n else 0)
+=dp[x,y,z]
+>int c[4]={};vector<array<array<int,25>,25>>d(25);for(int x:a)c[x]++;for(int i=0;i<=c[1];i++)for(int j=0;j<=c[2];j++)for(int h=0;h<=c[3];h++){int p=i+2*j+3*h;d[i][j][h]=max({i?d[i-1][j][h]:0,j?d[i][j-1][h]:0,h?d[i][j][h-1]:0})+(p&&p<=n?b[p-1]:0);}=d[c[1]][c[2]][c[3]]
+
+P1036 素数选和 DFS K,a#15 2/1,2,3,4 2^n·√S 1600
+选 k 个不同位置，元素总和是质数的选法有几种？S 为数组总和。|按下标递增选择。|每个数可以选或跳过。达到数量时试除判断，剩余不足就停止。|1 加 2、1 加 4、2 加 3、3 加 4 都是质数，共 4 种。
+def f(i,left,v):
+ if left==0:return int(v>1 and all(v%d for d in range(2,int(v**0.5)+1)))
+ if n-i<left:return 0
+ return f(i+1,left-1,v+a[i])+f(i+1,left,v)
+=f(0,k,0)
+>auto f=[&](auto&&f,int i,int l,int v)->int{if(!l){for(int d=2;d*d<=v;d++)if(v%d==0)return 0;return v>1;}if(n-i<l)return 0;return f(f,i+1,l-1,v+a[i])+f(f,i+1,l,v);};=f(f,0,k,0)
+
+P1141 交替连通块 BFS g01 010:001 nm 1650
+每次可以走到上下左右数值不同的格子。按原网格逐行输出从每格出发能到达的格子数，包括自己。|同一块里的答案相同。|用队列一次收集一整块。搜索结束后按队列长度给所有成员赋值。|左下的 0 两侧都是 0，只能到自己，其他五格互通。
+ans=[[0]*m for _ in g]
+for i in range(n):
+ for j in range(m):
+  if ans[i][j]:continue
+  q=[(i,j)];ans[i][j]=-1
+  for x,y in q:
+   for u,v in ((x+1,y),(x-1,y),(x,y+1),(x,y-1)):
+    if 0<=u<n and 0<=v<m and not ans[u][v] and g[x][y]!=g[u][v]:ans[u][v]=-1;q.append((u,v))
+  for x,y in q:ans[x][y]=len(q)
+for row in ans:print(*row)
+>vector<vector<int>>v(n,vector<int>(m));int d[]={1,0,-1,0,1};for(int i=0;i<n;i++)for(int j=0;j<m;j++)if(!v[i][j]){vector<pair<int,int>>q{{i,j}};v[i][j]=-1;for(int h=0;h<q.size();h++){auto [x,y]=q[h];for(int k=0;k<4;k++){int a=x+d[k],b=y+d[k+1];if(a>=0&&a<n&&b>=0&&b<m&&!v[a][b]&&g[a][b]!=g[x][y])v[a][b]=-1,q.emplace_back(a,b);}}for(auto [x,y]:q)v[x][y]=q.size();}for(auto &r:v){for(int t:r)cout<<t<<" ";cout<<"\n";}
+
+ABC223D 工序清单 拓扑排序 aI,bI 0,0,1,2/2,3,3,3 nlogn 1700
+n 道工序从 0 编号，每对数规定 a[i] 必须先于 b[i]。输出字典序最小的合法排列，无解输出 −1。|可选的工序中优先取最小编号。|用最小堆存所有无前置要求的点。逐个执行并解锁后继，最后检查执行总数。|0 和 1 都能开始，先选 0，再选 1 和 2，最后执行 3。
+import heapq
+v=[[] for _ in a];d=[0]*n
+for x,y in zip(a,b):v[x].append(y);d[y]+=1
+q=[i for i in range(n) if not d[i]]
+ans=[]
+while q:
+ x=heapq.heappop(q);ans.append(x)
+ for y in v[x]:
+  d[y]-=1
+  if d[y]==0:heapq.heappush(q,y)
+=*(ans if len(ans)==n else [-1])
+>vector<vector<int>>v(n);vector<int>d(n),ans;priority_queue<int,vector<int>,greater<int>>q;for(int i=0;i<n;i++)v[a[i]].push_back(b[i]),d[b[i]]++;for(int i=0;i<n;i++)if(!d[i])q.push(i);while(q.size()){int x=q.top();q.pop();ans.push_back(x);for(int y:v[x])if(!--d[y])q.push(y);}if(ans.size()!=n)cout<<-1;else for(int x:ans)cout<<x<<" ";
+
+longest-repeating-character-replacement 重涂横幅 滑动窗口 sABCD,k0:10 AABABBA/1 n 1650
+最多改 k 个字母，能得到的最长连续同字母段有多长？|保留窗口里出现最多的字母。|维护窗口内的四种频次。窗口长度减去最高频次超过预算时收缩左边。|把第三位改为 A，开头四位相同，五位至少改两次。
+from collections import Counter
+cnt=Counter()
+l=ans=0
+for i,c in enumerate(s):
+ cnt[c]+=1
+ while i-l+1-max(cnt.values())>k:cnt[s[l]]-=1;l+=1
+ ans=max(ans,i-l+1)
+=ans
+>int l=0,ans=0,v[4]={};for(int i=0;i<s.size();i++){v[s[i]-'A']++;while(i-l+1-*max_element(v,v+4)>k)v[s[l++]-'A']--;ans=max(ans,i-l+1);}=ans
+
+partition-equal-subset-sum 平分行李 背包 a1:20 1,5,11,5 nS 1600
+能否把所有行李分成重量相同的两堆？a 给出各件重量，S 表示总重量。|只需凑出一半。|总和为奇数直接失败。每件物品只用一次，按重量倒序更新可达状态。|11 单独一堆，1、5、5 在另一堆。
+total=sum(a)
+dp=[True]+[False]*(total//2)
+for x in a:
+ for i in range(total//2,x-1,-1):dp[i]|=dp[i-x]
+!total%2==0 and dp[-1]
+>int t=accumulate(a.begin(),a.end(),0);vector<int>d(t/2+1);d[0]=1;for(int x:a)for(int i=t/2;i>=x;i--)d[i]|=d[i-x];!t%2==0&&d.back()
+
+P1020 拦截系统 子序列 a 5,3,4,2,1 nlogn 1800
+目标按顺序到达。一套系统只能拦截高度不超过上次的目标。输出单套最多拦截数，以及全部拦下最少需要几套系统。|第二问让高度最接近的合格系统接手。|取负后找最长非递减子序列。另维护各系统末高度，二分替换首个足够高的末尾。|单套可取 5、4、2、1，剩下 3 另用一套，输出 4 2。
+from bisect import bisect_left,bisect_right
+d=[];ends=[]
+for x in a:
+ i=bisect_right(d,-x)
+ d[i:i+1]=[-x]
+ j=bisect_left(ends,x)
+ ends[j:j+1]=[x]
+=len(d),len(ends)
+>vector<int>d,v;for(int x:a){auto i=upper_bound(d.begin(),d.end(),-x);if(i==d.end())d.push_back(-x);else *i=-x;auto j=lower_bound(v.begin(),v.end(),x);if(j==v.end())v.push_back(x);else *j=x;}cout<<d.size()<<" "<<v.size();
+
+P1462 路费门槛 最短路 a,b,k1:500 2,9,4,3/1,1,3,1/5 nlogV 1700
+从第一个城市走到最后，每步前进一或两城。每座经过的城市收 a[i] 元并消耗 b[i] 体力，含起终点。体力不超过 k 时，单城费用的最大值最低能压到多少？无解输出 −1。|固定费用上限，跳过超限城市。|动态规划算最低体力。费用限制越宽越容易到达，用二分找临界点。|跳过第二城，体力 1 加 3 加 1，最大费用 4，不能再降。
+l,r=0,101
+while r-l>1:
+ mid=(l+r)//2
+ dp=[9999]*n
+ for i in range(n):
+  if a[i]<=mid:dp[i]=b[i]+(min(dp[max(0,i-2):i]) if i else 0)
+ if dp[-1]<=k:r=mid
+ else:l=mid
+=r if r<=100 else -1
+>int l=0,r=101;while(r-l>1){int m=(l+r)/2;vector<int>d(n,9999);for(int i=0;i<n;i++)if(a[i]<=m)d[i]=b[i]+(i?min(d[i-1],i>1?d[i-2]:9999):0);if(d.back()<=k)r=m;else l=m;}=r==101?-1:r
+
+P1106 删位取小 单调栈 sDigits,k0:50 1432219/3 n 1700
+从数字串删掉恰好 k 位，不能重排。输出最小结果，去掉前导零，删光或全零输出 0，位数不足也输出 0。|尽量让较小数字靠前。|遇到更小数字就从末尾撤掉较大者。剩下的次数从末尾删。|删 4、3 和一个 2 得 1219。
+q=[]
+for c in s:
+ while k and q and q[-1]>c:q.pop();k-=1
+ q.append(c)
+=''.join(q[:max(0,len(q)-k)]).lstrip('0') or '0'
+>string q;for(char c:s){while(k&&!q.empty()&&q.back()>c)q.pop_back(),k--;q+=c;}while(k--&&!q.empty())q.pop_back();auto i=q.find_first_not_of('0');=i==string::npos?"0":q.substr(i)

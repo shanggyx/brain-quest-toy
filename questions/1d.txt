@@ -1,0 +1,179 @@
+coin-change 零钱最少 完全背包 a1:50,x1:300 2,5,7/11 nx 1350
+a 是硬币面额，每种无限。凑齐 x 元最少用几枚？无解输出 −1。|最后放哪枚？|从金额零开始。每个金额从能放下的硬币中挑枚数最少的方案。|7 加两枚 2 正好 11，两枚不够，共 3 枚。
+dp=[0]+[999]*x
+for i in range(1,x+1):
+ for v in a:
+  if v<=i:dp[i]=min(dp[i],dp[i-v]+1)
+=dp[x] if dp[x]<999 else -1
+>vector<int>d(x+1,999);d[0]=0;for(int i=1;i<=x;i++)for(int v:a)if(v<=i)d[i]=min(d[i],d[i-v]+1);=d[x]<999?d[x]:-1
+
+house-robber 不相邻展柜 动态规划 a 3,7,6,1,5 n 1300
+一排展柜各有价值 a[i]。相邻柜不能同时点亮，最大展示价值是多少？|点亮末柜就得跳过前柜。|保存前两个前缀的最优值。比较不点和隔一个点亮的收益。|选 3、6、5，合计 14。
+u=v=0
+for x in a:u,v=v,max(v,u+x)
+=v
+>ll u=0,v=0;for(ll x:a){ll w=max(v,u+x);u=v;v=w;}=v
+
+maximum-product-subarray 连乘纪录 线性DP a-2:2#50 -2,1,-2,0,2 n 1450
+求非空连续段的最大乘积。|乘负数会交换大小。|同时维护以当前位置结束的最大和最小乘积。与单独取当前项比较。|前两项乘积 −2，再乘 −2 得 4。
+lo=hi=ans=a[0]
+for x in a[1:]:
+ v=[x,x*lo,x*hi]
+ lo,hi=min(v),max(v)
+ ans=max(ans,hi)
+=ans
+>ll l=a[0],h=l,ans=h;for(int i=1;i<n;i++){ll x=a[i],u=l*x,v=h*x;l=min({x,u,v});h=max({x,u,v});ans=max(ans,h);}=ans
+
+unique-paths-ii 障碍路线 动态规划 g01#20 000:010:000 nm 1300
+从左上走到右下，每步向右或下。1 是禁区，0 可走。共有多少条路线？|走到一格有两个来源。|起点可走时给它一种方案。禁区清零，其余格子累加左方和上方。|中心封住，只能沿上边或左边绕，共 2 条。
+dp=[0]*m
+dp[0]=1
+for row in g:
+ for j,c in enumerate(row):
+  if c=='1':dp[j]=0
+  elif j:dp[j]+=dp[j-1]
+=dp[-1]
+>vector<ll>d(m);d[0]=1;for(auto &r:g)for(int j=0;j<m;j++)if(r[j]=='1')d[j]=0;else if(j)d[j]+=d[j-1];=d.back()
+
+minimum-path-sum 最省通行费 动态规划 G1:20 1,6,1:2,1,2 nm 1250
+从左上走到右下，只能向右或下。经过每格都付格中的金额，包括起终点。最低花费多少？|先处理第一行。|保存到各格的最少花费。选择上方和左方中较小的再加本格费用。|走下、右、右，依次付 1、2、1、2，共 6。
+for i in range(n):
+ for j in range(m):
+  if i+j:g[i][j]+=min(g[i-1][j] if i else 10**9,g[i][j-1] if j else 10**9)
+=g[-1][-1]
+>for(int i=0;i<n;i++)for(int j=0;j<m;j++)if(i+j)g[i][j]+=min(i?g[i-1][j]:1000000000LL,j?g[i][j-1]:1000000000LL);=g.back().back()
+
+perfect-squares 平方拼块 动态规划 x1:5000 12 x√x 1300
+把 x 写成若干正整数平方之和，最少几项？允许重复。|列出不大于 x 的平方数。|先用全 1 作为上界。逐个尝试最后一个平方数来减少项数。|三个 4 正好为 12，两项凑不出。
+dp=list(range(x+1))
+for i in range(1,x+1):
+ for j in range(1,int(i**0.5)+1):dp[i]=min(dp[i],dp[i-j*j]+1)
+=dp[x]
+>vector<int>d(x+1);iota(d.begin(),d.end(),0);for(int i=1;i<=x;i++)for(int j=1;j*j<=i;j++)d[i]=min(d[i],d[i-j*j]+1);=d[x]
+
+longest-common-subsequence 两份抄本 子序列 sabcd,tabcd abcad/bacd nm 1450
+两串各自删去任意字符，保留相对顺序。能得到的相同字符串最长多少？|比较两个末尾字母。|末尾相同就接在两个更短前缀的答案后。不同就分别舍去一边取最大。|两边都可保留 bcd，无法同时保留四个，长度 3。
+dp=[0]*(len(t)+1)
+for c in s:
+ row=[0]
+ for j,d in enumerate(t):row.append(dp[j]+1 if c==d else max(row[-1],dp[j+1]))
+ dp=row
+=dp[-1]
+>vector<int>d(t.size()+1);for(char c:s){vector<int>v{0};for(int j=0;j<t.size();j++)v.push_back(c==t[j]?d[j]+1:max(v.back(),d[j+1]));d=v;}=d.back()
+
+ABC105D 整除账段 哈希 a,k1:50 1,2,3,4/3 n 1350
+统计和能被 k 整除的非空连续段数。|两个累计和余数相同时差能整除。|先登记空前缀。逐个累计余数并把旧次数加到答案。|1 加 2、单个 3、前三项都能整除，共 3 段。
+cnt=[1]+[0]*(k-1)
+r=ans=0
+for x in a:r=(r+x)%k;ans+=cnt[r];cnt[r]+=1
+=ans
+>vector<int>v(k);v[0]=1;int r=0,ans=0;for(int x:a){r=(r+x)%k;ans+=v[r]++;}=ans
+
+P1618 数字拼盘 枚举 x1:20,y1:20,z1:20 1/2/3 1000 1300
+三个三位数分别是同一正整数乘 x、y、z。要求合起来恰好把 1 到 9 各用一次。输出可行正整数的数量。|最小乘数是 1，枚举到 999 即可。|生成三个乘积并筛选位数。拼起来检查字符是否完整。|可行的起始数为 192、219、273、327，共 4 个。
+ans=0
+for i in range(1,1000):
+ v=[i*x,i*y,i*z]
+ if min(v)>=100 and max(v)<1000 and sorted(''.join(map(str,v)))==list('123456789'):ans+=1
+=ans
+>int ans=0;for(int i=1;i<1000;i++){if(min({x,y,z})*i<100||max({x,y,z})*i>999)continue;string s=to_string(x*i)+to_string(y*i)+to_string(z*i);sort(s.begin(),s.end());ans+=s=="123456789";}=ans
+
+longest-increasing-subsequence 升序展品 子序列 a 5,1,4,2,3 nlogn 1500
+按顺序挑选尽可能多件展品，价值必须严格递增。输出件数。|同样长度，末项越小越好。|记录每个长度可实现的最小末项。二分替换首个不小于新值的位置，找不到则延长。|挑 1、2、3 可达 3 件，4 无法接在 3 后。
+from bisect import bisect_left
+tail=[]
+for x in a:
+ i=bisect_left(tail,x)
+ if i==len(tail):tail.append(x)
+ else:tail[i]=x
+=len(tail)
+>vector<ll>v;for(ll x:a){auto i=lower_bound(v.begin(),v.end(),x);if(i==v.end())v.push_back(x);else *i=x;}=v.size()
+
+wiggle-subsequence 波浪节拍 贪心 a 1,6,4,4,7,2 n 1450
+删除任意项，让保留下来的相邻差正负交替且不为零。最多留几项？单项也合法。|一段单调变化只需保留极值。|忽略相等项。方向首次出现或反转时多计一项。|去掉一个重复的 4，形成上、下、上、下，共留 5 项。
+last=0
+ans=1
+for i in range(1,n):
+ d=a[i]-a[i-1]
+ if d and d*last<=0:ans+=1;last=d
+=ans
+>int last=0,ans=1;for(int i=1;i<n;i++){int d=a[i]-a[i-1];if(d&&d*last<=0)ans++,last=d;}=ans
+
+integer-break 拆分积 动态规划 x2:50 10 x² 1350
+把 x 拆为至少两个正整数之和，最大乘积是多少？|取出第一项后余下的可以继续拆。|枚举第一项。余下数比较原值和拆开的最优值。|3、3、4 的乘积为 36，优于拆成两个 5。
+dp=[0]*(x+1)
+for i in range(2,x+1):
+ for j in range(1,i):dp[i]=max(dp[i],j*max(i-j,dp[i-j]))
+=dp[x]
+>vector<ll>d(x+1);for(ll i=2;i<=x;i++)for(ll j=1;j<i;j++)d[i]=max(d[i],j*max(i-j,d[i-j]));=d[x]
+
+count-square-submatrices-with-all-ones 方窗计数 动态规划 g01 111:111 nm 1500
+统计全由 1 构成的正方形子矩阵，大小和位置不同都分别计数。|固定右下角。|算出每格能向左上扩出的最大边长。它也等于以这里为右下角的正方形个数。|有 6 个单格和 2 个两行两列的方块，合计 8。
+dp=[[0]*(m+1) for _ in range(n+1)]
+ans=0
+for i in range(n):
+ for j in range(m):
+  if g[i][j]=='1':dp[i+1][j+1]=1+min(dp[i][j],dp[i][j+1],dp[i+1][j]);ans+=dp[i+1][j+1]
+=ans
+>vector<vector<int>>d(n+1,vector<int>(m+1));int ans=0;for(int i=1;i<=n;i++)for(int j=1;j<=m;j++)if(g[i-1][j-1]=='1'){d[i][j]=1+min({d[i-1][j],d[i][j-1],d[i-1][j-1]});ans+=d[i][j];}=ans
+
+P1048 采药计划 背包 k1:500,a,b 6/2,4,5/4,8,10 nk 1400
+采第 i 株耗时 a[i]，价值 b[i]，各采一次或不采。k 分钟内最大价值多少？|时间容量要倒着扫。|维护不超过各时长能取得的最大价值。倒序更新避免一株重复使用。|前两株耗时 6，价值 12，超过单采第三株。
+dp=[0]*(k+1)
+for w,v in zip(a,b):
+ for j in range(k,w-1,-1):dp[j]=max(dp[j],dp[j-w]+v)
+=dp[k]
+>vector<ll>d(k+1);for(int i=0;i<n;i++)for(int j=k;j>=a[i];j--)d[j]=max(d[j],d[j-a[i]]+b[i]);=d[k]
+
+P1616 无限采集 完全背包 k1:500,a,b 7/2,3/3,5 nk 1350
+每种资源可重复采集，每次耗时 a[i]，获得 b[i] 点。k 分钟最多获得多少点？|允许再选刚选过的种类。|依次处理资源。正序更新容量，让刚加入的收益可以再用。|采一次 3 分钟和两次 2 分钟，合计 11 点。
+dp=[0]*(k+1)
+for w,v in zip(a,b):
+ for j in range(w,k+1):dp[j]=max(dp[j],dp[j-w]+v)
+=dp[k]
+>vector<ll>d(k+1);for(int i=0;i<n;i++)for(int j=a[i];j<=k;j++)d[j]=max(d[j],d[j-a[i]]+b[i]);=d[k]
+
+CF1374C 括号移位 贪心 s() )(()() n 1300
+一次可把任意一个括号移到串首或串尾。最少几次变成合法括号串？不可能输出 −1。|先看左右括号总量。|维护前缀左括号减右括号的最低值。每次出现新的亏空就把那个右括号移到最后。|把开头的右括号移到最后即可，答案 1。
+bal=low=0
+for c in s:
+ bal+=1 if c=='(' else -1
+ low=min(low,bal)
+=-1 if bal else -low
+>int b=0,l=0;for(char c:s){b+=c=='('?1:-1;l=min(l,b);}=b?-1:-l
+
+P1057 环形传球 递推 x3:20,k1:45 4/2 xk 1350
+x 人围圈，每次把球交给左邻或右邻。从第一个人出发，传 k 次回到他手里有几种传法？|每轮用上一轮的结果。|每个人接球方案来自两侧。用取余处理首尾相接。|先左后右或先右后左，共 2 种。
+dp=[1]+[0]*(x-1)
+for i in range(k):dp=[dp[j-1]+dp[(j+1)%x] for j in range(x)]
+=dp[0]
+>vector<ll>d(x);d[0]=1;while(k--){auto v=d;for(int i=0;i<x;i++)d[i]=v[(i+x-1)%x]+v[(i+1)%x];}=d[0]
+
+ABC077C 三色珠串 二分 a,b 1,2,3/2,3,4 nlogn 1400
+先从 a 取一颗，再从 b 取一颗，最后再从 a 取一颗，数值须严格递增。按下标区分，有多少取法？|固定中间一颗。|排好 a。对 b 的每颗分别数出更小和更大的选择，相乘再求和。|只有中间取 2 能把 1 和 3 连起来，共 1 种。
+from bisect import bisect_left,bisect_right
+a.sort()
+ans=0
+for x in b:ans+=bisect_left(a,x)*(n-bisect_right(a,x))
+=ans
+>sort(a.begin(),a.end());ll ans=0;for(ll x:b)ans+=(lower_bound(a.begin(),a.end(),x)-a.begin())*(a.end()-upper_bound(a.begin(),a.end(),x));=ans
+
+P3378 堆指令 堆 a-10:30 3,5,-1,1,0,0 nlogn 1200
+空堆依次读取指令。正数插入，负数删除最小值，空时忽略，零查询当前最小值，空时记 −1。输出所有查询结果，无查询输出 EMPTY。|每次只访问最小值。|用小根堆维护。删除和查询都先判断是否为空。|删去 3 后插入 1，连续查询都得到 1。
+import heapq
+q=[];out=[]
+for x in a:
+ if x>0:heapq.heappush(q,x)
+ elif not x:out.append(q[0] if q else -1)
+ elif q:heapq.heappop(q)
+=*(out or ['EMPTY'])
+>priority_queue<int,vector<int>,greater<int>>q;bool found=false;for(int x:a)if(x>0)q.push(x);else if(!x)cout<<(q.empty()?-1:q.top())<<" ",found=true;else if(q.size())q.pop();if(!found)cout<<"EMPTY";
+
+P1996 出圈名单 队列 x1:100,k1:50 5/2 xk 1250
+1 到 x 围成圈，从 1 开始报数。报到 k 的人离开，下一人重新从 1 报。输出离开顺序。|把报过数的人放回队尾。|每轮轮转 k−1 人。移除队首并记录。|依次出圈的是 2、4、1、5、3。
+from collections import deque
+q=deque(range(1,x+1))
+while q:
+ q.rotate(1-k)
+ print(q.popleft(),end=' ')
+>queue<int>q;for(int i=1;i<=x;i++)q.push(i);while(!q.empty()){for(int i=1;i<k;i++){q.push(q.front());q.pop();}cout<<q.front()<<" ";q.pop();}

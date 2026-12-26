@@ -1,0 +1,169 @@
+CF1352C 跳过倍数 数论 x2:100,k1:1000000 4/8 1 1250
+从 1 开始划掉所有 x 的倍数。剩下第 k 个数是什么？|每 x 个数留下多少？|每组留下 x−1 个。用前 k−1 个留下的数计算跳过几组。|跳过 4 和 8，第八个是 10。
+skip=(k-1)//(x-1)
+=k+skip
+>ll skip=(k-1)/(x-1);=k+skip
+
+CF230B 三个因数 数论 x1:1000000000 49 √x 1300
+x 是否恰有三个正因数？|因数通常成对出现。|必须是完全平方数。平方根还得是质数才能只有三个因数。|49 的因数只有 1、7、49。
+from math import isqrt
+v=isqrt(x)
+!v>1 and v*v==x and all(v%i for i in range(2,isqrt(v)+1))
+>ll v=sqrt(x);bool ok=v>1&&v*v==x;for(int i=2;i*i<=v;i++)if(v%i==0)ok=false;!ok
+
+CF279B 连续阅读 滑动窗口 a,k1:300 4,2,1,5/7 n 1300
+书架上每本书耗时如 a。只能连续读完若干本，k 分钟最多读几本？|左端可以向右挪。|把新书加入窗口。超时就从最早的书开始退掉。|前三本用时恰为 7，可读 3 本。
+l=t=ans=0
+for i,x in enumerate(a):
+ t+=x
+ while t>k:t-=a[l];l+=1
+ ans=max(ans,i-l+1)
+=ans
+>int l=0,t=0,ans=0;for(int i=0;i<n;i++){t+=a[i];while(t>k)t-=a[l++];ans=max(ans,i-l+1);}=ans
+
+CF520B 双键机器 逆推 x1:10000,y1:10000 4/6 logy 1400
+从 x 开始，每步可以翻倍或减一。最少几步得到 y？|从 y 倒着想。|目标更大时奇数只能先加一，偶数直接减半最省。降到起点以下就补差。|4 先减成 3 再翻倍，使用 2 步。
+ans=0
+while y>x:
+ y=y+1 if y%2 else y//2
+ ans+=1
+=ans+x-y
+>int ans=0;while(y>x){y=y%2?y+1:y/2;ans++;}=ans+x-y
+
+CF1354B 三色短串 滑动窗口 s123 111322 n 1300
+求包含 1、2、3 三种字符的最短连续段长度，无解输出 0。|保留三个最近出现的位置。|固定右端时，左端最晚只能到三个位置的最小值。三种都出现后更新答案。|中间一段 132 已含三种，最少 3 位。
+pos=[-1]*3
+ans=len(s)+1
+for i,c in enumerate(s):
+ pos[int(c)-1]=i
+ if min(pos)>=0:ans=min(ans,i-min(pos)+1)
+=ans if ans<=len(s) else 0
+>int p[]={-1,-1,-1},ans=s.size()+1;for(int i=0;i<s.size();i++){p[s[i]-'1']=i;int l=*min_element(p,p+3);if(l>=0)ans=min(ans,i-l+1);}=ans>s.size()?0:ans
+
+CF489B 舞会搭档 双指针 a,b 1,4,6/3,6,9 nlogn 1300
+两队舞者能力分别为 a 和 b，差不超过 1 可配对，每人限一次。最多配几对？|从两队最弱的人开始。|各自排序。差距太大就略过较弱者，否则立即搭档。|4 配 3，6 配 6，共 2 对。
+a.sort();b.sort()
+i=j=ans=0
+while i<n and j<n:
+ if a[i]+1<b[j]:i+=1
+ elif b[j]+1<a[i]:j+=1
+ else:ans+=1;i+=1;j+=1
+=ans
+>sort(a.begin(),a.end());sort(b.begin(),b.end());int i=0,j=0,ans=0;while(i<n&&j<n)if(a[i]+1<b[j])i++;else if(b[j]+1<a[i])j++;else ans++,i++,j++;=ans
+
+CF158B 拼车出游 贪心 a1:4 1,2,4,3,3 n 1400
+每组有 1 到 4 人，整组同车，每车最多 4 人。最少几辆车？|三人组只能带一个人。|先分配四人组和三人组。二人组尽量配对，再用单人填空。|4 单独，3 带 1，另一个 3 和 2 各坐一辆，共 4 辆。
+u,v,w,z=[a.count(i) for i in range(1,5)]
+left=max(0,u-w-2*(v%2))
+=z+w+(v+1)//2+(left+3)//4
+>int c[5]={};for(int x:a)c[x]++;int left=max(0,c[1]-c[3]-2*(c[2]%2));=c[4]+c[3]+(c[2]+1)/2+(left+3)/4
+
+ABC087C 两层糖果 前缀和 a,b 2,9,1/1,3,7 n 1300
+两行糖果数量分别为 a 和 b。从左上走到右下，只能向右或向下，沿途包括起点的糖果都拿走。最多能拿多少？|只会有一次从上层转到下层。|枚举向下的那一列。维护上排走过的总和与下排还没走过的总和，转弯列上下都算。|在中间向下，拿到 2、9、3、7 共 21。
+top=best=0;bottom=sum(b)
+for x,y in zip(a,b):
+ top+=x;best=max(best,top+bottom);bottom-=y
+=best
+>ll top=0,bottom=accumulate(b.begin(),b.end(),0LL),best=0;for(int i=0;i<n;i++){top+=a[i];best=max(best,top+bottom);bottom-=b[i];}=best
+
+CF550A 交叉印章 字符串 sABC ABAAB n 1250
+能否在 s 中分别找到 AB 和 BA 两段，且不共用字符？|谁先出现都有可能。|先找第一种的最早位置，再从它之后寻找第二种。交换顺序再试。|第 2、3 位是 BA，末两位是 AB，互不重叠。
+def ok(x,y):
+ i=s.find(x)
+ return i>=0 and s.find(y,i+2)>=0
+!ok('AB','BA') or ok('BA','AB')
+>auto ok=[&](string x,string y){auto i=s.find(x);return i!=string::npos&&s.find(y,i+2)!=string::npos;};!ok("AB","BA")||ok("BA","AB")
+
+ABC098C 面向领队 前后缀 sEW WEEWW n 1300
+队员排成一行，E 面朝右，W 面朝左。选一人当领队，其他人要面向他，领队自己不用转。最少几人需要转身？|领队左边的 W 和右边的 E 需要转身。|先数全队 E 的数量。枚举领队时先扣掉他自己，记录两侧需要转身的人数，再把他加入左边。|选第三人为领队，左边只有第一人需要转身，右边都朝左。
+left=0;right=s.count('E');best=len(s)
+for c in s:
+ right-=c=='E';best=min(best,left+right);left+=c=='W'
+=best
+>int l=0,r=count(s.begin(),s.end(),'E'),ans=s.size();for(char c:s){r-=c=='E';ans=min(ans,l+r);l+=c=='W';}=ans
+
+CF580B 聚餐邀请 双指针 a,b,k1:80 1,3,5,8/4,1,6,9/4 nlogn 1450
+朋友 i 有 a[i] 元，能带来 b[i] 点快乐。邀请的人中最富和最穷的差额必须小于 k。求快乐总和最大值。|按财富排序后选连续的一段。|右端加入朋友，差距过大就去掉左端。由于快乐都为正，保留所有合格的人。|5 元和 8 元的差为 3，合计快乐 15。
+v=sorted(zip(a,b))
+l=t=ans=0
+for x,y in v:
+ t+=y
+ while x-v[l][0]>=k:t-=v[l][1];l+=1
+ ans=max(ans,t)
+=ans
+>vector<pair<int,int>>v;for(int i=0;i<n;i++)v.emplace_back(a[i],b[i]);sort(v.begin(),v.end());int l=0,t=0,ans=0;for(auto [x,y]:v){t+=y;while(x-v[l].first>=k)t-=v[l++].second;ans=max(ans,t);}=ans
+
+CF474B 编号分堆 前缀和 a,b 3,2,6/1,5,9 nlogn 1300
+依次把物品分成大小为 a 的堆，物品从 1 连续编号。对 b 中每个编号输出所在堆号，从 1 开始，越界输出 0。|每堆最后一个编号是什么？|累计堆的大小。二分第一个不小于编号的末尾。|各堆终点为 3、5、11，查询依次落在第 1、2、3 堆。
+from bisect import bisect_left
+for i in range(1,n):a[i]+=a[i-1]
+for x in b:print(bisect_left(a,x)+1 if x<=a[-1] else 0,end=' ')
+>partial_sum(a.begin(),a.end(),a.begin());for(ll x:b)cout<<(x>a.back()?0:lower_bound(a.begin(),a.end(),x)-a.begin()+1)<<" ";
+
+CF160B 两半票根 排序 sDigits 3412 nlogn 1350
+把等长的前后两半分别任意重排。能否让前半每一位都严格大于后半对应位，或都严格小于？奇数长度直接失败。|两边按相同顺序排序。|从小到大逐对比较。若最小的可配对象也无法满足，就不可能全部满足。|3 大于 1，4 大于 2，无需调换。
+n=len(s)//2
+a,b=sorted(s[:n]),sorted(s[n:])
+!len(a)==len(b) and (all(x<y for x,y in zip(a,b)) or all(x>y for x,y in zip(a,b)))
+>int n=s.size()/2;sort(s.begin(),s.begin()+n);sort(s.begin()+n,s.end());bool l=true,r=true;for(int i=0;i<n;i++){l&=s[i]<s[i+n];r&=s[i]>s[i+n];}!s.size()==2*n&&(l||r)
+
+P1540 翻译缓存 队列 k1:10,a1:20 2/1,2,1,3,1 n 1250
+翻译器能记住 k 个词，起初为空。遇到没记住的词要查词典，满了先移除最早放入的词。命中不调整顺序。翻译 a 需要查几次？|命中时不要重新入队。|队首放最早查到的词。只有未命中时才把新词放进队尾。|第三个词命中，查 3 时移除 1，最后又要查 1，共 4 次。
+q=[]
+ans=0
+for x in a:
+ if x in q:continue
+ ans+=1
+ if len(q)==k:q.pop(0)
+ q.append(x)
+=ans
+>deque<ll>q;int ans=0;for(ll x:a){if(find(q.begin(),q.end(),x)!=q.end())continue;ans++;if(q.size()==k)q.pop_front();q.push_back(x);}=ans
+
+isomorphic-strings 密码字形 映射 sabc,txyz abba/xyyx n+m 1250
+能否把 s 的每种字母固定替换成一个不同的字母得到 t？不同原字母不能共用目标字母。|两个方向都要检查。|把对应字符组成配对。配对数等于两边各自的不同字符数时映射唯一。|把 a 换成 x，b 换成 y 就能得到目标。
+pairs=set(zip(s,t))
+!len(s)==len(t) and len(set(s))==len(pairs)==len(set(t))
+>set<pair<char,char>>p;for(int i=0;i<min(s.size(),t.size());i++)p.emplace(s[i],t[i]);!s.size()==t.size()&&set<char>(s.begin(),s.end()).size()==p.size()&&set<char>(t.begin(),t.end()).size()==p.size()
+
+CF230A 讨伐路线 贪心 x1:100,a,b 5/7,4,9/2,3,1 nlogn 1250
+初始战力 x，只有严格超过怪物 a[i] 才能击败它并增加 b[i] 战力。顺序自定，能全部击败吗？|先打最弱的。|按门槛排序。连最低门槛也过不去时就无解。|先打 4 升至 8，再打 7 升至 10，最后能打 9。
+for h,gain in sorted(zip(a,b)):
+ if x<=h:break
+ x+=gain
+!x>max(a)
+>vector<pair<int,int>>v;for(int i=0;i<n;i++)v.emplace_back(a[i],b[i]);sort(v.begin(),v.end());for(auto [h,g]:v){if(x<=h)break;x+=g;}!x>v.back().first
+
+flood-fill 同色涂桶 BFS gRGB RRB:RGB:BRR nm 1250
+从左上角出发，只能上下左右移动到同色格子。一次涂色会改变多少格？包括起点。|先标记再入队。|用队列存放待检查的格子。把所有相邻同色且没访问的格子加入队尾。|起点右边和下方都是红色，合计能涂 3 格。
+q=[(0,0)]
+seen=set(q)
+for i,j in q:
+ for x,y in ((i+1,j),(i-1,j),(i,j+1),(i,j-1)):
+  if 0<=x<n and 0<=y<m and g[x][y]==g[0][0] and (x,y) not in seen:seen.add((x,y));q.append((x,y))
+=len(q)
+>vector<pair<int,int>>q{{0,0}};auto c=g[0][0];g[0][0]='.';int d[]={1,0,-1,0,1};for(int k=0;k<q.size();k++){auto [i,j]=q[k];for(int h=0;h<4;h++){int x=i+d[h],y=j+d[h+1];if(x>=0&&x<n&&y>=0&&y<m&&g[x][y]==c)g[x][y]='.',q.emplace_back(x,y);}}=q.size()
+
+CF706B 冷饮询价 二分 a,b 4,2,5/3,4,5 nlogn 1200
+每家店售价在 a 中。对 b 里的每笔预算，分别输出能买得起一杯的店数。|价格不超过预算就算。|排序后找第一个超过预算的下标。它前面的店都能选。|三份预算依次能选 1、2、3 家店。
+from bisect import bisect_right
+a.sort()
+for x in b:print(bisect_right(a,x),end=' ')
+>sort(a.begin(),a.end());for(ll x:b)cout<<upper_bound(a.begin(),a.end(),x)-a.begin()<<" ";
+
+find-the-town-judge 小镇裁判 计数 aI,b0:30 2,2,2/0,1,1 n 1300
+居民编号为 0 到 n−1。每组记录表示居民 b[i] 信任 a[i]，忽略越界、自我信任和重复记录。输出被其余所有人信任又不信任任何人的编号，无解输出 −1。|分别记下谁投过票、谁收到了票。|为每人维护不同的支持者集合。检查支持数是否满额且自己没投票。|0 和 1 都支持 2，重复投票不计，2 自己没投。
+votes=[set() for _ in a]
+used=set()
+for y,x in zip(a,b):
+ if x<n and x!=y:votes[y].add(x);used.add(x)
+=next((i for i in range(n) if i not in used and len(votes[i])==n-1),-1)
+>vector<set<int>>v(n);set<int>used;for(int i=0;i<n;i++)if(b[i]<n&&a[i]!=b[i])v[a[i]].insert(b[i]),used.insert(b[i]);int ans=-1;for(int i=0;i<n;i++)if(!used.count(i)&&v[i].size()==n-1)ans=i;=ans
+
+valid-parentheses 括号门 栈 s()[]{} ([]){()} n 1200
+每扇左门要用同类型右门关闭，最后打开的必须最先关。能否按 s 走完且关完所有门？|栈顶是下一扇要关的门。|左括号入栈。右括号必须配对并弹出栈顶。|先关方括号，再关外层小括号，最后一组也配对。
+stack=[]
+for c in s:
+ if c in '([{':stack.append(c)
+ elif not stack or '([{'.index(stack.pop())!=')]}'.index(c):stack=['?'];break
+!not stack
+>string o="([{",r=")]}",st;for(char c:s){if(o.find(c)!=string::npos)st+=c;else if(st.empty()||o.find(st.back())!=r.find(c)){st="?";break;}else st.pop_back();}!st.empty()

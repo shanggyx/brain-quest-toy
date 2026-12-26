@@ -1,0 +1,140 @@
+lemonade-change 夏日找零 贪心 a=5.10.20 5,5,10,5,20 n 1050
+每杯饮料卖 5 元。顾客依次递来数组里的纸币，收银箱起初为空。能否当场给每个人找零？|找 15 元时，哪种零钱更值得留着？|记录两种小面额的余量。能用一张十元和一张五元时优先这样找，任何时刻五元不够就失败。|前四位离开后还剩两张五元和一张十元，足够给最后一位找 15 元。
+five=ten=0
+for x in a:
+ if x==5:five+=1
+ elif x==10:five-=1;ten+=1
+ elif ten:ten-=1;five-=1
+ else:five-=3
+ if five<0:break
+!five>=0
+>int five=0,ten=0;for(int x:a){if(x==5)five++;else if(x==10)five--,ten++;else if(ten)ten--,five--;else five-=3;if(five<0)break;}!five>=0
+
+ABC281C 循环唱片 模拟 a,x0:1000000000 4,3,6/21 n 1050
+列表从第一首循环播放，每首时长见 a。过 x 秒时正在播第几首，已播几秒？曲目从 1 编号，刚播完切到下一首。|先去掉完整的循环。|对总时长取余。逐首扣除已经播完的时间。|循环 13 秒后还剩 8 秒，第三首已播 1 秒，输出 3 1。
+x%=sum(a)
+for i,d in enumerate(a,1):
+ if x<d:break
+ x-=d
+=i,x
+>x%=accumulate(a.begin(),a.end(),0LL);int i=0;while(x>=a[i])x-=a[i++];cout<<i+1<<" "<<x;
+
+CF4A 西瓜分船 奇偶性 x1:100 8 1 800
+把重 x 千克的货物分成两份。每份重量都必须是正偶数，问是否可行。|最轻的两份合计多重？|两份最少各重 2，且总重必须是偶数。满足时取一份为 2 即可。|分成 2 和 6，都是正偶数。
+!x>=4 and x%2==0
+>!x>=4&&x%2==0
+
+CF71A 压缩单词 字符串 s internationalization n 800
+长度超过 10 的单词只保留首尾字母，在中间写出删掉的字母数。输出处理后的单词。|恰好十个字母要不要缩写？|先判断长度。需要缩写时，把长度减二转成十进制字符串，夹在两端字母之间。|单词共 20 个字母，中间删去 18 个，写成 i18n。
+ans=s
+if len(s)>10:ans=s[0]+str(len(s)-2)+s[-1]
+=ans
+>string ans=s;if(s.size()>10)ans=s[0]+to_string(s.size()-2)+s.back();=ans
+
+CF158A 晋级名单 排序 K 2/9,6,6,0,2 nlogn 950
+有 n 名选手，分数为 a。将分数从高到低排，第 k 名的分数是晋级线。统计多少人既达到晋级线又有正分。|和第 k 名同分的人也要留下。|先从高到低排序，取下标 k−1 处的分数。将最低门槛设为它与 1 中较大的一个，再统计人数。|第二名得 6 分，两名 6 分和一名 9 分都能晋级。
+a.sort(reverse=True)
+cut=max(1,a[k-1])
+=sum(x>=cut for x in a)
+>sort(a.rbegin(),a.rend());ll cut=max(1LL,a[k-1]);=count_if(a.begin(),a.end(),[&](ll x){return x>=cut;})
+
+CF266A 同色石道 连续段 sRGB RRGGBRR n 850
+要让相邻宝石颜色不同，可以从一行宝石中删除任意几颗，剩下的保持原顺序。最少删几颗？|一整段相同颜色最多能保留几颗？|每个连续同色段只留一颗。扫描时只要当前颜色与左边相同就多删一颗。|两个 R、两个 G、末尾两个 R 各删一颗，剩下 RGBR。
+ans=0
+for i in range(1,len(s)):ans+=s[i]==s[i-1]
+=ans
+>int ans=0;for(int i=1;i<s.size();i++)ans+=s[i]==s[i-1];=ans
+
+CF617A 大象出发 向上取整 x1:1000000 13 1 800
+从 0 走到 x，每步可前进 1 到 5 个单位，不能越过终点。最少走几步？|把路程分成整段和余下的一小段。|每步最多走五格。走完所有完整的五格后，有剩余就再走一步。|先走两步各 5 格，再走 3 格，共 3 步。
+full=x//5
+=full+int(x%5!=0)
+>ll full=x/5;=full+(x%5!=0)
+
+CF677A 低矮隧道 模拟 x1:100,a 5/2,7,5,9 n 800
+队员并排通过高度为 x 的隧道。身高超过 x 的人弯腰占 2 格宽，其余人占 1 格。求总宽度。|等于隧道高度的人可以直立通过。|先给每人分一格。每遇到一个超高的人就额外加一格。|四人中 7 和 9 超高，需要额外两格，一共 6 格。
+width=n
+for h in a:width+=h>x
+=width
+>int width=n;for(auto h:a)width+=h>x;=width
+
+CF791A 追赶体重 循环 x1:100,y1:100 4/7 log(y+1) 850
+两只小熊的体重分别为 x 和 y。每年第一只体重变成原来的 3 倍，第二只变成 2 倍。多少整年后第一只首次严格更重？已经更重则输出 0。|相等时还需要再等一年。|只要第一只还没有超过第二只，就同时更新两只小熊的体重。每次更新记一年。|一年后是 12 和 14，两年后是 36 和 28，首次超过。
+years=0
+while x<=y:x*=3;y*=2;years+=1
+=years
+>int years=0;while(x<=y)x*=3,y*=2,years++;=years
+
+CF96A 危险阵型 连续段 s01 011111110 n 900
+两队球员排成一列，用 0 和 1 区分。是否有至少 7 个同队球员连续站在一起？|当前连续长度什么时候归一？|从第二名球员开始比较相邻队员。同队就延长，否则重新计 1，保留最高纪录。|首尾两个 0 之间有七个连续的 1。
+run=best=1
+for i in range(1,len(s)):
+ run=run+1 if s[i]==s[i-1] else 1
+ best=max(best,run)
+!best>=7
+>int run=1,best=1;for(int i=1;i<s.size();i++){run=s[i]==s[i-1]?run+1:1;best=max(best,run);}!best>=7
+
+CF486A 交错账单 等差数列 x1:1000000000 7 1 950
+从 1 到 x，奇数取负号，偶数取正号。求所有带符号数字的和。|把第一个数和第二个数配成一组。|每对相邻的奇偶数相加正好是 1。若总数为奇数，最后还要减去落单的那个数。|前六个数配成三对，合计 3，再减去 7 得到 −4。
+pairs=x//2
+=pairs-x*(x%2)
+>ll pairs=x/2;=pairs-x*(x%2)
+
+CF546A 玩具士兵 等差数列 x1:100,y0:5000,k1:100 3/17/4 1 900
+第 i 个士兵玩具要花 i 乘 x 元，编号从 1 开始。现有 y 元，要买前 k 个还差多少钱？足够时输出 0。|价格每次增加相同的数量。|先求从 1 到 k 的和，再乘单价基数 x。减去已有的钱，差额不能为负。|四个玩具价格是 3、6、9、12，共 30 元，还差 13 元。
+cost=x*k*(k+1)//2
+=max(0,cost-y)
+>ll cost=x*k*(k+1)/2;=max(0LL,cost-y)
+
+CF734A 棋局胜者 计数 sAD ADDDA n 800
+一串比赛结果中 A 和 D 分别代表两位选手获胜。输出获胜次数更多的选手字母，平局输出 DRAW。|知道 A 的次数就能推算 D 的次数。|统计 A 的次数，用总局数减去它得到 D 的次数。分别处理两种胜负和平局。|A 赢了两局，D 赢了三局，因此输出 D。
+a=s.count('A');d=len(s)-a
+='A' if a>d else 'D' if d>a else 'DRAW'
+>int a=count(s.begin(),s.end(),'A'),d=s.size()-a;=a>d?"A":d>a?"D":"DRAW"
+
+CF281A 标牌首字母 字符串 sMixed bRain n 800
+把英文单词的第一个字母改成大写，其他字母原样保留，输出新单词。|只修改第一个位置。|取出首字母转为大写。把剩下的部分直接接到它后面，避免改变内部的大写字母。|b 变成 B，原先的大写 R 保留，结果为 BRain。
+head=s[0].upper()
+=head+s[1:]
+>s[0]=toupper(s[0]);=s
+
+CF236A 结伴暗号 集合 s banana n 850
+用户名中不同字母的种数是偶数时可以结伴。判断给定用户能否结伴。|相同字母出现再多次也只算一种。|把所有字母插入集合。集合大小就是不同字母的数量，判断这个数量的奇偶性。|banana 有 b、a、n 三种字母，3 是奇数，不能结伴。
+letters=set(s)
+!len(letters)%2==0
+>set<char> letters(s.begin(),s.end());!letters.size()%2==0
+
+CF110A 七色幸运码 数位 sDigits 447700 n 900
+统计数字串中 4 和 7 的出现次数之和。如果这个总次数的十进制表示也只含 4 或 7，就判为幸运。它幸运吗？|判断对象是次数本身。|先统计两个目标字符的数量。把总次数转回字符串，逐位检查是否仍然只出现这两个字符。|共有四个目标字符，次数 4 本身也符合要求。
+c=s.count('4')+s.count('7')
+!all(x in '47' for x in str(c))
+>int c=count(s.begin(),s.end(),'4')+count(s.begin(),s.end(),'7');!to_string(c).find_first_not_of("47")==string::npos
+
+CF160A 金币分家 贪心 a 3,2,5,1 nlogn 1000
+任选若干枚金币，使其面值总和严格大于剩下金币的总和。至少要拿几枚？|拿相同数量时，怎样让总面值最大？|把金币按面值从大到小排列。依次取走，直到取走面值的两倍严格超过全部面值。|只拿 5 时还剩 6，再拿 3 就有 8，剩下 3，最少两枚。
+total=sum(a);taken=0
+for i,x in enumerate(sorted(a,reverse=True)):
+ taken+=x
+ if 2*taken>total:break
+=i+1
+>sort(a.rbegin(),a.rend());ll total=accumulate(a.begin(),a.end(),0LL),taken=0;int i=0;while(2*taken<=total)taken+=a[i++];=i
+
+CF116A 电车容量 模拟 a0:40,b0:40 0,2,3/4,5,0 n 900
+空电车依次停靠 n 站。第 i 站最多有 a[i] 人下车，若不足就全部下车，随后有 b[i] 人上车。求容纳所有乘客所需的最少座位。|容量由途中人数最多的时刻决定。|每一站先扣除下车人数，车上人数不能小于零。再加上车人数，更新历史最大值。|离站人数依次为 4、7、4，准备 7 个座位即可。
+best=cur=0
+for x,y in zip(a,b):
+ cur=max(0,cur-x)+y;best=max(best,cur)
+=best
+>ll best=0,cur=0;for(int i=0;i<n;i++){cur=max(0LL,cur-a[i])+b[i];best=max(best,cur);}=best
+
+CF339A 魔法加法 排序 s123 32121 nlogn 900
+把每个字符看成一个一位数。将这些数从小到大排序，用加号连接，输出算式，不需要计算结果。|数字都只有一位，可以按字符排序。|对字符排序后，依次输出。只在相邻两个数字之间放加号。|两个 1、两个 2 和一个 3 排成 1+1+2+2+3。
+digits=sorted(s)
+='+'.join(digits)
+>sort(s.begin(),s.end());for(int i=0;i<s.size();i++){if(i)cout<<"+";cout<<s[i];}
+
+CF266B 排队礼让 模拟 sBG,k1:50 BBGBG/2 nk 1000
+队伍由 B 和 G 组成。每秒开始时，所有相邻的 BG 同时交换位置。输出 k 秒后的队伍。|同一个人一秒内只能移动一次。|每轮从左到右，发现 BG 就交换并跳过两格。也可对当前字符串一次性替换所有不重叠的 BG。|第 1 秒后为 BGBGB，第 2 秒后为 GBGBB。
+for tick in range(k):s=s.replace('BG','GB')
+=s
+>for(int t=0;t<k;t++)for(int i=1;i<s.size();i++)if(s[i-1]=='B'&&s[i]=='G'){swap(s[i-1],s[i]);i++;}=s

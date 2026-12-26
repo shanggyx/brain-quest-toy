@@ -35,12 +35,12 @@ const url=require('node:url').pathToFileURL(require('node:path').resolve('index.
    }
    el.remove();return count
   });
-  assert.equal(stats,306);
+  assert.equal(stats,360);
   for(const width of [320,390,768,1024,1366]){
    await p.setViewportSize({width,height:800});
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.querySelector('#reading').scrollWidth<=document.querySelector('#reading').clientWidth),'overflow '+width);
    if(width===390)await shot('markdown-phone')
   }
-  assert.deepEqual(errors,[]);console.log('306 statements OK')
+  assert.deepEqual(errors,[]);console.log('360 statements OK')
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

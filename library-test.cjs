@@ -12,11 +12,11 @@ const url=require('node:url').pathToFileURL(require('node:path').resolve('index.
   await shot('library','.catalog');
   for(let l=0;l<3;l++){
    await p.click('[data-level="'+l+'"]');
-   assert((await p.innerText('#total-q')).includes('102'));
+   assert((await p.innerText('#total-q')).includes('120'));
   }
   await p.click('#next-q');assert((await p.innerText('#page-q')).startsWith('2 '));
   await p.click('[data-level="-1"]');
-  await p.selectOption('#tag-q',{label:'KMP'});assert.equal(await p.locator('.quest').count(),5);
+  await p.selectOption('#tag-q',{label:'KMP'});assert.equal(await p.locator('.quest').count(),1);
   await p.selectOption('#tag-q','');
   for(const [topic,name,idx] of [['每站为根','tree',4],['边界回声','string',5],['七日结算','hash',4],['矩形拼片','logic',1],['滚动中位数','median',4]]){
    await p.fill('#search-q',topic);
@@ -66,6 +66,6 @@ const url=require('node:url').pathToFileURL(require('node:path').resolve('index.
   for(const w of [390,320,768,1024,1366]){
    await p.setViewportSize({width:w,height:750});assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'list overflow '+w)
   }
-  assert.deepEqual(errors,[]);console.log('300 lessons, library and Tab OK')
+  assert.deepEqual(errors,[]);console.log('60 topic lessons, library and Tab OK')
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

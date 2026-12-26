@@ -1,0 +1,187 @@
+edit-distance 校稿费用 动态规划 sabcd,tabcd abcd/acd nm 1700
+插入、删除或替换一个字母各花 1。把 s 改成 t 最少花多少？|看两个前缀的最后一位。|表格边界是从空串变来的成本。比较删、增、替换三条路径，相同字母可免费沿对角线走。|只删 b 就能得到 acd，费用 1。
+dp=list(range(len(t)+1))
+for i,c in enumerate(s,1):
+ row=[i]
+ for j,d in enumerate(t,1):row.append(min(row[-1]+1,dp[j]+1,dp[j-1]+(c!=d)))
+ dp=row
+=dp[-1]
+>vector<int>d(t.size()+1);iota(d.begin(),d.end(),0);for(int i=0;i<s.size();i++){vector<int>v{i+1};for(int j=0;j<t.size();j++)v.push_back(min({v.back()+1,d[j+1]+1,d[j]+(s[i]!=t[j])}));d=v;}=d.back()
+
+longest-palindromic-subsequence 删字成镜 区间DP sabcd bbbab n² 1650
+从 s 中任意删字，保持原顺序。最长可以留下多长的回文？|先处理短区间。|两端相同时在内部答案上加二。不同就分别舍弃一端取长者。|删去 a 得到四个 b，原串不对称，最长 4。
+n=len(s)
+dp=[[0]*n for _ in s]
+for i in range(n-1,-1,-1):
+ dp[i][i]=1
+ for j in range(i+1,n):dp[i][j]=2+dp[i+1][j-1] if s[i]==s[j] else max(dp[i+1][j],dp[i][j-1])
+=dp[0][-1]
+>int n=s.size();vector<vector<int>>d(n,vector<int>(n));for(int i=n-1;i>=0;i--){d[i][i]=1;for(int j=i+1;j<n;j++)d[i][j]=s[i]==s[j]?2+d[i+1][j-1]:max(d[i+1][j],d[i][j-1]);}=d[0].back()
+
+palindrome-partitioning-ii 切镜次数 动态规划 sabc aabccb n² 1800
+把 s 切成若干连续回文段，至少切几刀？|固定最后一个回文段。|按右端点扩展回文表。若末段是回文，用前面最少切数加一更新答案。|切成 aa 和 bccb 就够，整串不是回文，要 1 刀。
+n=len(s)
+ok=[[False]*n for _ in s]
+dp=[-1]+[n]*n
+for j in range(n):
+ for i in range(j+1):
+  if s[i]==s[j] and (j-i<2 or ok[i+1][j-1]):
+   ok[i][j]=True
+   dp[j+1]=min(dp[j+1],dp[i]+1)
+=dp[n]
+>int n=s.size();vector<vector<int>>ok(n,vector<int>(n));vector<int>d(n+1,n);d[0]=-1;for(int j=0;j<n;j++)for(int i=0;i<=j;i++)if(s[i]==s[j]&&(j-i<2||ok[i+1][j-1]))ok[i][j]=1,d[j+1]=min(d[j+1],d[i]+1);=d[n]
+
+distinct-subsequences 抄写方案 子序列 sabc#50,tabc#30 bababa/ba nm 1750
+从 s 中选出按原顺序读为 t 的下标，有多少种不同选法？|新字母只能用一次。|空目标有一种选法。遇到相同字母时倒序累加短一个前缀的方案数。|三个 b 后分别有 3、2、1 个可选 a，共 6 种。
+dp=[1]+[0]*len(t)
+for c in s:
+ for j in range(len(t)-1,-1,-1):
+  if c==t[j]:dp[j+1]+=dp[j]
+=dp[-1]
+>vector<ll>d(t.size()+1);d[0]=1;for(char c:s)for(int j=int(t.size())-1;j>=0;j--)if(c==t[j])d[j+1]+=d[j];=d.back()
+
+target-sum 正负配平 背包 a0:10#40,k-20:20 1,2,3,4/0 nS 1700
+给每个数独立加正号或负号，结果为 k 有几种符号方案？S 是数组总和。|每次有两个新去向。|维护每种中间结果的方案数。分别转移到加和减之后的数，零也能让方案翻倍。|正号可放在 1 和 4 上，或 2 和 3 上，共 2 种。
+dp={0:1}
+for x in a:
+ nxt={}
+ for v,c in dp.items():
+  for y in (v+x,v-x):nxt[y]=nxt.get(y,0)+c
+ dp=nxt
+=dp.get(k,0)
+>vector<ll>d(801);d[400]=1;for(int x:a){vector<ll>v(801);for(int i=0;i<=800;i++)if(d[i])v[i+x]+=d[i],v[i-x]+=d[i];d=v;}=d[400+k]
+
+best-time-to-buy-and-sell-stock-with-cooldown 交易冷却 线性DP a 1,2,3,1,4 n 1750
+可多次先买后卖，同一时间最多持一份，卖出次日不能买。每天至多一次操作，求最后空仓的最大利润。|刚卖出和已休息要分开。|分别记录持有、今日卖出、可自由休息三种收益。只从上一日的合法状态转移。|1 买 2 卖，休息后 1 买 4 卖，总共赚 4。
+hold=sold=-100000
+rest=0
+for x in a:hold,sold,rest=max(hold,rest-x),hold+x,max(rest,sold)
+=max(sold,rest)
+>int h=-100000,s=h,r=0;for(int x:a){int t=h+x;h=max(h,r-x);r=max(r,s);s=t;}=max(r,s)
+
+best-time-to-buy-and-sell-stock-iii 两轮交易 动态规划 a 2,6,1,8,3 n 1800
+可以先买后卖至多两轮。必须卖掉第一份后才可再买，最大利润是多少？|分别跟踪第一次和第二次买卖。|维护完成四种动作后最好的余额。从后向前更新，避免使用未来收益。|第一轮赚 4，第二轮赚 7，共 11。
+buy1=buy2=-10000
+sell1=sell2=0
+for p in a:
+ sell2=max(sell2,buy2+p)
+ buy2=max(buy2,sell1-p)
+ sell1=max(sell1,buy1+p)
+ buy1=max(buy1,-p)
+=sell2
+>int u=-10000,v=0,w=u,z=0;for(int x:a){z=max(z,w+x);w=max(w,v-x);v=max(v,u+x);u=max(u,-x);}=z
+
+house-robber-ii 环形橱窗 动态规划 a 9,3,2,8 n 1600
+展柜围成一圈，不能点亮两个相邻展柜。求点亮的最大总价值。只有一个时可点亮。|首尾至少排除一个。|分别去掉头或尾。对剩余直线比较隔位选和跳过当前的收益。|9 与 8 相邻，不能同时选，选 9 与 2 得 11。
+def solve(v):
+ x=y=0
+ for z in v:x,y=y,max(y,x+z)
+ return y
+=a[0] if n==1 else max(solve(a[1:]),solve(a[:-1]))
+>auto f=[&](int l,int r){ll x=0,y=0;for(int i=l;i<r;i++){ll t=max(y,x+a[i]);x=y;y=t;}return y;};=n==1?a[0]:max(f(1,n),f(0,n-1))
+
+delete-and-earn 数字清场 动态规划 a1:50 2,2,3,3,3,4 n+V 1600
+每次取出一个 x 得 x 分，同时移除全部相差 1 的数。最大总分多少？|同值的数可以全部取。|按数值汇总贡献。相邻数值只能选一个，隔一个就可同时取。|三个 3 得 9 分，超过两个 2 加一个 4 的 8 分。
+v=[0]*51
+for x in a:v[x]+=x
+u=w=0
+for x in v:u,w=w,max(w,u+x)
+=w
+>int v[51]={},u=0,w=0;for(int x:a)v[x]+=x;for(int x:v){int t=max(w,u+x);u=w;w=t;}=w
+
+number-of-longest-increasing-subsequence 升序路线数 子序列 a1:10#50 1,3,5,4,7 n² 1700
+严格递增子序列中，达到最大长度的下标选法有多少种？|每个结尾同时存长度和数量。|出现更长方案就替换计数。长度相同就合并方案，最后汇总最长结尾。|中间选 5 或 4 都能达到长度 4，共 2 种。
+d=[1]*n
+cnt=[1]*n
+for i in range(n):
+ for j in range(i):
+  if a[j]>=a[i]:continue
+  if d[j]+1>d[i]:d[i]=d[j]+1;cnt[i]=cnt[j]
+  elif d[j]+1==d[i]:cnt[i]+=cnt[j]
+best=max(d)
+=sum(cnt[i] for i in range(n) if d[i]==best)
+>vector<int>d(n,1);vector<ll>v(n,1);for(int i=0;i<n;i++)for(int j=0;j<i;j++)if(a[j]<a[i]){if(d[j]+1>d[i])d[i]=d[j]+1,v[i]=v[j];else if(d[j]+1==d[i])v[i]+=v[j];}int best=*max_element(d.begin(),d.end());ll ans=0;for(int i=0;i<n;i++)if(d[i]==best)ans+=v[i];=ans
+
+longest-arithmetic-subsequence 等差音列 子序列 a1:50 5,1,3,5,7 n² 1700
+按原顺序挑选，要求相邻选中数的差始终相等。最长能挑多少个？一个数也算。|除了末项还需要公差。|枚举最后两项确定公差。查前一项以相同公差结尾的最长长度。|挑 1、3、5、7，公差为 2，长度 4。
+dp=[{} for _ in a]
+ans=1
+for i in range(n):
+ for j in range(i):
+  d=a[i]-a[j]
+  dp[i][d]=max(dp[i].get(d,0),dp[j].get(d,1)+1)
+  ans=max(ans,dp[i][d])
+=ans
+>vector<array<int,101>>v(n);int ans=1;for(int i=0;i<n;i++)for(int j=0;j<i;j++){int d=a[i]-a[j]+50;v[i][d]=max(v[i][d],max(1,v[j][d])+1);ans=max(ans,v[i][d]);}=ans
+
+stone-game-vii 石子分差 区间DP a#150 2,5,1 n² 1800
+两人轮流移走最左或最右一堆，获得剩下所有石子数的分数。取完结束，都力求自己比对方多得尽量多。先手最终得分减后手是多少？|下一回合对手也要争取最大分差。|用前缀和算移走一端后的收益。减去对手在较短区间能取得的分差，左右取较大。|先取 1 得 7，对手取 2 得 5，最后得 0，分差 2。
+from itertools import accumulate
+s=[0]+list(accumulate(a))
+dp=[[0]*n for _ in a]
+for l in range(n-2,-1,-1):
+ for r in range(l+1,n):dp[l][r]=max(s[r+1]-s[l+1]-dp[l+1][r],s[r]-s[l]-dp[l][r-1])
+=dp[0][-1]
+>vector<ll>s(n+1);partial_sum(a.begin(),a.end(),s.begin()+1);vector<vector<ll>>d(n,vector<ll>(n));for(int i=n-2;i>=0;i--)for(int j=i+1;j<n;j++)d[i][j]=max(s[j+1]-s[i+1]-d[i+1][j],s[j]-s[i]-d[i][j-1]);=d[0].back()
+
+minimum-score-triangulation-of-polygon 彩绘三角 区间DP a#70 1,2,3,4 n³ 1750
+凸多边形按顺序给出顶点权值。用互不相交的对角线分成三角形，每个三角形费用为三顶点权值乘积。最小总费用多少？不足三点为 0。|固定最外侧一条边。|枚举这条边搭配的第三点。加上左右两块多边形的最低费用。|连权值 1 和 3，得到 6 加 12 共 18，比另一条对角线便宜。
+dp=[[0]*n for _ in a]
+for i in range(n-3,-1,-1):
+ for j in range(i+2,n):dp[i][j]=min(dp[i][k]+dp[k][j]+a[i]*a[j]*a[k] for k in range(i+1,j))
+=dp[0][-1]
+>vector<vector<ll>>d(n,vector<ll>(n));for(int i=n-3;i>=0;i--)for(int j=i+2;j<n;j++){d[i][j]=1e15;for(int k=i+1;k<j;k++)d[i][j]=min(d[i][j],d[i][k]+d[k][j]+a[i]*a[j]*a[k]);}=d[0].back()
+
+burst-balloons 彩球奖励 区间DP a1:10#70 3,1,5 n³ 1900
+依次戳破所有球，每次得当前球和左右最近未破球三个数字的乘积，缺失邻居算 1。求最大总分。|先想最后戳哪个。|两侧补 1。固定开区间最后破的球，它两边一定是区间边界，可独立求两侧最高分。|先戳 1 得 15，再戳 3 得 15，最后 5 得 5，共 35。
+a=[1]+a+[1]
+dp=[[0]*(n+2) for _ in a]
+for i in range(n-1,-1,-1):
+ for j in range(i+2,n+2):dp[i][j]=max(dp[i][k]+dp[k][j]+a[i]*a[j]*a[k] for k in range(i+1,j))
+=dp[0][-1]
+>a.insert(a.begin(),1);a.push_back(1);vector<vector<ll>>d(n+2,vector<ll>(n+2));for(int i=n-1;i>=0;i--)for(int j=i+2;j<n+2;j++)for(int k=i+1;k<j;k++)d[i][j]=max(d[i][j],d[i][k]+d[k][j]+a[i]*a[j]*a[k]);=d[0].back()
+
+P1880 环形石堆 区间DP a#55 4,1,2,3 n³ 1800
+石堆围成一圈，每次合并相邻两堆，花费等于合并后重量。合成一堆的最低总费用是多少？|试试从每个空隙剪开。|复制一遍数组把环拉直。按长度求每段最小合并费用，最后取长度为 n 的最小值。|先合 1 和 2 花 3，再与 3 合花 6，最后花 10，共 19。
+from itertools import accumulate
+s=[0]+list(accumulate(a+a))
+d=[[0]*(2*n) for _ in range(2*n)]
+for w in range(2,n+1):
+ for l in range(2*n-w+1):
+  r=l+w-1
+  d[l][r]=s[r+1]-s[l]+min(d[l][k]+d[k+1][r] for k in range(l,r))
+=min(d[i][i+n-1] for i in range(n))
+>vector<int>s(2*n+1);for(int i=0;i<2*n;i++)s[i+1]=s[i]+a[i%n];vector<vector<int>>d(2*n,vector<int>(2*n));for(int w=2;w<=n;w++)for(int i=0;i+w<=2*n;i++){int j=i+w-1;d[i][j]=1e9;for(int k=i;k<j;k++)d[i][j]=min(d[i][j],d[i][k]+d[k+1][j]+s[j+1]-s[i]);}int ans=1e9;for(int i=0;i<n;i++)ans=min(ans,d[i][i+n-1]);=ans
+
+HJ24 合唱队形 子序列 a 1,4,3,5,2 n² 1650
+按原顺序留下先严格升高再严格降低的队形，两侧允许为空。最少移走几个人？|把每个人都试作最高点。|左右分别计算到该点的最长升高和从该点开始的最长降低。两段共用最高点，只算一次。|移走 5 后为 1、4、3、2，只需移走 1 人。
+l=[1]*n;r=[1]*n
+for i in range(n):
+ for j in range(i):
+  if a[j]<a[i]:l[i]=max(l[i],l[j]+1)
+  if a[~j]<a[~i]:r[~i]=max(r[~i],r[~j]+1)
+=n+1-max(x+y for x,y in zip(l,r))
+>vector<int>l(n,1),r(n,1);for(int i=0;i<n;i++)for(int j=0;j<i;j++){if(a[j]<a[i])l[i]=max(l[i],l[j]+1);if(a[n-1-j]<a[n-1-i])r[n-1-i]=max(r[n-1-i],r[n-1-j]+1);}int ans=n;for(int i=0;i<n;i++)ans=min(ans,n+1-l[i]-r[i]);=ans
+
+minimum-cost-for-tickets 旅行通票 动态规划 aR 1,2,4,6,20 n 1700
+a 是需要乘车的日期，重复日期共用车票。连续 1、7、30 天的票分别卖 2、7、20 元，可任选日期启用。最低花费多少？|最后一张票可让有效期截至最后乘车日。|指针分别跳过一周和一月之前的日期。比较三种票价加上此前的最低费用。|前四天行程可用一张周票，20 日另买单票，共 9 元。
+dp=[0]
+idx=[0]*3
+for day in a:
+ costs=[]
+ for j,(w,c) in enumerate([(1,2),(7,7),(30,20)]):
+  while a[idx[j]]<=day-w:idx[j]+=1
+  costs.append(dp[idx[j]]+c)
+ dp.append(min(costs))
+=dp[-1]
+>vector<int>d{0};int v[3]={},w[]={1,7,30},c[]={2,7,20};for(int x:a){int ans=1e9;for(int j=0;j<3;j++){while(a[v[j]]<=x-w[j])v[j]++;ans=min(ans,d[v[j]]+c[j]);}d.push_back(ans);}=d.back()
+
+ABC182D 往返探测 前缀和 a-20:20 2,-3,4 n 1600
+探测器从 0 出发，第 1 轮走第一条指令，第 2 轮顺次走前两条，以此类推到第 n 轮。每条指令是带符号的位移，轮次之间不复位。到过的最大坐标是多少？含起点。|一轮可能在中途跑到最远。|维护前缀总位移及前缀中的最大值。轮初坐标加最大值就是本轮最远点。|首轮到 2，第二轮到 4 后退至 1，第三轮最后回到 4，最大为 4。
+pos=best=total=peak=0
+for x in a:
+ total+=x;peak=max(peak,total)
+ best=max(best,pos+peak)
+ pos+=total
+=best
+>int p=0,b=0,t=0,h=0;for(int x:a){t+=x;h=max(h,t);b=max(b,p+h);p+=t;}=b

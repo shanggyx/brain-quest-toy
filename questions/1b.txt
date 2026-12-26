@@ -1,0 +1,202 @@
+jump-game 水上浮板 贪心 a0:4 2,0,2,0,1 n 1300
+从首块出发，在第 i 块最多向右跳 a[i] 块。能到最后吗？|关注最远能到哪。|只遍历已经能到的位置。每一步尝试把边界向右推。|先跳两块再跳两块，绕过两个零。
+far=0
+for i,x in enumerate(a):
+ if i>far:break
+ far=max(far,i+x)
+!far>=n-1
+>int far=0;for(int i=0;i<n&&i<=far;i++)far=max(far,i+int(a[i]));!far>=n-1
+
+asteroid-collision 碎星带 栈 a=-8.-5.-3.3.5.8 8,3,-5,-8,5 n 1450
+石块从左到右排列，正向右，负向左，等速。相撞时绝对值小的消失，相等都消失。输出剩余序列，空则输出 EMPTY。|只有右行遇左行会撞。|让新石块与栈顶反复碰撞。仍然存在时再入栈。|−5 撞碎 3 后被 8 撞碎，两个 8 同归于尽，只剩 5。
+q=[]
+for x in a:
+ while q and q[-1]>0>x:
+  y=q.pop()
+  if y>=-x:x=y if y>-x else 0;break
+ if x:q.append(x)
+=*(q or ['EMPTY'])
+>vector<ll>q;for(ll x:a){while(!q.empty()&&q.back()>0&&x<0){ll y=q.back();q.pop_back();if(y>=-x){x=y>-x?y:0;break;}}if(x)q.push_back(x);}if(q.empty())cout<<"EMPTY";for(auto x:q)cout<<x<<" ";
+
+daily-temperatures 暖日预报 单调栈 a 20,19,21,21,24 n 1400
+对每一天，输出再等几天首次遇到更高温，等不到填 0。|哪些日子还在等？|栈存还没等到升温的下标。今天更暖就依次结算栈顶。|前两天都等到 21，两个 21 都等到 24，得到 2 1 2 1 0。
+q=[]
+ans=[0]*n
+for i,x in enumerate(a):
+ while q and a[q[-1]]<x:
+  j=q.pop()
+  ans[j]=i-j
+ q.append(i)
+=*ans
+>vector<int>q,v(n);for(int i=0;i<n;i++){while(!q.empty()&&a[q.back()]<a[i]){v[q.back()]=i-q.back();q.pop_back();}q.push_back(i);}for(int x:v)cout<<x<<" ";
+
+container-with-most-water 蓄水挡板 双指针 a 2,7,1,5,3 n 1400
+等距排列竖板，高度为 a。选两块，容量为距离乘较矮板高度。输出最大容量，不足两块输出 0。|固定矮板，缩短距离有利吗？|从两端开始。移动较矮板才有机会提高容量。|第二和第五块容量 9，第二和第四块达到 10。
+l,r=0,n-1
+ans=0
+while l<r:
+ ans=max(ans,(r-l)*min(a[l],a[r]))
+ if a[l]<a[r]:l+=1
+ else:r-=1
+=ans
+>ll ans=0;int l=0,r=n-1;while(l<r){ans=max(ans,(r-l)*min(a[l],a[r]));if(a[l]<a[r])l++;else r--;}=ans
+
+jump-game-ii 最少跳跃 贪心 a0:6 2,3,1,1,4 n 1500
+首格出发，每步可右跳最多当前数值的格数。到末格最少几步？到不了输出 −1。|一步能到的所有位置一起处理。|扫描当前层能覆盖的位置。走到边界时切换到下一层，若边界不再前进则无解。|跳到第二格，再跳三格到末尾，共 2 步。
+end=far=steps=0
+for i in range(n-1):
+ far=max(far,i+a[i])
+ if i==end:
+  if far==i:steps=-1;break
+  end=far;steps+=1
+=steps
+>int r=0,f=0,t=0;for(int i=0;i<n-1;i++){f=max(f,i+int(a[i]));if(i==r){if(f==i){t=-1;break;}r=f;t++;}}=t
+
+sort-colors 三色分区 双指针 a0:2 2,0,1,0,2 n 1350
+把编号 0、1、2 的球原地按编号升序排列，输出排列。试着只扫一遍。|两边各留一个边界。|左边收集零，右边收集二。右端换来的球还没检查，先别前进。|两个零靠左，两个二靠右，中间只剩一个一。
+l=i=0
+r=n-1
+while i<=r:
+ if a[i]==2:a[i],a[r]=a[r],a[i];r-=1
+ else:
+  if a[i]==0:a[i],a[l]=a[l],a[i];l+=1
+  i+=1
+=*a
+>int l=0,i=0,r=n-1;while(i<=r)if(a[i]==2)swap(a[i],a[r--]);else{if(!a[i])swap(a[i],a[l++]);i++;}for(int x:a)cout<<x<<" ";
+
+ABC130D 大额订单 双指针 a,k1:300 2,3,1,4/6 n 1400
+有多少个连续非空区间的总额至少为 k？|达标后右侧可以随意延长。|逐步扩大右端。每次左端可移除时把以它开头且从当前右端往后的所有区间计入。|前三项、后三项和整个数组都满足，共 3 段。
+l=t=ans=0
+for i,x in enumerate(a):
+ t+=x
+ while t>=k:ans+=n-i;t-=a[l];l+=1
+=ans
+>int l=0,t=0,ans=0;for(int i=0;i<n;i++){t+=a[i];while(t>=k){ans+=n-i;t-=a[l++];}}=ans
+
+rotate-array 传送带 模拟 a,k0:10000 1,4,6,8/6 n 1200
+每次末项移到最前，其余右移一格。输出做 k 次后的序列。|整圈不影响结果。|对长度取余。把尾部相应长度的一段接到前面。|六步等价两步，得到 6 8 1 4。
+k%=n
+v=a[-k:]+a[:-k]
+=*v
+>k%=n;rotate(a.begin(),a.end()-k,a.end());for(int x:a)cout<<x<<" ";
+
+minimum-size-subarray-sum 最短筹款 滑动窗口 a,k1:500 2,3,1,2,4,3/7 n 1350
+每天收到正数捐款。至少筹到 k 元最短需要连续几天？无解输出 0。|达标后收缩左侧。|右侧不断补充金额。达标时反复删去最左一天并记录最短长度。|4 和 3 刚好达标，单天不够，答案 2。
+l=total=0
+ans=n+1
+for i,x in enumerate(a):
+ total+=x
+ while total>=k:
+  ans=min(ans,i-l+1)
+  total-=a[l];l+=1
+=ans if ans<=n else 0
+>int l=0,t=0,ans=n+1;for(int i=0;i<n;i++){t+=a[i];while(t>=k){ans=min(ans,i-l+1);t-=a[l++];}}=ans>n?0:ans
+
+subarray-sum-equals-k 精准账期 哈希 a-5:5,k-10:10 2,-1,2,1/3 n 1400
+有几段非空连续交易的合计正好为 k？|利用两个累计值相减。|记录每个前缀和出现几次。先查当前总和减 k，再登记当前值。|前三笔和最后两笔分别凑成 3，共 2 段。
+cnt={0:1}
+total=ans=0
+for x in a:
+ total+=x
+ ans+=cnt.get(total-k,0)
+ cnt[total]=cnt.get(total,0)+1
+=ans
+>unordered_map<int,int>v{{0,1}};int t=0,ans=0;for(int x:a){t+=x;ans+=v[t-k];v[t]++;}=ans
+
+contiguous-array 平票区间 哈希 a0:1 1,1,0,0,1 n 1400
+求连续区间中 0 和 1 一样多的最大长度，不存在输出 0。|把零当作负一。|记录每个累计差第一次出现的位置。相同差值之间必然平衡。|前四项各两个，整段多一个 1，最长 4。
+first={0:-1}
+d=ans=0
+for i,x in enumerate(a):
+ d+=2*x-1
+ first.setdefault(d,i)
+ ans=max(ans,i-first[d])
+=ans
+>unordered_map<int,int>v{{0,-1}};int d=0,ans=0;for(int i=0;i<n;i++){d+=2*a[i]-1;v.emplace(d,i);ans=max(ans,i-v[d]);}=ans
+
+longest-consecutive-sequence 连号藏品 集合 a-20:20 7,1,4,3,2,2 n 1350
+打乱的编号中，能凑出多长的一串连续整数？重复编号只用一次。|从没有前驱的数字出发。|先用集合去重。只在一段的起点向上连续查找。|1 到 4 连续，重复的 2 不增加长度，得到 4。
+v=set(a)
+ans=0
+for x in v:
+ if x-1 in v:continue
+ y=x
+ while y in v:y+=1
+ ans=max(ans,y-x)
+=ans
+>unordered_set<int>v(a.begin(),a.end());int ans=0;for(int x:v)if(!v.count(x-1)){int y=x;while(v.count(y))y++;ans=max(ans,y-x);}=ans
+
+h-index 引用指标 计数 a0:100 3,0,6,1,5 nlogn 1300
+a 记录每篇论文被引用的次数。找最大的 h，使至少 h 篇论文各被引用至少 h 次。|先看引用最多的论文。|从大到小排序。检查第 h 篇的引用是否还够 h。|6、5、3 都达到 3，第四篇不足 4，答案 3。
+a.sort(reverse=True)
+h=0
+while h<n and a[h]>h:h+=1
+=h
+>sort(a.rbegin(),a.rend());int h=0;while(h<n&&a[h]>h)h++;=h
+
+top-k-frequent-elements 热门榜 频次 K,a1:20 2/3,4,3,2,2,5 nlogn 1300
+按出现次数从多到少列出前 k 个不同编号，并列时小号优先。种类不足就全部列出。|计数后再排序。|按次数取负和编号组成排序依据。输出排在前面的编号。|2 和 3 都出现两次，小号在前，输出 2 3。
+from collections import Counter
+cnt=Counter(a)
+rank=sorted(cnt,key=lambda x:(-cnt[x],x))
+=*rank[:k]
+>map<int,int>cnt;for(int x:a)cnt[x]++;vector<pair<int,int>>v;for(auto [x,c]:cnt)v.emplace_back(-c,x);sort(v.begin(),v.end());for(int i=0;i<k&&i<v.size();i++)cout<<v[i].second<<" ";
+
+boats-to-save-people 救生艇 贪心 a,k1:160 3,2,2,1/3 nlogn 1350
+每艘船最多两人，载重 k，a 为体重。最少几艘能全部运走？不可能输出 −1。|最重的人能和最轻的人同船吗？|排序后先安置最重者。能捎带最轻者就配对，否则只能独乘。|3 独乘，2 和 1 同乘，另一个 2 独乘，共 3 艘。
+a.sort()
+l,r=0,n-1
+ans=0
+while l<=r:
+ if a[l]+a[r]<=k:l+=1
+ r-=1;ans+=1
+=-1 if a[-1]>k else ans
+>sort(a.begin(),a.end());int l=0,r=n-1,ans=0;while(l<=r){if(a[l]+a[r]<=k)l++;r--;ans++;}=a.back()>k?-1:ans
+
+merge-intervals 合并预约 排序 a,b 1,3,9/4,5,11 nlogn 1300
+每对 a[i] 和 b[i] 是一次预约的两个端点，先后不限。相交或端点相同的合并。最终还有几个区间？|按左端点排序。|维护最后一个区间的右端点。下个起点在它以外才新增区间。|前两个区间合并成 1 到 5，另有 9 到 11，共 2 个。
+end=ans=0
+for l,r in sorted((min(x,y),max(x,y)) for x,y in zip(a,b)):
+ if l>end:ans+=1
+ end=max(end,r)
+=ans
+>vector<pair<int,int>>v;for(int i=0;i<n;i++)v.push_back(minmax(a[i],b[i]));sort(v.begin(),v.end());int r=0,ans=0;for(auto [x,y]:v){ans+=x>r;r=max(r,y);}=ans
+
+non-overlapping-intervals 会场排期 贪心 a,b 1,2,4,1/3,5,2,6 nlogn 1400
+第 i 场从 a[i] 开始，持续 b[i] 分钟。结束时可立即开下一场。最少取消几场才能只用一间会场？|尽早空出会场。|按结束时间排序。每次保留第一个来得及参加的活动。|第一场结束于 4，能接第三场，最多保留两场，取消 2 场。
+end=0
+ans=n
+for r,l in sorted((x+y,x) for x,y in zip(a,b)):
+ if l>=end:end=r;ans-=1
+=ans
+>vector<pair<int,int>>v;for(int i=0;i<n;i++)v.emplace_back(a[i]+b[i],a[i]);sort(v.begin(),v.end());int t=0,ans=n;for(auto [r,l]:v)if(l>=t)t=r,ans--;=ans
+
+koko-eating-bananas 每小时配额 二分 a,k1:1000 3,6,7,11/8 nlogV 1400
+每小时只选一堆吃，最多吃固定的 v 个，不足则吃完这堆。在 k 小时内吃光 a 的最小整数 v 是多少？无解输出 −1。|速度越高用时越短。|每堆用时向上取整。二分找首个总用时不超限的速度。|速度 4 用时 1、2、2、3 共 8，速度 3 要 10 小时。
+l,r=1,max(a)
+while l<r:
+ mid=(l+r)//2
+ if sum((x+mid-1)//mid for x in a)<=k:r=mid
+ else:l=mid+1
+=l if n<=k else -1
+>int l=1,r=*max_element(a.begin(),a.end());while(l<r){int mid=(l+r)/2,t=0;for(int x:a)t+=(x+mid-1)/mid;if(t<=k)r=mid;else l=mid+1;}=n<=k?l:-1
+
+find-first-and-last-position-of-element-in-sorted-array 双侧边界 二分 aR,x1:1000 2,6,6,6,8/6 logn 1200
+在升序数组中找 x 的首次和末次出现下标，从 0 开始。未出现输出两个 −1。|分别找不小于和大于的位置。|两次二分得到左闭右开范围。右端减一才是末次出现位置。|6 占据下标 1 到 3，输出 1 3。
+from bisect import bisect_left,bisect_right
+l=bisect_left(a,x)
+r=bisect_right(a,x)
+if l==r:print(-1,-1)
+else:print(l,r-1)
+>auto [l,r]=equal_range(a.begin(),a.end(),x);if(l==r)cout<<"-1 -1";else cout<<l-a.begin()<<" "<<r-a.begin()-1;
+
+ABC141D 折价券 堆 a,k1:100 7,9,3/2 (n+k)logn 1300
+每张券让某件商品现价减半向下取整，同一商品可多次使用。用完 k 张后总价最低是多少？|价格越高，当前优惠越大。|每次取出最贵商品。更新价格后放回最大堆。|先将 9 改为 4，再将 7 改为 3，合计 10。
+import heapq
+q=[-x for x in a]
+heapq.heapify(q)
+for i in range(k):
+ x=-heapq.heappop(q)
+ heapq.heappush(q,-(x//2))
+=-sum(q)
+>priority_queue<int>q(a.begin(),a.end());while(k--){int x=q.top();q.pop();q.push(x/2);}int ans=0;while(!q.empty()){ans+=q.top();q.pop();}=ans

@@ -1,0 +1,127 @@
+rotting-oranges 仓库扩散 多源BFS g012 211:110:011 nm 1650
+0 是空位，1 是鲜果，2 是坏果。每分钟所有坏果同时让上下左右的鲜果变坏。多久后没有鲜果？始终有剩余输出 −1。|所有坏果同时入队。|用到达时间区分每一轮。首次感染时立即标记，最后检查是否有遗漏。|从左上角扩散到右下角，最晚需要 4 分钟。
+q=[(i,j,0) for i in range(n) for j in range(m) if g[i][j]=='2']
+time=0
+for i,j,time in q:
+ for x,y in ((i+1,j),(i-1,j),(i,j+1),(i,j-1)):
+  if 0<=x<n and 0<=y<m and g[x][y]=='1':g[x][y]='2';q.append((x,y,time+1))
+=-1 if any('1' in row for row in g) else time
+>vector<array<int,3>>q;int d[]={0,1,0,-1,0},t=0,c=0;for(int i=0;i<n;i++)for(int j=0;j<m;j++){if(g[i][j]=='2')q.push_back({i,j,0});c+=g[i][j]=='1';}for(int h=0;h<q.size();h++){auto [i,j,u]=q[h];t=u;for(int k=0;k<4;k++){int x=i+d[k],y=j+d[k+1];if(x>=0&&x<n&&y>=0&&y<m&&g[x][y]=='1')g[x][y]='2',c--,q.push_back({x,y,t+1});}}=c?-1:t
+
+HJ43 迷宫路书 BFS g01 001:000:110 nm 1700
+0 可走，1 是墙。从左上到右下可上下左右移动。输出最短路线的方向串，按 D、L、R、U 优先级取最早的方案。无路输出 NONE，原地到达输出 STAY。|入队时记下上一格。|按指定方向顺序广搜。回溯每格第一次被访问时使用的方向，再反转。|先下再右两次再下，DRRD 比另一条同长路线优先。
+q=[] if g[0][0]=='1' else [(0,0)]
+pre={(0,0):None} if q else {}
+for i,j in q:
+ for x,y,c in ((i+1,j,'D'),(i,j-1,'L'),(i,j+1,'R'),(i-1,j,'U')):
+  if 0<=x<n and 0<=y<m and g[x][y]=='0' and (x,y) not in pre:pre[x,y]=(i,j,c);q.append((x,y))
+i,j=n-1,m-1
+out=[]
+if (i,j) not in pre:print('NONE')
+else:
+ while i or j:i,j,c=pre[i,j];out.append(c)
+ print(''.join(out[::-1]) or 'STAY')
+>vector<pair<int,int>>q;vector<vector<int>>p(n,vector<int>(m,-1));if(g[0][0]=='0')q.emplace_back(0,0),p[0][0]=4;int a[]={1,0,0,-1},b[]={0,-1,1,0};for(int h=0;h<q.size();h++){auto [i,j]=q[h];for(int k=0;k<4;k++){int x=i+a[k],y=j+b[k];if(x>=0&&x<n&&y>=0&&y<m&&g[x][y]=='0'&&p[x][y]<0)p[x][y]=k,q.emplace_back(x,y);}}int i=n-1,j=m-1;string s;if(p[i][j]<0)s="ENON";else while(i||j){int k=p[i][j];s+="DLRU"[k];i-=a[k];j-=b[k];}reverse(s.begin(),s.end());=s.empty()?"STAY":s
+
+ABC308D 循环口令 BFS gsnuke snu:uek:kee nm 1650
+从左上走到右下，只能上下左右走。经过的字母连起来必须是无限重复 snuke 的一个前缀，包含起点。可行吗？|每个字母唯一确定下一步。|检查起点是 s。队列扩展时只接受下一字母且尚未访问的格子。|沿上边向右两次再向下读到 snuke，正好符合口令。
+word='snuke'
+q=[(0,0)] if g[0][0]=='s' else []
+seen=set(q)
+for i,j in q:
+ c=word[(word.index(g[i][j])+1)%5]
+ for x,y in ((i+1,j),(i-1,j),(i,j+1),(i,j-1)):
+  if 0<=x<n and 0<=y<m and (x,y) not in seen and g[x][y]==c:seen.add((x,y));q.append((x,y))
+!(n-1,m-1) in seen
+>string w="snuke";vector<pair<int,int>>q;vector<vector<int>>v(n,vector<int>(m));if(g[0][0]=='s')v[0][0]=1,q.emplace_back(0,0);int d[]={0,1,0,-1,0};for(int h=0;h<q.size();h++){auto [i,j]=q[h];char c=w[(w.find(g[i][j])+1)%5];for(int k=0;k<4;k++){int x=i+d[k],y=j+d[k+1];if(x>=0&&x<n&&y>=0&&y<m&&!v[x][y]&&g[x][y]==c)v[x][y]=1,q.emplace_back(x,y);}}!v[n-1][m-1]
+
+P1162 封闭水域 BFS g01 11110:10010:11110 nm 1650
+1 是堤坝，0 是水。水能上下左右流动。输出不能流到边界的水格数量。|从外侧向里找。|把边界所有水格同时入队。标记连通的水后，剩下的水就被包围。|中间两格被围住，右边一列能流出去，答案 2。
+q=[(i,j) for i in range(n) for j in range(m) if g[i][j]=='0' and (i in (0,n-1) or j in (0,m-1))]
+for i,j in q:g[i][j]='2'
+for i,j in q:
+ for x,y in ((i+1,j),(i-1,j),(i,j+1),(i,j-1)):
+  if 0<=x<n and 0<=y<m and g[x][y]=='0':g[x][y]='2';q.append((x,y))
+=sum(row.count('0') for row in g)
+>vector<pair<int,int>>q;int d[]={1,0,-1,0,1},c=0;for(int i=0;i<n;i++)for(int j=0;j<m;j++)if(g[i][j]=='0'){c++;if(!i||!j||i==n-1||j==m-1)q.emplace_back(i,j),g[i][j]='2';}for(int h=0;h<q.size();h++){auto [i,j]=q[h];for(int k=0;k<4;k++){int x=i+d[k],y=j+d[k+1];if(x>=0&&x<n&&y>=0&&y<m&&g[x][y]=='0')g[x][y]='2',q.emplace_back(x,y);}}=c-int(q.size())
+
+P1443 骑士最短步 BFS x1:30,y1:30 3/4 xy 1600
+在 x 行 y 列棋盘上从左上出发，每步一轴移动 2 格，另一轴移动 1 格，正反均可。按行输出到各格最少步数，无法到达写 −1。|一次只需考虑八个落点。|从起点广搜。未访问落点的步数等于当前步数加一。|起点为 0，第二行第三列和第三行第二列一步可达，右下角要 3 步。
+q=[(0,0)]
+d=[[-1]*y for _ in range(x)]
+d[0][0]=0
+for i,j in q:
+ for u in (-2,-1,1,2):
+  for v in (3-abs(u),abs(u)-3):
+   r,c=i+u,j+v
+   if 0<=r<x and 0<=c<y and d[r][c]<0:d[r][c]=d[i][j]+1;q.append((r,c))
+for row in d:print(*row)
+>vector<pair<int,int>>q{{0,0}};vector<vector<int>>d(x,vector<int>(y,-1));d[0][0]=0;for(int h=0;h<q.size();h++){auto [i,j]=q[h];for(int u:{-2,-1,1,2})for(int v:{3-abs(u),abs(u)-3}){int r=i+u,c=j+v;if(r>=0&&r<x&&c>=0&&c<y&&d[r][c]<0)d[r][c]=d[i][j]+1,q.emplace_back(r,c);}}for(auto &r:d){for(int t:r)cout<<t<<" ";cout<<"\n";}
+
+number-of-islands 群岛航拍 DFS g01 1100:0101:1001 nm 1600
+1 是陆地，0 是海。上下左右连成一片算一座岛，斜角不算。共有多少座岛？|发现陆地后一次走完整座岛。|扫描每一格。遇到未标记陆地就增加答案，用栈把周围连通陆地一起标记。|左上三格一座，右边两格一座，左下单独一座，共 3 座。
+ans=0
+for i in range(n):
+ for j in range(m):
+  if g[i][j]!='1':continue
+  ans+=1
+  stack=[(i,j)];g[i][j]='0'
+  while stack:
+   r,c=stack.pop()
+   for x,y in ((r+1,c),(r-1,c),(r,c+1),(r,c-1)):
+    if 0<=x<n and 0<=y<m and g[x][y]=='1':g[x][y]='0';stack.append((x,y))
+=ans
+>int ans=0;auto f=[&](auto&&f,int i,int j)->void{if(i<0||i>=n||j<0||j>=m||g[i][j]!='1')return;g[i][j]='0';f(f,i+1,j);f(f,i-1,j);f(f,i,j+1);f(f,i,j-1);};for(int i=0;i<n;i++)for(int j=0;j<m;j++)if(g[i][j]=='1')ans++,f(f,i,j);=ans
+
+course-schedule 课程环 拓扑排序 aI,bI 0,1,2,0/1,2,3,2 n 1650
+有 n 门课，从 0 编号。每条规则要求 a[i] 必须在 b[i] 之前完成。是否存在学完所有课的顺序？|从没有先修要求的课开始。|统计每门课还差几项先修。逐门移除并解锁后续，检查是否全部解锁。|顺次学 0、1、2、3 满足四条规则。
+adj=[[] for _ in a]
+need=[0]*n
+for x,y in zip(a,b):adj[x].append(y);need[y]+=1
+q=[i for i in range(n) if not need[i]]
+for x in q:
+ for y in adj[x]:
+  need[y]-=1
+  if not need[y]:q.append(y)
+!len(q)==n
+>vector<vector<int>>v(n);vector<int>d(n),q;for(int i=0;i<n;i++)v[a[i]].push_back(b[i]),d[b[i]]++;for(int i=0;i<n;i++)if(!d[i])q.push_back(i);for(int i=0;i<q.size();i++)for(int y:v[q[i]])if(!--d[y])q.push_back(y);!q.size()==n
+
+is-graph-bipartite 两色分队 BFS aI,bI 0,1,2,3/1,2,3,0 n 1650
+把编号从 0 开始的 n 人分成两队。每对 a[i]、b[i] 必须异队。能满足所有要求吗？|邻居涂成相反颜色。|从每个未涂色的点开始广搜。遇到相连同色点即产生矛盾。|0 和 2 同队，1 和 3 同队，四条限制全部满足。
+adj=[[] for _ in a]
+for x,y in zip(a,b):adj[x].append(y);adj[y].append(x)
+color=[0]*n
+ok=True
+for i in range(n):
+ if color[i]:continue
+ color[i]=1;q=[i]
+ for x in q:
+  for y in adj[x]:
+   if not color[y]:color[y]=-color[x];q.append(y)
+   if color[y]==color[x]:ok=False
+!ok
+>vector<vector<int>>v(n);vector<int>c(n);bool ok=true;for(int i=0;i<n;i++)v[a[i]].push_back(b[i]),v[b[i]].push_back(a[i]);for(int i=0;i<n;i++)if(!c[i]){c[i]=1;vector<int>q{i};for(int j=0;j<q.size();j++){int x=q[j];for(int y:v[x]){if(!c[y])c[y]=-c[x],q.push_back(y);if(c[x]==c[y])ok=false;}}}!ok
+
+longest-cycle-in-a-graph 最大回路 环检测 aI 1,2,3,1,4 n 1750
+每个节点 i 只有一条指向 a[i] 的边，编号从 0 开始。最长有向环含几个节点？自环算 1。|记录本轮开始时的时间戳。|沿边前进并编号。遇到本轮访问过的点时，两次时间之差就是环长。|1、2、3 形成三点环，4 只有自环，最长 3。
+time=[0]*n
+clock=1;best=0
+for x in range(n):
+ start=clock
+ while not time[x]:
+  time[x]=clock;clock+=1;x=a[x]
+ if time[x]>=start:best=max(best,clock-time[x])
+=best
+>vector<int>v(n);int t=1,best=0;for(int x:a){int start=t;while(!v[x])v[x]=t++,x=a[x];if(v[x]>=start)best=max(best,t-v[x]);}=best
+
+CF580C 猫咪小径 树上搜索 aT,b0:1,k1:5 0,0,0,1,1/1,1,0,0,1/2 n 1650
+0 是根，其余 i 的父节点是 a[i]。b 中的 1 表示有猫。沿根到叶子的路，连续有猫的节点不能超过 k 个。能到几个叶子？没有孩子的节点就是叶子。|超过上限后整条分支都无效。|按编号从父亲传递连续长度。即使后来断开，也要保留此前违规的标记。|叶子 2、3 可到达，去 4 会连续经过三只猫，答案 2。
+leaf=[True]*n
+run=[0]*n
+ok=[True]*n
+for i in range(n):
+ if i:leaf[a[i]]=False
+ run[i]=run[a[i]]+1 if b[i] else 0
+ ok[i]=ok[a[i]] and run[i]<=k
+=sum(x and y for x,y in zip(leaf,ok))
+>vector<int>leaf(n,1),r(n),ok(n,1);for(int i=0;i<n;i++){if(i)leaf[a[i]]=0;r[i]=b[i]?r[a[i]]+1:0;ok[i]=ok[a[i]]&&r[i]<=k;}int ans=0;for(int i=0;i<n;i++)ans+=leaf[i]&&ok[i];=ans

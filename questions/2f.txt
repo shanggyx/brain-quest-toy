@@ -1,0 +1,170 @@
+sliding-window-maximum 移动峰值 单调队列 K,a-50:50 3/2,6,4,1,5,8 n 1700
+窗口从左往右每次移动一格，依次输出每个长度为 k 的窗口的最大值。|更晚出现且更大的值更有用。|双端队列中按数值递减存下标。队尾移除弱者，队首移除过期者。|四个窗口最高值分别为 6、6、5、8。
+from collections import deque
+q=deque()
+for i,x in enumerate(a):
+ while q and q[0]<=i-k:q.popleft()
+ while q and a[q[-1]]<=x:q.pop()
+ q.append(i)
+ if i>=k-1:print(a[q[0]],end=' ')
+>deque<int>q;for(int i=0;i<n;i++){while(q.size()&&q.front()<=i-k)q.pop_front();while(q.size()&&a[q.back()]<=a[i])q.pop_back();q.push_back(i);if(i>=k-1)cout<<a[q.front()]<<" ";}
+
+largest-rectangle-in-histogram 天际矩形 单调栈 a0:100 2,1,5,6,2,3 n 1850
+直方图每根柱宽 1，高度见 a。底边落在横轴上且完全在柱内的最大矩形面积是多少？|第一次遇到更矮的柱时结算。|栈存递增高度的下标。弹出的柱可向左延伸到新栈顶之后，向右到当前之前。|中间高度 5 与 6 可铺宽 2 高 5，面积 10。
+q=[-1]
+ans=0
+for i,x in enumerate(a+[0]):
+ while len(q)>1 and a[q[-1]]>x:
+  h=a[q.pop()]
+  ans=max(ans,h*(i-q[-1]-1))
+ q.append(i)
+=ans
+>a.push_back(0);vector<int>q{-1};ll ans=0;for(int i=0;i<=n;i++){while(q.size()>1&&a[q.back()]>a[i]){ll h=a[q.back()];q.pop_back();ans=max(ans,h*(i-q.back()-1));}q.push_back(i);}=ans
+
+trapping-rain-water 雨后积水 双指针 a0:20 3,0,2,0,4 n 1750
+相邻柱子宽 1，高度见 a，两端敞开。下雨后凹处最多能存多少单位水？|水位受较矮一侧限制。|同时记录左右见过的最高墙。每次从较低墙一侧结算当前格。|三处低点分别存 3、1、3，共 7 单位。
+l,r=0,n-1
+left=right=ans=0
+while l<=r:
+ left=max(left,a[l]);right=max(right,a[r])
+ if left<=right:ans+=left-a[l];l+=1
+ else:ans+=right-a[r];r-=1
+=ans
+>int l=0,r=n-1;ll u=0,v=0,ans=0;while(l<=r){u=max(u,a[l]);v=max(v,a[r]);if(u<=v)ans+=u-a[l++];else ans+=v-a[r--];}=ans
+
+minimum-window-substring 最小覆盖串 滑动窗口 sabcd,tabcd dabcaab/aab n+m 1800
+s 的最短连续段要包含 t 中每种字母至少相同次数。输出最短长度，无解输出 0。|记录还缺多少个字母。|右移时补足缺口。满足后不断移走左端，直到重新缺字母。|最后三个位置正好组成 aab，最短 3。
+from collections import Counter
+d=Counter(t)
+need=len(t)
+l=0;ans=len(s)+1
+for i,c in enumerate(s):
+ need-=d[c]>0;d[c]-=1
+ while not need:
+  ans=min(ans,i-l+1)
+  d[s[l]]+=1;need+=d[s[l]]>0;l+=1
+=ans if ans<=len(s) else 0
+>int d[256]={},need=t.size(),l=0,ans=s.size()+1;for(char c:t)d[c]++;for(int i=0;i<s.size();i++){need-=d[s[i]]-->0;while(!need){ans=min(ans,i-l+1);need+=++d[s[l++]]>0;}}=ans>s.size()?0:ans
+
+shortest-subarray-with-sum-at-least-k 负数账期 单调队列 a-10:10,k1:50 3,-2,5,1/6 n 1900
+数值可负。求和至少为 k 的最短非空连续段长度，无解输出 −1。|更晚且前缀和更小的起点占优。|按前缀和递增存候选。队首达标就结算并移除，队尾劣势起点也删去。|5 与 1 合计 6，单项不够，最短 2。
+from collections import deque
+q=deque([(0,0)])
+p=0;ans=n+1
+for i,x in enumerate(a,1):
+ p+=x
+ while q and p-q[0][1]>=k:ans=min(ans,i-q.popleft()[0])
+ while q and q[-1][1]>=p:q.pop()
+ q.append((i,p))
+=ans if ans<=n else -1
+>deque<pair<int,int>>q{{0,0}};int p=0,ans=n+1;for(int i=1;i<=n;i++){p+=a[i-1];while(q.size()&&p-q.front().second>=k){ans=min(ans,i-q.front().first);q.pop_front();}while(q.size()&&q.back().second>=p)q.pop_back();q.emplace_back(i,p);}=ans>n?-1:ans
+
+maximum-sum-circular-subarray 环形热量 线性DP a-20:20 5,-6,4 n 1700
+选环形数组上一段非空连续区间，最多走一圈。输出最大和。|跨过首尾的方案排除了中间一段。|同时计算普通最大和与最小和。比较普通最大值和总和减最小值，不能把整个数组都排除。|首尾 4 与 5 连起来得 9。
+hi=lo=best=worst=a[0]
+for x in a[1:]:
+ hi=max(x,hi+x);lo=min(x,lo+x)
+ best=max(best,hi);worst=min(worst,lo)
+=best if best<0 else max(best,sum(a)-worst)
+>ll u=a[0],v=u,b=u,w=u,t=u;for(int i=1;i<n;i++){ll x=a[i];t+=x;u=max(x,u+x);v=min(x,v+x);b=max(b,u);w=min(w,v);}=b<0?b:max(b,t-w)
+
+3sum-closest 三数靠近 双指针 a-20:20,x-30:30 -4,2,5,8/4 n² 1600
+挑三个不同位置，使和尽量接近 x。输出最小绝对误差，不够三个输出 −1。|先排序并固定最小数。|另两数从两端向内找。和小就增加左边，和大就减少右边。|−4、2、5 合计 3，离 4 只差 1。
+a.sort()
+ans=100
+for i in range(n-2):
+ l,r=i+1,n-1
+ while l<r:
+  d=a[i]+a[l]+a[r]-x
+  ans=min(ans,abs(d))
+  if d<0:l+=1
+  else:r-=1
+=ans if n>=3 else -1
+>sort(a.begin(),a.end());ll ans=100;for(int i=0;i<n-2;i++){int l=i+1,r=n-1;while(l<r){ll d=a[i]+a[l]+a[r]-x;ans=min(ans,abs(d));if(d<0)l++;else r--;}}=n<3?-1:ans
+
+candy 发糖规则 贪心 a 1,3,4,3,2 n 1700
+排成一行，每人至少一颗糖。评分高于邻居时必须比该邻居拿得多。求最少糖数。|左右两侧分开满足。|从左往右处理上升段。从右往左补足下降段，保留两边要求中的较大者。|依次发 1、2、3、2、1，合计 9。
+v=[1]*n
+for i in range(1,n):
+ if a[i]>a[i-1]:v[i]=v[i-1]+1
+for i in range(n-2,-1,-1):
+ if a[i]>a[i+1]:v[i]=max(v[i],v[i+1]+1)
+=sum(v)
+>vector<int>v(n,1);for(int i=1;i<n;i++)if(a[i]>a[i-1])v[i]=v[i-1]+1;for(int i=n-2;i>=0;i--)if(a[i]>a[i+1])v[i]=max(v[i],v[i+1]+1);=accumulate(v.begin(),v.end(),0)
+
+split-array-largest-sum 装车分批 二分 K,a 2/7,2,5,10,8 nlogS 1700
+按原顺序分成 k 个非空连续批次，使最重一批尽量轻。输出最小可能的最大批重，S 为总重量。|给定容量时最少要几批？|能装下就继续装。若所需批数不超过 k，就能再拆分，二分找到最低容量。|前三件合计 14，后两件 18，其他切法最大值更高，输出 18。
+l,r=max(a),sum(a)
+while l<r:
+ mid=(l+r)//2
+ parts=1;w=0
+ for x in a:
+  if w+x>mid:parts+=1;w=0
+  w+=x
+ if parts<=k:r=mid
+ else:l=mid+1
+=l
+>int l=*max_element(a.begin(),a.end()),r=accumulate(a.begin(),a.end(),0);while(l<r){int m=(l+r)/2,p=1,w=0;for(int x:a){if(w+x>m)p++,w=0;w+=x;}if(p<=k)r=m;else l=m+1;}=l
+
+reverse-pairs 超倍逆序 归并 a-50:50 1,3,2,3,1 nlogn 1850
+统计前面的数严格大于后面数两倍的下标对。|归并时左右两段都已排好序。|递归统计各段内部。按左值从小到大推进右侧指针统计跨段对，最后合并。|两个 3 都能和最后的 1 配对，2 恰为两倍不算，共 2 对。
+from heapq import merge
+def solve(v):
+ if len(v)<2:return 0,v
+ mid=len(v)//2
+ x,l=solve(v[:mid]);y,r=solve(v[mid:])
+ ans=x+y;j=0
+ for u in l:
+  while j<len(r) and u>2*r[j]:j+=1
+  ans+=j
+ return ans,list(merge(l,r))
+=solve(a)[0]
+>auto f=[&](auto&&f,int l,int r)->int{if(r-l<2)return 0;int m=(l+r)/2,t=f(f,l,m)+f(f,m,r),j=m;for(int i=l;i<m;i++){while(j<r&&a[i]>2*a[j])j++;t+=j-m;}inplace_merge(a.begin()+l,a.begin()+m,a.begin()+r);return t;};=f(f,0,n)
+
+count-of-smaller-numbers-after-self 右侧小数 树状数组 a1:100 5,2,6,1 nlogV 1750
+对每个位置，输出右边有几个数严格比它小。|从右往左动态统计。|树状数组按数值存已见次数。先查小于当前数的总数，再插入当前值。|5 后有 2 和 1，2 与 6 后各有 1，得到 2 1 1 0。
+tree=[0]*101
+ans=[]
+for x in reversed(a):
+ i=x-1;cnt=0
+ while i:cnt+=tree[i];i-=i&-i
+ ans.append(cnt)
+ while x<=100:tree[x]+=1;x+=x&-x
+=*ans[::-1]
+>int t[101]={};vector<int>v(n);for(int i=n-1;i>=0;i--){for(int j=a[i]-1;j;j-=j&-j)v[i]+=t[j];for(int j=a[i];j<=100;j+=j&-j)t[j]++;}for(int x:v)cout<<x<<" ";
+
+subarrays-with-k-different-integers 恰好几种 滑动窗口 K,a1:10 2/1,2,1,2,3 n 1750
+统计恰好含 k 种不同数字的非空连续段数。|从至多 k 种中扣掉至多 k−1 种。|对每个右端用窗口维护最多允许的种数。合格后缀数就是窗口长度，两次结果相减。|四段长度 2、两段长度 3 和一段长度 4，共 7 段。
+def atmost(limit):
+ cnt={};l=ans=0
+ for i,x in enumerate(a):
+  cnt[x]=cnt.get(x,0)+1
+  while len(cnt)>limit:
+   y=a[l];l+=1;cnt[y]-=1
+   if not cnt[y]:del cnt[y]
+  ans+=i-l+1
+ return ans
+=atmost(k)-atmost(k-1)
+>auto f=[&](int t){int v[11]={},ans=0,l=0,c=0;for(int i=0;i<n;i++){if(!v[a[i]]++)c++;while(c>t)if(!--v[a[l++]])c--;ans+=i-l+1;}return ans;};=f(k)-f(k-1)
+
+ABC284C 岛群连桥 并查集 aI,bI 0,1,3,3/1,0,2,3 nlogn 1600
+有 n 座岛，编号从 0 开始。每对 a[i] 与 b[i] 间架双向桥。算上孤岛，一共有几个互不连通的岛群？|重复架桥不能重复减。|初始每岛一组。桥两端属于不同组才合并并减少组数。|0 与 1 一组，2 与 3 一组，共 2 组。
+p=list(range(n))
+def root(x):
+ while p[x]!=x:p[x]=p[p[x]];x=p[x]
+ return x
+ans=n
+for x,y in zip(a,b):
+ u,v=root(x),root(y)
+ if u!=v:p[u]=v;ans-=1
+=ans
+>vector<int>p(n);iota(p.begin(),p.end(),0);auto root=[&](int x){while(p[x]!=x)x=p[x]=p[p[x]];return x;};int ans=n;for(int i=0;i<n;i++){int u=root(a[i]),v=root(b[i]);if(u!=v)p[u]=v,ans--;}=ans
+
+task-scheduler 冷却排班 贪心 sABCDEF,k0:12 AAABBC/2 n 1800
+每个字母是一份耗时 1 的任务，可重排。同种两次之间至少隔 k 个时间单位，可以空等。最少总时间多少？|出现最多的字母形成骨架。|除最后一轮外，每轮至少占 k 加一格。最后一轮放所有并列最高频任务，和任务总量取最大。|可排 ABCAB空A，用时 7，三个 A 之间必须各隔两格。
+from collections import Counter
+cnt=Counter(s)
+f=max(cnt.values())
+last=sum(v==f for v in cnt.values())
+=max(len(s),(f-1)*(k+1)+last)
+>int v[6]={};for(char c:s)v[c-'A']++;int f=*max_element(v,v+6),last=count(v,v+6,f);=max(ll(s.size()),(f-1)*(k+1)+last)

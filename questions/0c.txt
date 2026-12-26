@@ -1,0 +1,143 @@
+CF479A 三数算式 枚举 x1:10,y1:10,z1:10 1/2/3 1 950
+在 x、y、z 之间各填加号或乘号，可加括号，不可调序。输出最大值。|需要考虑左右两种括号。|枚举全加、全乘和四种混合形式。取其中最大值。|先加 1 和 2，再乘 3 得 9。
+v=[x+y+z,x*y*z,x*y+z,x+y*z,(x+y)*z,x*(y+z)]
+=max(v)
+>=max({x+y+z,x*y*z,x*y+z,x+y*z,(x+y)*z,x*(y+z)})
+
+CF122A 幸运除数 枚举 x1:100000 141 xlogx 1000
+是否存在一个只由数字 4 和 7 写成的正整数，能整除 x？|只检查因数。|枚举能整除的数。十进制里不能出现其他数字。|47 乘 3 得到 141，符合。
+ok=False
+for i in range(1,x+1):
+ if x%i==0 and set(str(i))<=set('47'):ok=True;break
+!ok
+>bool ok=false;for(int i=1;i<=x;i++)if(x%i==0&&to_string(i).find_first_not_of("47")==string::npos){ok=true;break;}!ok
+
+ABC081B 全体减半 模拟 a 8,12,40 nlogA 950
+当所有数都是偶数时，可把每个数同时除以 2。最多能操作多少轮？|哪一个数会最先变成奇数？|每轮检查所有数字。只要有一个奇数就停止，否则整体减半并计数。|两轮后得到 2、3、10，3 是奇数，无法继续。
+steps=0
+while all(x%2==0 for x in a):
+ a=[x//2 for x in a];steps+=1
+=steps
+>int ans=0;while(all_of(a.begin(),a.end(),[](ll v){return v%2==0;})){for(auto &x:a)x/=2;ans++;}=ans
+
+ABC083B 数位筛选 枚举 x1:10000,y1:20,z1:30 20/2/5 xlogx 950
+从 1 到 x 找出十进制数位和在闭区间 [y,z] 内的数。求这些数本身之和，若 y 大于 z 则无符合项。|判定看数位，累加要用原数。|逐个拆出各位并求和。满足上下界时，把原来的整数加入总和。|入选 2、3、4、5、11、12、13、14、20，合计 84。
+ans=0
+for i in range(1,x+1):
+ d=sum(map(int,str(i)))
+ if y<=d<=z:ans+=i
+=ans
+>ll ans=0;for(int i=1;i<=x;i++){int d=0;for(int j=i;j;j/=10)d+=j%10;if(y<=d&&d<=z)ans+=i;}=ans
+
+ABC085B 镜饼高塔 集合 a1:30 8,6,8,7,4 nlogn 900
+选一些圆饼叠成塔。可以任意调整顺序，但从下往上直径必须严格变小。最多叠几层？|两块同直径的圆饼能同时出现吗？|每种直径至多选一块。把所有不同直径由大到小放置就能全部使用。|取 8、7、6、4 共四层，多出的一个 8 不能再放。
+chosen=set()
+for d in a:chosen.add(d)
+=len(chosen)
+>set<ll> tower;for(ll x:a)tower.insert(x);=tower.size()
+
+ABC088B 轮流抽牌 排序 a 8,1,5,7,3 nlogn 1000
+两人轮流取走当前最大的牌，先手先取，直到取完。输出先手总分减后手总分。|把取牌顺序先排好。|从大到小排列，偶数下标归先手，奇数下标归后手。每次直接更新分差。|先手得 8、5、1 共 14，后手得 7、3 共 10，差为 4。
+score=0
+for i,v in enumerate(sorted(a,reverse=True)):score+=v if i%2==0 else -v
+=score
+>sort(a.rbegin(),a.rend());ll ans=0;for(int i=0;i<n;i++)ans+=(i%2?-a[i]:a[i]);=ans
+
+ABC064B 游览路线 极值 a-80:80 3,-2,10,1 n 900
+所有景点位于数轴上。起点终点自选，走遍所有景点至少走多远？|路线必须经过最左和最右两点。|找最小和最大的坐标。直接从一端走到另一端就经过中间所有点。|从 −2 一直走到 10，顺路经过 1 和 3，共 12。
+lo=min(a);hi=max(a)
+=hi-lo
+>auto r=minmax_element(a.begin(),a.end());=*r.second-*r.first
+
+ABC068B 最耐除的数 数论 x1:100000 10 logx 1000
+在 1 到 x 中找一个能连续整除 2 次数最多的正整数。输出这个整数。|能除 k 次的正整数至少是 2 的 k 次方。|从 1 不断翻倍。最后一个不超过上界的二次幂可以整除的次数最多，其三倍已越界。|8 能连续除三次，能除四次的最小数为 16，超过了 10。
+v=1
+while v*2<=x:v*=2
+=v
+>ll v=1;while(v*2<=x)v*=2;=v
+
+ABC071B 缺失字母 集合 s abcedfgij n 900
+输出从 a 到 z 中第一个没有在单词里出现的字母。若全部出现则输出 NONE。|按字母表顺序寻找缺口。|先记录出现过的字母。依次试探 26 个字母，遇到第一个缺失的就结束。|从 a 到 g 都出现了，第一个缺少的是 h。
+seen=set(s);ans='NONE'
+for c in 'abcdefghijklmnopqrstuvwxyz':
+ if c not in seen:ans=c;break
+=ans
+>string ans="NONE";for(char c='a';c<='z';c++)if(s.find(c)==string::npos){ans=c;break;}=ans
+
+ABC081A 三灯读数 计数 s01 101101 n 800
+一排信号灯，1 表示亮，0 表示灭。求亮灯数量。|哪种字符才要计数？|逐位读入信号。看到 1 才将计数器增加一，遇到 0 保持原值。|下标 0、2、3、5 的灯亮，一共 4 盏。
+lit=0
+for c in s:lit+=c=='1'
+=lit
+>int lit=0;for(char c:s)lit+=c=='1';=lit
+
+ABC096B 翻倍奖励 贪心 a,k1:20 3,7,4/2 n 1000
+共有 k 次机会，每次任选一个数翻倍，可以重复选同一个。求操作后数组总和的最大值。|一次翻倍带来的增量等于原值。|把每次机会都给最大值。翻倍后它仍是最大的，把原来的最大值换成翻倍后的值即可。|7 连续两次翻倍成 28，另两项不动，合计 35。
+big=max(a)
+=sum(a)-big+big*2**k
+>ll big=*max_element(a.begin(),a.end());=accumulate(a.begin(),a.end(),0LL)-big+(big<<k)
+
+ABC083C 连续翻番 贪心 x1:100,y1:10000000 3/25 logy 950
+在 [x,y] 内选一列正整数，后一项至少是前一项的两倍。最多能选几项？区间为空时取 0。|每一步留给下一项的空间越大越好。|从最小可用数开始，每次恰好翻倍。记录不超过上界的项数。|选 3、6、12、24 共四个，再翻倍就超过 25。
+ans=0
+while x<=y:ans+=1;x*=2
+=ans
+>int ans=0;while(x<=y){ans++;x*=2;}=ans
+
+ABC121B 智能验收 枚举 G-8:8,k-20:20 2,3:0,1:5,1/-4 nm 900
+矩阵每行是一件产品的各项得分。将每行分数相加再加统一修正值 k，最终严格大于 0 算合格。求合格产品数量。|等于零不能通过。|逐行累计分数。加上修正值后再判断正负，每行最多计一次。|三行调整后分别为 1、−3、2，共两件合格。
+ans=0
+for row in g:ans+=sum(row)+k>0
+=ans
+>int ans=0;for(auto &r:g)ans+=accumulate(r.begin(),r.end(),k)>0;=ans
+
+ABC122B 基因字符段 连续段 sACGTXYZ XAATGXCG n 900
+求最长的连续片段长度，其中每个字符都属于 A、C、G、T。没有就输出 0。|哪些字符会中断这一段？|遇到允许字符就延长连续段，否则把当前长度清零。每一步更新最大值。|AATG 长 4，另一段 CG 长 2，取 4。
+best=run=0
+for c in s:
+ run=run+1 if c in 'ACGT' else 0;best=max(best,run)
+=best
+>int best=0,r=0;for(char c:s){r=string("ACGT").find(c)!=string::npos?r+1:0;best=max(best,r);}=best
+
+ABC124B 海景旅馆 前缀最大值 a 4,3,4,6,5 n 950
+大海在数组左边。左侧只要有更高的楼就看不到海，同高不挡视线。求能看到海的楼数。|第一栋一定能看到海。|从海边开始记录已见楼高的最大值。当前高度达到或超过纪录时计数。|两栋高 4 的楼都看得见，高 6 的也看得见，共 3 栋。
+high=ans=0
+for h in a:
+ if h>=high:ans+=1;high=h
+=ans
+>ll high=0,ans=0;for(ll h:a)if(h>=high){ans++;high=h;}=ans
+
+ABC129B 分配砝码 枚举 a 1,3,2,5,4 n 1050
+把一排砝码从相邻位置间分成两堆，顺序不变。求两堆总重量之差的最小绝对值。只有一个砝码时约定为 0。|移动切口时只会有一枚砝码换边。|预先求总重量。每个切口左边的和加倍再减总重，取绝对值就是差距。|前三项重 6，后两项重 9，差为 3，其他切法差距更大。
+total=sum(a);left=0;best=total if n>1 else 0
+for x in a[:-1]:
+ left+=x;best=min(best,abs(2*left-total))
+=best
+>ll total=accumulate(a.begin(),a.end(),0LL),left=0,best=n>1?total:0;for(int i=0;i+1<n;i++){left+=a[i];best=min(best,abs(2*left-total));}=best
+
+ABC134B 守卫视野 覆盖 x1:100000,k0:30 11/2 1 1000
+有 x 间房排成一列。每个守卫站在一间房里，能照看自己和两侧距离不超过 k 的房间。至少需要几个守卫？|一个守卫最多覆盖多少间？|每组最多放 2k+1 间。整组安排在中间，剩下不足一组的房间再派一人。|一人看 5 间，两人最多看 10 间，11 间需要 3 人。
+width=2*k+1
+=(x+width-1)//width
+>ll width=2*k+1;=(x+width-1)/width
+
+ABC137B 信号范围 枚举 x-50:50,k1:20 3/3 k 900
+数轴上有一段连续 k 个整数，其中一定包括 x。按从小到大输出所有可能出现在这段中的整数。|让 x 分别位于最左和最右。|最小值是 x 往左移动 k−1 格，最大值同理向右。中间每一个整数都能和 x 放在同一段。|含 3 的三种区间分别从 1、2、3 开始，并起来是 1 到 5。
+left=x-k+1
+print(*range(left,x+k))
+>for(ll i=x-k+1;i<x+k;i++)cout<<i<<" ";
+
+ABC139B 插座扩容 模拟 x2:12,y1:100 4/10 y 1000
+起初有一个可用插口。每块插排占去一个插口并提供 x 个。至少接入几块才能拥有不少于 y 个空闲插口？|接上一块时要扣掉占用的插口。|每块净增加 x−1 个。累计到第一次达到目标时停止。|每次净增 3 个，空闲数从 1 变成 4、7、10，需要 3 块。
+free=1;ans=0
+while free<y:free+=x-1;ans+=1
+=ans
+>int freeCount=1,ans=0;while(freeCount<y){freeCount+=x-1;ans++;}=ans
+
+ABC140B 午餐连奖 模拟 aP,b 2,3,1/4,5,6 n 950
+按排列 a 给出的顺序吃菜。编号 i 的菜带来 b[i−1] 分，若下一道恰好是 i+1 号，再加 i 分。求总分。|基础分与吃菜顺序无关。|先把所有基础分相加。检查每对相邻菜，编号刚好加一时补发前一道的编号分。|基础分合计 15，只有 2 后面紧跟 3，额外加 2。
+score=sum(b)
+for i in range(1,n):
+ if a[i]==a[i-1]+1:score+=a[i-1]
+=score
+>ll score=accumulate(b.begin(),b.end(),0LL);for(int i=1;i<n;i++)if(a[i]==a[i-1]+1)score+=a[i-1];=score

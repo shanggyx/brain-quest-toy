@@ -1,0 +1,175 @@
+ABC320C 转轮停靠 枚举 s0123#30,t0123#30,w0123#30 012/120/201 三串总长 1700
+三个转轮分别循环显示 s、t、w，从第 0 秒首字符开始。每秒最多停一个轮子，被停的轮子保留当前字符。让三轮显示相同字符的最早结束秒数是多少？无解输出 −1。|枚举停止顺序。|选定字符和顺序后每轮尽早停。若转过一圈仍没找到就换目标。|依次在第 0、1、2 秒停下 s、w、t，均显示 0，最早为 2。
+from itertools import permutations
+best=1000
+for order in permutations([s,t,w]):
+ for c in '0123':
+  time=-1
+  for wheel in order:
+   if c not in wheel:break
+   time+=1
+   while wheel[time%len(wheel)]!=c:time+=1
+  else:best=min(best,time)
+=best if best<1000 else -1
+>vector<string>v{s,t,w};sort(v.begin(),v.end());int best=1000;do{for(char c:string("0123")){int time=-1;for(auto &w:v){if(w.find(c)==string::npos){time=1000;break;}time++;while(w[time%w.size()]!=c)time++;}best=min(best,time);}}while(next_permutation(v.begin(),v.end()));=best==1000?-1:best
+
+ABC032C 乘积窗口 双指针 a0:10,k1:10000 2,3,1,4,2/8 n 1600
+找乘积不超过 k 的最长非空连续段长度，不存在给 0。|含零时整段都能用。|先处理零。其他数均为正，用两端指针维护不超标的乘积。|末尾 1、4、2 乘积为 8，任意四项超标，最长 3。
+if 0 in a:print(n)
+else:
+ l=best=0
+ p=1
+ for i,x in enumerate(a):
+  p*=x
+  while p>k:p//=a[l];l+=1
+  best=max(best,i-l+1)
+ print(best)
+>if(count(a.begin(),a.end(),0)){cout<<n;return 0;}int l=0,p=1,best=0;for(int i=0;i<n;i++){p*=a[i];while(p>k)p/=a[l++];best=max(best,i-l+1);}=best
+
+P1090 果篮合并 堆 a 1,3,5,2 nlogn 1600
+每次合并两篮，费用为两篮重量之和，合成的新篮可继续用。合成一篮的最小总费用是多少？|越早合并的重量会重复计算。|每次合并最轻的两篮。用小根堆反复取出两个最小数并放回总重。|1 加 2 得 3，再合成 6，最后合成 11，费用共 20。
+import heapq
+heapq.heapify(a)
+ans=0
+while len(a)>1:
+ x=heapq.heappop(a)+heapq.heappop(a)
+ ans+=x
+ heapq.heappush(a,x)
+=ans
+>priority_queue<ll,vector<ll>,greater<ll>>q(a.begin(),a.end());ll ans=0;while(q.size()>1){ll x=q.top();q.pop();x+=q.top();q.pop();ans+=x;q.push(x);}=ans
+
+ABC098D 无进位区间 位运算 a0:63 2,1,4,3 n 1750
+有几段非空连续数组的按位异或等于算术和？|相加不能有任何进位。|窗口内每个二进制位至多有一个 1。与新数冲突就移去左端，所有剩余后缀都合格。|前三项互不冲突贡献 6 段，最后一项可单取或配 4，共 8 段。
+l=mask=ans=0
+for i,x in enumerate(a):
+ while mask&x:mask^=a[l];l+=1
+ mask|=x
+ ans+=i-l+1
+=ans
+>int l=0,v=0,ans=0;for(int i=0;i<n;i++){while(v&a[i])v^=a[l++];v|=a[i];ans+=i-l+1;}=ans
+
+decode-ways 数字译码 递推 sDigits#60 1210 n 1650
+1 到 26 分别代表一个字母。把数字串切成合法编码，禁止前导零，有几种切法？|零不能单独译。|前一位非零可以单独切。最后两位在 10 到 26 时也能合在一起。|末尾只能取 10，前面取 12 或 1 和 2，共 2 种。
+dp=[1]
+for i,c in enumerate(s):
+ ways=dp[i] if c!='0' else 0
+ if i and 10<=int(s[i-1:i+1])<=26:ways+=dp[i-1]
+ dp.append(ways)
+=dp[-1]
+>vector<ll>d{1};for(int i=0;i<s.size();i++){ll w=s[i]=='0'?0:d[i];if(i&&(s[i-1]=='1'||(s[i-1]=='2'&&s[i]<='6')))w+=d[i-1];d.push_back(w);}=d.back()
+
+ABC107C 蜡烛街 双指针 K,a-100:100 3/-10,-3,1,4,20 nlogn 1600
+从 0 出发沿数轴步行，点燃至少 k 根蜡烛后即可停，位置相同也分别计。最短距离多少？|只需考虑排序后连续 k 根。|枚举窗口两端。先到更近端再走完全段即可。|选择 −3、1、4，先左行 3，再右行 7，共 10。
+a.sort()
+best=10**9
+for i in range(n-k+1):
+ x,y=a[i],a[i+k-1]
+ best=min(best,y-x+min(abs(x),abs(y)))
+=best
+>sort(a.begin(),a.end());ll best=1e9;for(int i=0;i+k<=n;i++){ll x=a[i],y=a[i+k-1];best=min(best,y-x+min(abs(x),abs(y)));}=best
+
+ABC117D 异或预算 位运算 a0:63,k0:63 1,6,3/7 6n 1900
+选整数 x 从 0 到 k，使每项与 x 按位异或后的总和最大。输出最大和。|从高位决定 x 是否已小于 k。|分别保留前缀等于上界和已低于上界的最大收益。统计每位的 1 数决定选零或一的贡献。|选 4 得到 5、2、7，总和 14，为最大值。
+dp={True:0}
+for i in range(5,-1,-1):
+ ones=sum(x>>i&1 for x in a)
+ limit=k>>i&1
+ nxt={}
+ for tight,v in dp.items():
+  for b in (0,1):
+   if tight and b>limit:continue
+   key=tight and b==limit
+   nxt[key]=max(nxt.get(key,0),v+((n-ones if b else ones)<<i))
+ dp=nxt
+=max(dp.values())
+>int d[2]={-1000000,0};for(int i=5;i>=0;i--){int ones=0,v[2]={-1000000,-1000000},lim=k>>i&1;for(int x:a)ones+=x>>i&1;for(int t:{0,1})for(int b:{0,1})if(!t||b<=lim){int z=t&&b==lim;v[z]=max(v[z],d[t]+((b?n-ones:ones)<<i));}copy(v,v+2,d);}=max(d[0],d[1])
+
+ABC128C 开关灯组 状态压缩 a0:1023#18,b0:1 3,6,5/1,0,1 1024n 1650
+十个开关组成十位二进制数。灯 i 只看掩码 a[i] 中为 1 的位置，要求这些位置打开的个数模 2 等于 b[i]。有多少种开关状态满足全部灯？|只需遍历 1024 种状态。|用按位与留下相关开关。统计置位数并检查奇偶。|最低三位中后两位状态相同且与最低位相反，其余七位自由，共 256 种。
+ans=0
+for mask in range(1024):
+ if all((mask&x).bit_count()%2==y for x,y in zip(a,b)):ans+=1
+=ans
+>int ans=0;for(int x=0;x<1024;x++){bool ok=true;for(int i=0;i<n;i++)ok&=__builtin_popcount(x&a[i])%2==b[i];ans+=ok;}=ans
+
+next-permutation 下一班次 排列 aP 1,4,3,2 n 1650
+输出字典序中紧随 a 的排列。若已最大则回到最小排列。|尽量保留左端。|从右找首个可以增大的位置。换入刚好更大的数，再反转后缀。|末三项已降序，把 1 换成 2，余下升序得到 2 1 3 4。
+i=n-2
+while i>=0 and a[i]>a[i+1]:i-=1
+if i>=0:
+ j=n-1
+ while a[j]<a[i]:j-=1
+ a[i],a[j]=a[j],a[i]
+a[i+1:]=a[i+1:][::-1]
+=*a
+>int i=n-2;while(i>=0&&a[i]>a[i+1])i--;if(i>=0){int j=n-1;while(a[j]<a[i])j--;swap(a[i],a[j]);}reverse(a.begin()+i+1,a.end());for(int x:a)cout<<x<<" ";
+
+ABC134D 盒底奇偶 数论 a0:1 1,0,1,0 nlogn 1700
+盒子从 1 编号，每盒可放一个球或不放。对每个 i，所有编号是 i 倍数的盒子中，球数模 2 要等于第 i 个输入值。输出各盒是否放球，用 1 或 0。|大编号的决定不会依赖小编号。|从末盒往前。已知其他倍数的状态后，本盒只能取唯一的补足值。|只放第三盒，使第一和第三项均为奇，结果 0 0 1 0。
+v=[0]*(n+1)
+for i in range(n,0,-1):v[i]=(a[i-1]+sum(v[2*i::i]))%2
+=*v[1:]
+>vector<int>v(n+1);for(int i=n;i;i--){v[i]=a[i-1];for(int j=i+i;j<=n;j+=i)v[i]^=v[j];}for(int i=1;i<=n;i++)cout<<v[i]<<" ";
+
+gas-station 绕城加油 贪心 a,b 1,2,5/3,2,2 n 1700
+环路经过 n 站。到站加 a[i] 升，去下一站消耗 b[i] 升。空箱出发，油箱无限大。输出能绕一圈的最小起点下标，从 0 开始，无解输出 −1。|欠油时，刚才经过的站也不能作起点。|累计总净油量判断可行性。每次当前油量为负就从下一站重新尝试。|站 0 油不够，从 1 出发油量依次为 0、3、1，能绕一圈。
+start=total=cur=0
+for i in range(n):
+ total+=a[i]-b[i];cur+=a[i]-b[i]
+ if cur<0:start=i+1;cur=0
+=start if total>=0 else -1
+>int start=0,t=0,c=0;for(int i=0;i<n;i++){t+=a[i]-b[i];c+=a[i]-b[i];if(c<0)start=i+1,c=0;}=t<0?-1:start
+
+ABC144D 水杯倾角 几何 x1:100,y1:100,z1:1000 2/3/6 1 1800
+方底杯底边 x、高 y，水体积 z，超出容量的水已溢出。绕底边缓慢倾斜，刚要洒水时转了多少度？输出最接近的整数度，半度向上。|半杯上下分别看水和空气的三角形。|用体积除以底边得到截面积。水少时算水楔底长，水多时算空隙高度，再取反正切。|刚好半杯时水面沿对角线，角度约 56.31 度，输出 56。
+import math
+cap=x*x*y
+z=min(z,cap)
+angle=math.atan2(x*y*y,2*z) if z*2<=cap else math.atan2(2*(cap-z),x**3)
+=int(math.degrees(angle)+0.5)
+>ll cap=x*x*y;z=min(z,cap);double t=z*2<=cap?atan2(x*y*y,2*z):atan2(2*(cap-z),x*x*x);=int(t*180/acos(-1.0)+0.5)
+
+ABC146D 道路配色 树 aT 0,0,0,1,1 n 1700
+0 是根，其余 i 与 a[i] 有一条路。在共用端点的路颜色不同的前提下，按子节点编号从小到大处理每条边，总选两端都没用过的最小正整数色号。依次输出各边颜色，无边输出 0。|轮到孩子时，孩子还没往下连。|每个父节点保留下个候选色。只需跳过父亲来路的颜色。|根的两条边用 1 和 2，节点 1 已用 1，所以另两条用 2 和 3。
+nxt=[1]*n
+color=[0]*n
+for i in range(1,n):
+ p=a[i]
+ if nxt[p]==color[p]:nxt[p]+=1
+ color[i]=nxt[p];nxt[p]+=1
+=*(color[1:] or [0])
+>vector<int>v(n,1),c(n);if(n==1)cout<<0;for(int i=1;i<n;i++){int p=a[i];if(v[p]==c[p])v[p]++;c[i]=v[p]++;cout<<c[i]<<" ";}
+
+ABC293C 不重号小径 DFS G1:20#8 1,2,1:3,4,5 2^(n+m) 1700
+从左上走到右下，每步向右或下。经过的数字必须两两不同，共有几条走法？|只禁止当前路径中的数字。|递归尝试两个方向。每次给子路径传入已见数字的副本。|上排走到底会再次遇到 1，另外两条都可行，共 2 条。
+def dfs(i,j,used):
+ if i==n or j==m or g[i][j] in used:return 0
+ if i==n-1 and j==m-1:return 1
+ used=used|{g[i][j]}
+ return dfs(i+1,j,used)+dfs(i,j+1,used)
+=dfs(0,0,set())
+>auto f=[&](auto &&f,int i,int j,int mask)->int{if(i==n||j==m||(mask>>g[i][j]&1))return 0;if(i==n-1&&j==m-1)return 1;mask|=1<<g[i][j];return f(f,i+1,j,mask)+f(f,i,j+1,mask);};=f(f,0,0,0)
+
+ABC138E 无限抄本 二分 sabc,tabcd abc/cba (n+m)logn 1800
+把 s 无限重复，按顺序挑字符拼成 t，可跳过字符。最短需要读到第几个字符？从 1 计数，无解输出 −1。|按字母记录在一个周期内的所有位置。|二分寻找当前位置之后最早的匹配。没有就开下一轮，整轮缺字母才失败。|第一次取第 3 位的 c，再取第 5 位 b、第 7 位 a，答案 7。
+from bisect import bisect_right
+pos={}
+for i,c in enumerate(s):pos.setdefault(c,[]).append(i)
+cur=-1;rounds=0
+for c in t:
+ if c not in pos:print(-1);break
+ j=bisect_right(pos[c],cur)
+ if j==len(pos[c]):rounds+=1;j=0
+ cur=pos[c][j]
+else:print(rounds*len(s)+cur+1)
+>vector<int>v[256];for(int i=0;i<s.size();i++)v[s[i]].push_back(i);int p=-1,r=0;for(char c:t){auto &a=v[c];if(a.empty()){cout<<-1;return 0;}auto j=upper_bound(a.begin(),a.end(),p);if(j==a.end())r++,j=a.begin();p=*j;}=r*s.size()+p+1
+
+ABC184D 期望罐子 记忆化 x1:19,y1:19,z1:19 19/19/19 20³ 1850
+袋中三色球各 x、y、z 个。每次等概率抽一个，放回并额外加一个同色球。任一颜色达到 20 就停止。期望抽几次？将期望乘 1000 后四舍五入取整。|下一步抽到某色的概率与个数成正比。|缓存三色数量对应的剩余期望。每步加一，再加三种后继期望的加权平均。|无论抽到哪色都立即结束，期望为 1，输出 1000。
+from functools import lru_cache
+@lru_cache(None)
+def f(i,j,h):
+ if max(i,j,h)==20:return 0
+ return 1+(i*f(i+1,j,h)+j*f(i,j+1,h)+h*f(i,j,h+1))/(i+j+h)
+=int(1000*f(x,y,z)+0.5)
+>vector<array<array<double,21>,21>> d(21);for(int i=19;i>=x;i--)for(int j=19;j>=y;j--)for(int h=19;h>=z;h--)d[i][j][h]=1+(i*d[i+1][j][h]+j*d[i][j+1][h]+h*d[i][j][h+1])/(i+j+h);=int(1000*d[x][y][z]+0.5)

@@ -521,14 +521,14 @@ const Practice=(()=>{
  }
  const problems=[];
  // Interleave topics so consecutive pages introduce different algorithms.
- for(let j=0;j<5;j++)for(let k=0;k<20;k++)for(let l=0;l<3;l++){
+ function make(j,k,l){
   const index=l*20+(k%5)*4+Math.floor(k/5),t=topics[index],key=['all',...menus[index].split(' ')][j],g=goals[key];
   if(t.level!==l||!g)throw Error(index);
   const limit=t.limit||10000;
   const time=[...new Set([t.time||'n',g.time])].filter((x,i,a)=>x!=='n'||a.length===1).join(' + ');
   const rating=[900,1400,1900][l]+[0,100,175,250,350][j]+25*(index%4);
   const tags=[...new Set([t.kind,t.tag,...(j?[g.tag]:[])])];
-  problems.push({name:t.name+(j?' · '+g.name:''),level:l,topic:t,goal:g,key,rating,limit,tags,tag:tags.join(' / '),
+  return {name:t.name+(j?' · '+g.name:''),level:l,topic:t,goal:g,key,rating,limit,tags,tag:tags.join(' / '),
    desc:describe(t,g),
    hint:topicHints[t.name]+(j?'\n\n第二步提示　'+goalHints[key]:''),idea:t.idea+(j?g.note:''),input:format(t),
    constraints:['1 ≤ n ≤ '+(limit===10000?'10⁴':limit),...(t.kind===str?
@@ -536,8 +536,11 @@ const Practice=(()=>{
    output:j?'只输出一个整数，表示'+outputs[key]+'。无需输出数组 v。':'在一行中按'+(t.kind===tree?'节点编号':'下标')+'顺序输出 v 的 n 项，用空格分隔。',
    complexity:'时间 O('+time+') · 辅助空间 O(n'+(/A \+|A log/.test(time)?' + A':'')+')'+(time.includes('A')?'，A 为输入最大值':''),
    example:sampleData(t,j),oracle:a=>g.solve(t.solve(a)),seed:index*11+j
-  })
+  }
  }
+ for(let i=0;i<60;i++)problems.push(make(0,Math.floor(i/3),i%3));
+ // Only reconstruct a retired problem when reopening a pre-migration checkpoint.
+ function legacy(i){return make(Math.floor(i/60)+1,Math.floor(i%60/3),i%3)}
  function program(p,lang,answer){
   const t=p.topic,g=p.goal,s=t.kind===str;
   if(lang==='py')return 'import sys\ninput = sys.stdin.readline\n\nn = int(input())\n'+(s?'s = input().strip()':'a = list(map(int, input().split()))')+'\n\n'+(answer?'v = [0]*n\n'+t.py+'\n\n'+g.py:'# 在这里编写算法，用 print 输出结果\n');
@@ -562,5 +565,5 @@ const Practice=(()=>{
   });
   return inputs
  }
- return {topics,problems,sample,program,cases,children,chain,sizes}
+ return {topics,problems,legacy,sample,program,cases,children,chain,sizes}
 })();

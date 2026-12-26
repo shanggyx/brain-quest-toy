@@ -443,6 +443,7 @@ const Statement=(()=>{
   }
  };
  function explanation(p){
+  if(p.src)return p.why;
   if(!p.topic||p.key==='all')return examples[p.name];
   const [first,second]=worked[p.topic.name][p.key];
   const values=p.topic.solve(p.example).join('、');

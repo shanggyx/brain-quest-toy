@@ -1,0 +1,141 @@
+P1352 宴会邀请 树形DP aT,b-10:50 0,0,0,1/8,7,5,4 n 1750
+0 是主管，其余人 i 的直属上级为 a[i]。每人带来 b[i] 点快乐。直属上下级不能同时出席，可不邀请任何人。最大快乐是多少？|分别考虑请或不请每个人。|倒序汇总子树。请上级时下属不能来，不请时下属自由选。|请 0 和 3 得 12，请 1 和 2 也得 12，无法更高。
+yes=b[:]
+no=[0]*n
+for i in range(n-1,0,-1):
+ yes[a[i]]+=no[i]
+ no[a[i]]+=max(yes[i],no[i])
+=max(yes[0],no[0])
+>vector<ll>v(n);for(int i=n-1;i;i--){b[a[i]]+=v[i];v[a[i]]+=max(v[i],b[i]);}=max(b[0],v[0])
+
+P3478 远方树屋 换根 aT 0,0,1,1,3 n 1850
+0 是根，其余节点 i 与父亲 a[i] 相连，每条边长 1。选一个节点使它到全部节点的距离和最大，输出这个和。|从父亲搬到孩子，哪些点近了一步？|先求根的总距离与每棵子树大小。搬入子树时内部每点减一，外部每点加一。|从节点 4 到 0、1、2、3 分别为 3、2、3、1，总和 9 最大。
+size=[1]*n
+dist=[0]*n
+for i in range(n-1,0,-1):size[a[i]]+=size[i]
+dist[0]=sum(size)-n
+for i in range(1,n):dist[i]=dist[a[i]]+n-2*size[i]
+=max(dist)
+>vector<int>sz(n,1),d(n);for(int i=n-1;i;i--)sz[a[i]]+=sz[i];d[0]=accumulate(sz.begin(),sz.end(),-n);for(int i=1;i<n;i++)d[i]=d[a[i]]+n-2*sz[i];=*max_element(d.begin(),d.end())
+
+longest-path-with-different-adjacent-characters 异色长链 树形DP aT,b1:3 0,0,0,1,2/1,2,3,3,3 n 1800
+0 是根，其他节点 i 的父亲为 a[i]，颜色为 b[i]。求相邻颜色不同的最长简单路径包含几个节点，可从任意点出发。|在路径最高处拼两条不同分支。|倒序记录向下最长链。父子异色才可连接，并与父亲已见最长链拼接。|路径 3、1、0、2 长 4，2 到 4 同色不能接。
+down=[1]*n
+ans=1
+for i in range(n-1,0,-1):
+ p=a[i]
+ if b[i]!=b[p]:
+  ans=max(ans,down[p]+down[i])
+  down[p]=max(down[p],1+down[i])
+=ans
+>vector<int>d(n,1);int ans=1;for(int i=n-1;i;i--){int p=a[i];if(b[i]!=b[p]){ans=max(ans,d[p]+d[i]);d[p]=max(d[p],1+d[i]);}}=ans
+
+minimum-fuel-cost-to-report-to-the-capital 拼车回城 树 aT,k1:10 0,0,0,1,1/2 n 1650
+0 是首都，其他城市 i 通过公路连到 a[i]。每城一人，车辆不限，每车坐 k 人，经过一条路耗油 1，可换乘。全到首都最少耗油多少？|每条边必须送走整棵子树的人。|从叶向上汇总人数。每条边的车数向上取整，换乘能做到满载优先。|两名叶子各花 1，到 1 后三人需两车，节点 2 另花 1，共 5。
+size=[1]*n
+ans=0
+for i in range(n-1,0,-1):
+ ans+=(size[i]+k-1)//k
+ size[a[i]]+=size[i]
+=ans
+>ll ans=0;vector<int>v(n,1);for(int i=n-1;i;i--){ans+=(v[i]+k-1)/k;v[a[i]]+=v[i];}=ans
+
+count-nodes-with-the-highest-score 断点乘积 树 aT#30 0,0,1,1,3 n 1700
+0 是根，i 大于 0 时连到 a[i]。分别试删每个节点和相连边，把余下各连通块的大小相乘，空积为 1。多少个节点能取得最大积？|别漏掉父亲一侧。|倒序算各子树大小并累乘给父节点。最后补上子树外的块大小。|删叶子 0、2、4 都留下大小 4 的整块，其余乘积较小，共 3 个。
+size=[1]*n
+score=[1]*n
+for i in range(n-1,0,-1):
+ size[a[i]]+=size[i]
+ score[a[i]]*=size[i]
+for i in range(n):score[i]*=max(1,n-size[i])
+=score.count(max(score))
+>vector<ll>v(n,1),s(n,1);for(int i=n-1;i;i--){v[a[i]]+=v[i];s[a[i]]*=v[i];}for(int i=0;i<n;i++)s[i]*=max(1LL,n-v[i]);=count(s.begin(),s.end(),*max_element(s.begin(),s.end()))
+
+ABC240E 叶子编号 DFS aT 0,0,0,1,1 n 1650
+根为 0，其余 i 的父节点为 a[i]。从根深度优先访问孩子，兄弟按编号升序。只给叶子从 1 开始编号。按节点顺序每行输出其子树叶号的最小值和最大值。|同一子树对应连续叶子。|进节点时记下下一个叶号。访问完所有孩子时记录最新叶号。|叶子依次是 3、4、2，根覆盖 1 到 3，节点 1 覆盖 1 到 2。
+adj=[[] for _ in a]
+for i in range(1,n):adj[a[i]].append(i)
+ans=[None]*n
+def visit(x,t):
+ l=t+1
+ if not adj[x]:t+=1
+ for y in adj[x]:t=visit(y,t)
+ ans[x]=(l,t)
+ return t
+visit(0,0)
+for row in ans:print(*row)
+>vector<vector<int>>v(n);for(int i=1;i<n;i++)v[a[i]].push_back(i);int t=0;vector<int>l(n),r(n);auto f=[&](auto&&f,int x)->void{l[x]=t+1;if(v[x].empty())t++;for(int y:v[x])f(f,y);r[x]=t;};f(f,0);for(int i=0;i<n;i++)cout<<l[i]<<" "<<r[i]<<"\n";
+
+ABC198E 首见颜色 树上搜索 aT,b1:10 0,0,0,1/2,3,3,2 n 1700
+0 是根，其余节点 i 连接父亲 a[i]，颜色为 b[i]。从根走到某节点时，该节点颜色首次出现就记一分。共有多少个得分节点？|别让另一条分支的颜色干扰。|进入节点时增加颜色次数。离开时撤销，让兄弟分支各自判断。|两个 3 都在各自路径首次出现，节点 3 与根同色，合计 3 分。
+adj=[[] for _ in a]
+for i in range(1,n):adj[a[i]].append(i)
+cnt=[0]*11
+def visit(x):
+ score=int(cnt[b[x]]==0)
+ cnt[b[x]]+=1
+ for y in adj[x]:score+=visit(y)
+ cnt[b[x]]-=1
+ return score
+=visit(0)
+>vector<vector<int>>v(n);for(int i=1;i<n;i++)v[a[i]].push_back(i);int cnt[11]={};auto f=[&](auto&&f,int x)->int{int ans=cnt[b[x]]++==0;for(int y:v[x])ans+=f(f,y);cnt[b[x]]--;return ans;};=f(f,0)
+
+CF115A 管理层级 记忆化 aI 0,0,1,2,2 n 1650
+每人 i 的上级是 a[i]，编号从 0 开始。指向自己表示最高层。输出从员工到最高层最长链的人数，存在非自环的循环管理就输出 −1。|区分正在计算和计算完成。|沿上级递归并缓存层数。再次碰到正在计算的节点代表循环。|3 经 2、1 到 0，链上 4 人。
+depth=[0]*n
+def level(i):
+ if depth[i]:return depth[i]
+ depth[i]=-1
+ d=0 if a[i]==i else level(a[i])
+ depth[i]=d+1 if d>=0 else -1
+ return depth[i]
+for i in range(n):level(i)
+=-1 if -1 in depth else max(depth)
+>vector<int>d(n);auto f=[&](auto&&f,int i)->int{if(d[i])return d[i];d[i]=-1;int h=a[i]==i?0:f(f,a[i]);return d[i]=h<0?-1:h+1;};for(int i=0;i<n;i++)f(f,i);=*min_element(d.begin(),d.end())<0?-1:*max_element(d.begin(),d.end())
+
+P3379 两人会合 祖先 aT,bI 0,0,0,1,1/3,4,2,1,2 n² 1600
+0 是根，其他节点 i 的父节点是 a[i]。对 b 中每对相邻节点，从两点分别向根走，输出路径最先共有的节点，可含自身。只有一个查询点就输出它。|编号大的点不可能是较小点的祖先。|不断让编号更大的一方往上走。两者相等时就是最近公共祖先。|3 和 4 最先在 1 相遇，其余三对都在 0 相遇。
+if n==1:print(b[0])
+for x,y in zip(b,b[1:]):
+ while x!=y:
+  if x>y:x=a[x]
+  else:y=a[y]
+ print(x,end=' ')
+>if(n==1)cout<<b[0];for(int i=1;i<n;i++){int x=b[i-1],y=b[i];while(x!=y){if(x>y)x=a[x];else y=a[y];}cout<<x<<" ";}
+
+ABC239E 子树第几名 子树 aT,b,k1:10 0,0,0,1/5,7,1,9/2 nklogk 1750
+根是 0，其他节点 i 的父亲为 a[i]。每个节点分数为 b[i]。按编号输出每棵子树内第 k 高分，包含自身，重复分各占名次，不足填 −1。|每棵子树只保留前 k 项。|倒序合并孩子榜单。合并后排序截断，低于前 k 的分数不会被祖先需要。|根和节点 1 的第二高分都是 7，另外两点不足，得到 7 7 −1 −1。
+top=[[v] for v in b]
+for i in range(n-1,0,-1):
+ p=a[i]
+ top[p]=sorted(top[p]+top[i],reverse=True)[:k]
+=*(v[k-1] if len(v)>=k else -1 for v in top)
+>vector<vector<int>>v(n);for(int i=0;i<n;i++)v[i].push_back(b[i]);for(int i=n-1;i;i--){auto &u=v[a[i]];u.insert(u.end(),v[i].begin(),v[i].end());sort(u.rbegin(),u.rend());if(u.size()>k)u.resize(k);}for(auto &r:v)cout<<(r.size()<k?-1:r[k-1])<<" ";
+
+minimum-height-trees 树心选址 直径 aT 0,0,1,2,3 n 1800
+0 是根，其他节点 i 与 a[i] 相连。任选一节点建站，使最远节点到站的边数最小。按升序输出所有最佳站点。|两边同时剥去叶子。|排队移除整层叶子。剩下一两个点时就是树中心。|五个点排成直线，两轮剥离后只剩 2。
+adj=[set() for _ in a]
+for i in range(1,n):adj[i].add(a[i]);adj[a[i]].add(i)
+q=[i for i in range(n) if len(adj[i])<=1]
+remaining=n
+while remaining>2:
+ remaining-=len(q);nxt=[]
+ for x in q:
+  y=adj[x].pop();adj[y].remove(x)
+  if len(adj[y])==1:nxt.append(y)
+ q=nxt
+=*sorted(q)
+>vector<vector<int>>v(n);vector<int>q,d(n);for(int i=1;i<n;i++)v[i].push_back(a[i]),v[a[i]].push_back(i);for(int i=0;i<n;i++)if((d[i]=v[i].size())<=1)q.push_back(i);while(n>2){n-=q.size();vector<int>r;for(int x:q)for(int y:v[x])if(--d[y]==1)r.push_back(y);q=r;}sort(q.begin(),q.end());for(int x:q)cout<<x<<" ";
+
+find-eventual-safe-states 安全终点 拓扑排序 aI,bI 0,1,2,3,3/1,2,1,4,4 n 1750
+n 个点从 0 编号，每对数给出从 a[i] 到 b[i] 的单向路。无路可走就停。问从多少个点出发，无论怎么走都一定停？|从没有出口的点反向找。|已知安全的终点可消去。一个点的所有去向都安全时它也安全。|1、2 能互相循环，0 能进入循环，只有 3 和 4 安全，共 2 个。
+pre=[[] for _ in a]
+degree=[0]*n
+for x,y in zip(a,b):pre[y].append(x);degree[x]+=1
+q=[i for i in range(n) if not degree[i]]
+for x in q:
+ for y in pre[x]:
+  degree[y]-=1
+  if degree[y]==0:q.append(y)
+=len(q)
+>vector<vector<int>>v(n);vector<int>d(n),q;for(int i=0;i<n;i++)v[b[i]].push_back(a[i]),d[a[i]]++;for(int i=0;i<n;i++)if(!d[i])q.push_back(i);for(int i=0;i<q.size();i++)for(int y:v[q[i]])if(!--d[y])q.push_back(y);=q.size()

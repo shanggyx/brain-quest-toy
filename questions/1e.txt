@@ -1,0 +1,169 @@
+ABC146C 数字标价 二分 u1:100,v1:100,x1:1000000000 10/7/115 logx 1350
+正整数的价格是本身乘 u，再加十进制位数乘 v。预算 x 能买的最大整数是多少？买不起输出 0。|价格随数字递增。|让左端代表买得起，右端代表买不起。二分直到两者相邻。|10 需要 114，11 需要 124，只能买到 10。
+l,r=0,x+1
+while r-l>1:
+ mid=(l+r)//2
+ if mid*u+len(str(mid))*v<=x:l=mid
+ else:r=mid
+=l
+>ll l=0,r=x+1;while(r-l>1){ll m=(l+r)/2;if(m*u+ll(to_string(m).size())*v<=x)l=m;else r=m;}=l
+
+HJ77 车站调度 栈 aP 3,2,1,4 n 1300
+列车按 1 到 n 依次进站。站内只有一条后进先出的轨道，可随时把栈顶车开走。能按 a 的次序出站吗？|目标车还没进站时一直压入。|每次要发车就检查栈顶。如果目标已经被其他车挡住且无法继续进站则失败。|压入前三辆再逆序开走，最后一辆直接出站，顺序可行。
+q=[]
+i=1
+ok=True
+for x in a:
+ while i<=x:q.append(i);i+=1
+ if not q or q.pop()!=x:ok=False;break
+!ok
+>vector<int>q;int i=1;bool ok=true;for(int x:a){while(i<=x)q.push_back(i++);if(q.empty()||q.back()!=x){ok=false;break;}q.pop_back();}!ok
+
+ABC277C 直达楼层 BFS a,b 1,3,7,8/3,9,8,10 n 1300
+每对 a[i] 和 b[i] 之间有双向梯子。从 1 层出发只能爬梯子，最高能到几层？|楼层编号可能不连续。|把梯子两端互相登记。用队列找出与 1 连通的所有楼层。|能沿 1、3 到 9，通往 10 的梯子不连通，最高 9。
+adj=[[] for _ in range(101)]
+for x,y in zip(a,b):adj[x].append(y);adj[y].append(x)
+q=[1]
+seen={1}
+for x in q:
+ for y in adj[x]:
+  if y not in seen:seen.add(y);q.append(y)
+=max(q)
+>vector<int>v[101],q{1};for(int i=0;i<n;i++)v[a[i]].push_back(b[i]),v[b[i]].push_back(a[i]);bool seen[101]={};seen[1]=true;for(int i=0;i<q.size();i++)for(int y:v[q[i]])if(!seen[y])seen[y]=true,q.push_back(y);=*max_element(q.begin(),q.end())
+
+ABC153E 法术击破 完全背包 a,b,k1:500 4,7/3,6/8 nk 1400
+怪物体力 k。法术 i 每次伤害 a[i]，花费 b[i]，可重复使用。使体力不大于零最少花多少？|最后一次可以溢出伤害。|记录剩余体力下的最低花费。尝试所有法术，把负体力按零处理。|两次第一种法术伤害 8，只花 6。
+dp=[0]
+for h in range(1,k+1):dp.append(min(dp[max(0,h-x)]+y for x,y in zip(a,b)))
+=dp[k]
+>vector<ll>d(k+1,1e9);d[0]=0;for(int h=1;h<=k;h++)for(int i=0;i<n;i++)d[h]=min(d[h],d[max(0LL,h-a[i])]+b[i]);=d[k]
+
+ABC300C 斜十字 网格 gX. X.X:.X.:X.X nm·min(n,m) 1300
+选一个 X 作中心，四条对角方向都要连续有 X。每条臂取相同长度，不含中心。求最大臂长，没有输出 0。|同时向四角扩展。|枚举中心。任一方向越界或缺失就停止扩展。|正中心向四角各有一个 X，臂长 1。
+best=0
+for i in range(n):
+ for j in range(m):
+  if g[i][j]!='X':continue
+  d=1
+  while d<=min(i,j,n-i-1,m-j-1) and all(g[i+x][j+y]=='X' for x in (-d,d) for y in (-d,d)):d+=1
+  best=max(best,d-1)
+=best
+>int ans=0;for(int i=0;i<n;i++)for(int j=0;j<m;j++)if(g[i][j]=='X')for(int d=1;d<=min({i,j,n-i-1,m-j-1});d++){if(g[i-d][j-d]!='X'||g[i-d][j+d]!='X'||g[i+d][j-d]!='X'||g[i+d][j+d]!='X')break;ans=max(ans,d);}=ans
+
+P1089 零钱存折 模拟 a0:480 160,240,250 n 1200
+每月初拿 300 元，付完 a 中当月支出后，把整百元存起来，零钱留到下月。存款不能提前取。输出首次缺钱的月份的相反数，若从未缺钱，输出最后的零钱加上存款本息，利率 20%。|先判断够不够用。|分别记录手头零钱和存款。每次只留下除以一百的余数。|前两个月各存 100，第三个月剩 50，最终共 290 元。
+cash=bank=0
+for i,x in enumerate(a,1):
+ cash+=300-x
+ if cash<0:print(-i);break
+ bank+=cash//100*100
+ cash%=100
+else:print(cash+bank*6//5)
+>int cash=0,bank=0;for(int i=0;i<n;i++){cash+=300-a[i];if(cash<0){cout<<-i-1;return 0;}bank+=cash/100*100;cash%=100;}=cash+bank*6/5
+
+ABC138D 树上传话 树 aT,b-10:10 0,0,0,1/3,2,-1,4 n 1350
+0 是根，其余节点 i 的父亲为 a[i]。节点 i 把 b[i] 分送给自己和每个后代，每人都拿全额。按编号输出各人总分。|孩子也能收到父亲收到的全部赠分。|父节点编号更小。按编号从小到大加上父节点累计值。|根得 3，两个孩子分别得 5、2，节点 3 再得 4 合计 9。
+for i in range(1,n):b[i]+=b[a[i]]
+=*b
+>for(int i=1;i<n;i++)b[i]+=b[a[i]];for(int x:b)cout<<x<<" ";
+
+ABC168D 导航路标 BFS a,b 1,2,1,5/2,4,3,6 n 1350
+每对数连接两个房间，通道双向。从 1 号房出发，按 b 的顺序输出到每个目标最少经过几条通道，不可达输出 −1。|一层层向外走。|用邻接表登记双向边。首次入队的距离就是最短距离。|2 和 3 只需一步，4 要两步，6 不通，得到 1 2 1 −1。
+adj=[[] for _ in range(101)]
+for x,y in zip(a,b):adj[x].append(y);adj[y].append(x)
+dist=[-1]*101
+dist[1]=0
+q=[1]
+for x in q:
+ for y in adj[x]:
+  if dist[y]<0:dist[y]=dist[x]+1;q.append(y)
+=*(dist[x] for x in b)
+>vector<int>v[101],q{1},d(101,-1);d[1]=0;for(int i=0;i<n;i++)v[a[i]].push_back(b[i]),v[b[i]].push_back(a[i]);for(int i=0;i<q.size();i++)for(int y:v[q[i]])if(d[y]<0)d[y]=d[q[i]]+1,q.push_back(y);for(int x:b)cout<<d[x]<<" ";
+
+minimum-number-of-arrows-to-burst-balloons 一箭多靶 贪心 a,b 1,2,6,8/4,5,7,9 nlogn 1400
+每个靶子占据一段闭区间，端点为 a[i]、b[i]，顺序不限。每箭可击中包含该坐标的所有靶子。最少几箭？|先看最早结束的靶。|按右端点排序。首个未命中区间的右端是最靠右且仍能命中的位置。|射 4 同时击中前两个，后两靶各需一箭，共 3 箭。
+last=ans=0
+for r,l in sorted((max(x,y),min(x,y)) for x,y in zip(a,b)):
+ if l>last:last=r;ans+=1
+=ans
+>vector<pair<int,int>>v;for(int i=0;i<n;i++)v.emplace_back(max(a[i],b[i]),min(a[i],b[i]));sort(v.begin(),v.end());int t=0,ans=0;for(auto [r,l]:v)if(l>t)t=r,ans++;=ans
+
+ABC294C 两队总排名 排序 a,b 4,1,3/2,3,5 nlogn 1250
+把 a、b 接起来按数值升序稳定排序。输出原来每项的新名次，从 1 开始，先输出 a 再输出 b。|别丢掉原下标。|按数值和原位置排列下标。再将名次写回原下标。|两个 3 中 a 的在前，完整名次为 5 1 3 2 4 6。
+v=a+b
+rank=[0]*(2*n)
+for i,j in enumerate(sorted(range(2*n),key=lambda j:v[j]),1):rank[j]=i
+=*rank
+>vector<pair<int,int>>v;for(int i=0;i<n;i++){v.emplace_back(a[i],i);v.emplace_back(b[i],i+n);}sort(v.begin(),v.end());vector<int>r(2*n);for(int i=0;i<2*n;i++)r[v[i].second]=i+1;for(int x:r)cout<<x<<" ";
+
+ABC291C 足迹重叠 集合 sRLUD RULDR n 1200
+从原点按右左上下指令各走一步。有没有某个坐标到达两次？起点也算。|先记下原点。|每一步更新坐标。用集合检查是否走过。|走完前四步回到原点，路径重复。
+seen={(0,0)}
+x=y=0
+for c in s:
+ x+=(c=='R')-(c=='L');y+=(c=='U')-(c=='D')
+ seen.add((x,y))
+!len(seen)<=len(s)
+>set<pair<int,int>>v{{0,0}};int x=0,y=0;for(char c:s){x+=(c=='R')-(c=='L');y+=(c=='U')-(c=='D');v.emplace(x,y);}!v.size()<=s.size()
+
+min-cost-climbing-stairs 收费台阶 动态规划 a 9,3,8,4 n 1250
+从第 0 或第 1 阶出发，每次上 1 或 2 阶。离开第 i 阶要付 a[i] 元。到达第 n 阶最少花多少？|到达不收费，离开才收费。|记录到每阶的最低开销。比较从前一阶和前两阶付费过来的代价。|从 1 跳到 3，再到 4，花 3 加 4 共 7。
+dp=[0,0]
+for i in range(2,n+1):dp.append(min(dp[-1]+a[i-1],dp[-2]+a[i-2]))
+=dp[n]
+>vector<ll>d(n+2);for(int i=2;i<=n;i++)d[i]=min(d[i-1]+a[i-1],d[i-2]+a[i-2]);=d[n]
+
+ABC279C 列重排 哈希 g01 011:101:110:101 nm·logm 1400
+将网格按行等分成上下两块。能否只调整上半块的列顺序，使其与下半块完全相同？行数为奇数时回答否。|每列当成一个单词。|把两块各自转成列的列表。排序后比较，重复列也要保留。|把顶部的三列按第 3、2、1 列重排即可与底部相同。
+h=n//2
+a=sorted(zip(*g[:h]))
+b=sorted(zip(*g[h:]))
+!n%2==0 and a==b
+>vector<string>a(m),b(m);for(int i=0;i<n;i++)for(int j=0;j<m;j++)(i<n/2?a:b)[j]+=g[i][j];sort(a.begin(),a.end());sort(b.begin(),b.end());!n%2==0&&a==b
+
+can-place-flowers 萤火花园 贪心 a0:1,k1:50 1,0,0,0,1/1 n 1200
+花圃中 1 是已有的花，0 是空位。新花不能与任何花左右相邻，原有的花不动。还能种下至少 k 朵吗？|能种时，靠左种会妨碍更远的空位吗？|从左往右查看两侧。当前能种就立刻标成有花，把后面尽量长的一段留给下一朵。|正中间的空位两侧都空着，能种下一朵。
+for i in range(n):
+ if not a[i] and (i==0 or not a[i-1]) and (i+1==n or not a[i+1]):a[i]=1;k-=1
+!k<=0
+>for(int i=0;i<n;i++)if(!a[i]&&(!i||!a[i-1])&&(i+1==n||!a[i+1]))a[i]=1,k--;!k<=0
+
+squares-of-a-sorted-array 距离平方 双指针 a-50:50 -4,-1,2,3 nlogn 1200
+给出一组坐标，先按坐标升序排好。将它们到原点的距离平方按非递减顺序输出。|最大的绝对值一定在两端。|排序后比较首尾的绝对值。每次拿走较大者，从后往前填答案。|平方为 16、1、4、9，输出 1 4 9 16。
+a.sort()
+v=[]
+l,r=0,n-1
+while l<=r:
+ if abs(a[l])>abs(a[r]):v.append(a[l]**2);l+=1
+ else:v.append(a[r]**2);r-=1
+=*v[::-1]
+>sort(a.begin(),a.end());vector<ll>v(n);int l=0,r=n-1;for(int i=n-1;i>=0;i--){ll x=abs(a[l])>abs(a[r])?a[l++]:a[r--];v[i]=x*x;}for(ll x:v)cout<<x<<" ";
+
+maximum-average-subarray-i 定长收入 滑动窗口 K,a-50:50 3/5,-9,4,2,7 n 1200
+选连续 k 天使日均收入最高。输出这 k 天的总收入。|长度固定，只比较总和。|先算前 k 项的和。向右移动时加新项减旧项。|最后三天合计 13，超过前两个窗口。
+cur=best=sum(a[:k])
+for i in range(k,n):
+ cur+=a[i]-a[i-k]
+ best=max(best,cur)
+=best
+>ll cur=accumulate(a.begin(),a.begin()+k,0LL),best=cur;for(int i=k;i<n;i++){cur+=a[i]-a[i-k];best=max(best,cur);}=best
+
+ABC250C 邻位调换 模拟 aI 1,1,3,0 n 1350
+编号 0 到 n−1 从左到右站好。按 a 点名，每次被点者和右邻交换，已在最右就和左邻交换，独自一人不动。输出最后队形。|同步维护每人的位置。|用两个数组表示位置和编号的互查关系。每次只更新两个位置。|两次点 1 后为 0 2 3 1，再点 3 和 0 得到 2 0 1 3。
+v=list(range(n))
+pos=v.copy()
+for x in a:
+ if n==1:break
+ i=pos[x]
+ j=i+1 if i+1<n else i-1
+ pos[x]=j;pos[v[j]]=i
+ v[i],v[j]=v[j],v[i]
+=*v
+>vector<int>v(n);iota(v.begin(),v.end(),0);auto p=v;for(int x:a){if(n==1)break;int i=p[x],j=i==n-1?i-1:i+1;swap(p[x],p[v[j]]);swap(v[i],v[j]);}for(int x:v)cout<<x<<" ";
+
+ABC240C 双选跳台 动态规划 a,b,k1:500 2,4,1/3,7,3/10 nk 1400
+从 0 出发，第 i 次必须跳 a[i] 或 b[i] 格。跳完全部恰好到 k 的位置吗？|每轮重新计算能到达的集合。|从上轮所有落点尝试两种步幅。超过目标就丢掉。|依次走 2、7、1 刚好到 10。
+reach={0}
+for x,y in zip(a,b):reach={p+d for p in reach for d in (x,y) if p+d<=k}
+!k in reach
+>bitset<501>v;v[0]=1;for(int i=0;i<n;i++)v=(v<<a[i])|(v<<b[i]);!v[k]

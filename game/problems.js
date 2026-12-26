@@ -195,7 +195,18 @@ for (int i = 0; i < n; i++)
   if(p.arg)p.constraints.push(p.arg==='k'?'1 ≤ k ≤ n':'1 ≤ s ≤ 10⁹')
  });
  problems.push(...Practice.problems);
+ const firstNew=problems.length;
+ const groups=[0,1,2].map(l=>QuestBank.filter(p=>p.level===l));
+ for(let i=0;i<QuestBank.length;i++){
+  const q=groups[i%3][Math.floor(i/3)];
+  q.example=q.cases[0][0];
+  problems.push(q)
+ }
+ const key=i=>problems[i]?.src??i;
+ const current=new Set(problems.map((_,i)=>key(i)));
+ const wins=list=>new Set(Array.isArray(list)?list.filter(k=>current.has(k)):[]);
  function program(p,lang,answer=false){
+  if(p.src)return answer?p[lang]:lang==='py'?p.starter+'\n# 在这里编写算法，用 print 输出结果\n':p.starterCpp;
   if(p.topic)return Practice.program(p,lang,answer);
   const arg=p.arg;
   if(lang==='py')return `import sys
@@ -221,11 +232,13 @@ int main() {
 }`
  }
  function sample(p,a,k){
+  if(p.src)return {input:p.cases[0][0],output:p.cases[0][1]};
   if(p.topic)return Practice.sample(p,a);
   return {input:a.length+(p.arg?' '+k:'')+'\n'+a.join(' ')+'\n',output:String(p.oracle(a,k))}
  }
  function cases(id){
   const p=problems[id];
+  if(p.src)return p.cases.map(([input,output])=>({input,output}));
   if(p.topic)return Practice.cases(p);
   const inputs=[sample(p,p.example,p.param)];
   for(let t=0;t<8;t++){
@@ -247,5 +260,5 @@ int main() {
   inputs.push({input:n+extra+'\n'+array.join(' ')+'\n',output:String(expected)});
   return inputs
  }
- return {problems,program,cases,sample}
+ return {problems,program,cases,sample,key,wins,firstNew}
 })();

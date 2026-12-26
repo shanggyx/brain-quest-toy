@@ -7,11 +7,11 @@ const codePowers={
 };
 const CodeStage=(()=>{
  function choose(level){
-  const wins=new Set(read('acm-pass',[])),prev=read('last-stage-question',-1);
+  const wins=Challenges.wins(read('acm-pass',[])),prev=read('last-stage-question',-1);
   const ids=Challenges.problems.flatMap((p,i)=>p.level===level&&!run?.codeIds?.includes(i)?[i]:[]);
-  const fresh=ids.filter(i=>!wins.has(i)&&i!==prev);
-  const id=pick(fresh.length?fresh:ids.filter(i=>i!==prev));
-  save('last-stage-question',id);return id
+  const fresh=ids.filter(i=>!wins.has(Challenges.key(i))&&Challenges.key(i)!==prev);
+  const id=pick(fresh.length?fresh:ids.filter(i=>Challenges.key(i)!==prev));
+  save('last-stage-question',Challenges.key(id));return id
  }
  function qualifies(checks,tolerate){
   return checks.length===10&&checks[0]&&checks[9]&&checks.filter(Boolean).length>=(tolerate?9:10)
@@ -19,6 +19,7 @@ const CodeStage=(()=>{
  // Extract a local update from the topic, never the complete program, I/O
  // or the follow-up reduction. Keep matched statements on the same scope.
  function fragment(p,lang){
+  if(p.src)return QuestLesson.fragment(p,lang);
   const t=p.topic||p;
   const target={
    连续计数:/streak = .*if|streak = x/,定长滑窗:/\+= a\[i\]/,最大子段和:/= max\(/,
@@ -49,6 +50,7 @@ const CodeStage=(()=>{
  function tips(p,lang){
   if(hero==='sage'){
    const steps=(p.topic||p).idea.split('。').filter(s=>s&&!s.includes('下方第二排'));
+   if(p.src)steps.unshift(p.hint.replace(/[。？]$/,''));
    if(p.topic)steps.push(p.goal.note.replace(/。$/,''));
    return '<h3>星图推演 · '+escapeHTML(p.topic?.tag||p.tag)+'</h3><ol>'+
     steps.map(s=>'<li>'+escapeHTML(s)+'。</li>').join('')+'</ol><p>'+escapeHTML(p.complexity)+'</p>'

@@ -1,6 +1,6 @@
 # 脑力大冒险
 
-自选关卡和题库的像素风益智游戏，支持离线运行。内含 767 道知识选择题、图案与数字记忆、306 道 ACM 编程题和 5 首纯音乐。
+自选关卡和题库的像素风益智游戏，支持离线运行。内含 767 道知识选择题、图案与数字记忆、360 道 ACM 编程题和 5 首纯音乐。
 
 ## Windows 快速开始
 
@@ -81,11 +81,11 @@
 - [同步编辑](./preview/multi.png) 时，Ctrl + D 选中当前词，再按追加下一处。已手动选中文本时直接匹配该文本。输入、删除、粘贴会同步修改，Esc 退出。Alt + ↑↓ 或 Ctrl + Shift + ↑↓ 移动当前行或选中的多行。无选区时先 Ctrl + C 再 Ctrl + V，整行会复制到下一行并保留缩进。行首缩进对齐时，Backspace 和 Delete 可一次删除 4 个空格。点击编辑器底部的「快捷键」可查看说明。
 - 编辑时按 Enter 继承缩进。空行优先参考下方代码行，在成对括号中间按 Enter 会自动展开。Tab 和 Shift + Tab 可调整多行缩进，每级按 4 列显示。Home 定位到行内第一个非空白字符，Shift + Home 选到该位置。
 - [括号匹配示例](./preview/editor.png) 中，颜色表示嵌套层级，悬停可查看另一端的行号和缩进。圆括号、方括号和花括号都能自动补全。红色波浪线表示缺少另一端，补回后重新配对。单独一行补括号时会跟随另一端的缩进。
-- [题单](./preview/library.png) 共 306 道。入门、进阶、挑战各 102 道，默认限时分别为 10、15、20 分钟。保留原 6 道，新增 60 个专题，每个专题有 1 道基础题和 4 道变式。变式会改变求解目标，有的需要组合第二种算法。Rating 是站内估分，未经平台或用户成绩校准。可按难度、专题、标签、是否通过筛选，并从结果中随机抽题。
+- [题单](./acm-problems.md) 共 360 道。入门、进阶、挑战各 120 道，默认限时分别为 10、15、20 分钟。保留原 6 道和 60 道专题题，另有 294 道独立改编题。可搜索题名、平台或原题标识。链接供查阅题型，输入输出、约束和测试数据以游戏内版本为准。难度分为站内估算。
 - 进入题目开始计时，按提交时刻判断是否限时通过。可以统一修改时长。超时可继续练习，重新进入或重新计时会重置时钟。通过记录和每题每语言的草稿存在本机。
 - [Tab 补全](./preview/suggest.png) 输入至少两个字符便可看到匹配项。用 ↑↓ 选择，Tab 接受，Esc 收起。也可按 Ctrl + 空格手动唤起。试试 Python 的 pri、readints 和 C++ 的 fo、ve、cou。补全来自常用片段、关键词和当前文档的标识符，不依赖联网服务。
-- 动画示例包括[字符对齐](./preview/lesson-string.png)、[键值变化](./preview/lesson-hash.png)、[树上换根](./preview/lesson-tree.png)、[数学推理](./preview/lesson-logic.png)和[对顶堆](./preview/lesson-median.png)。可编辑样例、播放、拖动或点击下标定位。思维题可以先猜下一步。组合题的第二阶段用前缀展示目标值的变化。题解说明参考算法，不追踪用户代码执行。两种语言各有完整参考程序。
-- 扩展题目与评测数据见 [practice.js](./game/practice.js)，演示在 [lesson.js](./game/lesson.js)，编辑器在 [editor.js](./game/editor.js)。构建时检查各档数量、题名、字段和 40 组短输入的结果差异。后者只能筛查明显重复。安装 Playwright 和 Chromium 后可用 `node practice-test.cjs` 分批运行新增题的两种语言参考程序，用 `node library-test.cjs` 检查题单、题解和补全。
+- 动画示例包括[字符对齐](./preview/lesson-string.png)、[键值变化](./preview/lesson-hash.png)、[树上换根](./preview/lesson-tree.png)、[数学推理](./preview/lesson-logic.png)和[对顶堆](./preview/lesson-median.png)。可编辑样例、播放、拖动或点击下标定位。思维题可以先猜下一步。新题提供两组可切换的执行轨迹，支持逐帧播放、暂停和拖动进度条。长程序会选取关键帧。旧的拼接题只为继续未完成的闯关而保留，旧通过记录和草稿不计入新题。
+- 新题源文件和生成说明见 [questions](./questions/README.md)。新题动画在 [quest-lesson.js](./game/quest-lesson.js)，专题演示在 [lesson.js](./game/lesson.js)。用 `node quest-test.cjs` 检查新题、技能、动画和旧题兼容，用 `node practice-test.cjs` 在浏览器内分批运行两种语言的参考程序。
 - 浏览器本地执行，需要支持 WebAssembly、Blob Worker、DecompressionStream 和本地脚本加载的现代浏览器。首次使用某语言按需加载对应文件。代码不提交给外部判题服务。请仅运行信任的代码，浏览器线程隔离和超时不能代替生产级安全沙箱。每个用例单独限时 1 秒，入门题内存上限 256 MiB，进阶和挑战 512 MiB。内存限额针对 WebAssembly 线性内存，含 Python 解释器本身，不含浏览器、编译器等额外开销。程序超额分配可触发 MLE，设备内存不足也可能导致环境异常。输出上限 1 MiB。C++ 在浏览器内使用 Clang 和 libc++，按 C++23 模式编译，目标为 WASI，禁用异常。练习和闯关共用编译设置，不读取电脑上的 GCC 配置。内置的 `bits/stdc++.h` 包含 `<ranges>`，可直接写 `a | std::views::reverse`。按需引入头文件时请加 `#include <ranges>`。部分标准库功能受 WASI 限制。Python 使用内置标准库，未提供在线安装第三方库。
 - 题库与轨迹在 [problems.js](./game/problems.js)，交互在 [acm.js](./game/acm.js)，评测在 [engine.js](./game/engine.js)。离线库使用 [YoWASP Clang](https://github.com/YoWASP/clang)、[WASI shim](https://github.com/bjorn3/browser_wasi_shim) 和 [Pyodide](https://pyodide.org/)。第三方说明见 [notices.js](./runtime/notices.js)。运行库已构建，如需重新打包依赖，在 toolchain 目录执行 npm ci 和 node bundle.cjs。
 - 本地练习允许查看测试逻辑与答案。全站竞赛、奖金场景需要独立可信判题服务。尚未在 B 站 App 真机容器或实际投稿后台验证此版本。特别注意 [官方 FAQ](https://www.bilibili.com/opus/1241171666570051585) 的自由输入、UGC 和权限要求。

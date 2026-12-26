@@ -3,14 +3,20 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const get=file=>fs.readFileSync(path.join(__dirname,'game',file),'utf8');
 const vm=require('node:vm');
 const bank=vm.runInNewContext(get('bank.js')+'\n'+get('exams.js')+';BANK');
-const tasks=vm.runInNewContext(get('practice.js')+'\n'+get('problems.js')+'\nChallenges');
+const tasks=vm.runInNewContext(get('practice.js')+'\n'+get('../runtime/quests.js')+'\n'+get('problems.js')+'\nChallenges');
 const statement=vm.runInNewContext(get('statement.js')+'\nStatement',{marked:require('./game/marked.umd.js')});
 for(const q of tasks.problems){
  assert(q.input&&q.output&&q.constraints?.length>=2,q.name+' needs input, output and constraints');
  assert(q.constraints.every(c=>c.trim()&&!/[\n\r　]/.test(c)),q.name+' needs one constraint per item');
 }
 const levels=[0,1,2].map(level=>tasks.problems.filter(q=>q.level===level).length);
-assert(levels.every(n=>n>=100),'ACM difficulty below 100');
+assert.deepEqual(levels,[120,120,120]);
+const fresh=tasks.problems.filter(p=>p.src);
+assert.equal(new Set(fresh.map(p=>p.src)).size,294);
+for(const p of fresh){
+ assert(p.why&&p.idea&&p.hint&&p.demos.length===2&&p.url.startsWith('https://'),p.name);
+ assert.equal(new Set(p.cases.map(([input])=>input)).size,10,p.name)
+}
 assert.equal(new Set(tasks.problems.map(q=>q.name)).size,tasks.problems.length);
 const patterns=new Set();
 for(const q of tasks.problems.filter(q=>q.topic)){
@@ -33,7 +39,7 @@ const sheets=tasks.problems.map((q,i)=>{
  const info=[['入门','进阶','挑战'][q.level]+' '+q.rating,...q.tags].join(' · ');
  const md=statement.markdown(q,tasks.sample(q,q.example,q.param));
  assert(!md.includes('undefined'),q.name+' missing example explanation');
- return ['## '+num+'. '+q.name,info,md,'### 提示',q.hint].join('\n\n')
+ return ['## '+num+'. '+q.name,info,...(q.src?['题型参考　['+q.platform+' · '+q.src+']('+q.url+')（本站改编）']:[]),md,'### 提示',q.hint].join('\n\n')
 });
 fs.writeFileSync(path.join(__dirname,'acm-problems.md'),'# ACM 编程挑战\n\n'+sheets.join('\n\n---\n\n')+'\n');
 const ids=new Set();
@@ -57,6 +63,7 @@ assert(ids.size>=500);console.log('历年题',ids.size);
 const html=get('index.html').replace('<link rel="stylesheet" href="acm.css">','').replace('../runtime/','runtime/').replace('<link rel="stylesheet" href="style.css">',()=>'<style>\n'+get('style.css')+'\n'+get('acm.css')+'\n</style>')
  .replace('<link rel="stylesheet" href="practice.css">',()=>'<style>\n'+get('practice.css')+'\n</style>')
  .replace(/<script src="([^"]+)"><\/script>/g,(_,name)=>{
+  if(name==='../runtime/quests.js')return '<script src="runtime/quests.js"></script>';
   const license=name==='marked.umd.js'?'/*!\n'+get('marked-LICENSE.md')+'\n*/\n':'';
   return '<script>\n'+license+get(name)+'\n</script>'
  });

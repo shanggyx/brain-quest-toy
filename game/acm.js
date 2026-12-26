@@ -7,7 +7,8 @@ const Arena=(()=>{
  let id,p,lang=read('acm-lang','py'),interval,playback,until,minutes,tab,trace,frame,arr,arg,job=0,busy=false,serial=0,selected=0,tasks=[],detachLayout;
  if(!['py','cpp'].includes(lang))lang='py';
  const el=selector=>document.querySelector(selector);
- const draftKey=()=>'code-'+id+'-'+lang;
+ let demo=0;
+ const draftKey=()=>'code-'+(p.src?'q-'+p.src:id)+'-'+lang;
  const action=(act,title,cls='')=>`<button type="button" class="${cls}" data-oj="${act}">${title}</button>`;
  const esc=escapeHTML;
  function dispose(){
@@ -16,12 +17,12 @@ const Arena=(()=>{
  }
  const filter={level:-1,category:'',tag:'',query:'',page:0,order:'default',unseen:false};
  const number=i=>i<6?'ABCDEF'[i]:String(i+1).padStart(3,'0');
- const categories=['字符串','哈希','树','思维','序列'];
+ const categories=['字符串','哈希','树','思维','序列','动态规划','图与搜索','数据结构'];
  function lobby(){
   Music.scene(3);
   dispose();phase='arena';run=null;timer=null;$('.burst')?.remove();
   app.classList.add('oj');
-  const wins=new Set(read('acm-pass',[]));
+  const wins=Challenges.wins(read('acm-pass',[]));
   const tags=[...new Set(problems.flatMap(q=>q.tags))].filter(x=>!categories.includes(x)).sort((a,b)=>a.localeCompare(b,'zh'));
   const option=(x,label=x)=>`<option value="${x}">${label}</option>`;
   app.innerHTML=`<section class="catalog panel">
@@ -45,8 +46,8 @@ const Arena=(()=>{
    const ids=problems.map((_,i)=>i).filter(i=>{
     const q=problems[i];
     return (filter.level<0||q.level===filter.level)&&(!filter.category||q.tags.includes(filter.category))&&
-     (!filter.tag||q.tags.includes(filter.tag))&&(!filter.unseen||!wins.has(i))&&
-     (number(i)+' '+q.name+' '+q.tag+' '+q.rating+' '+(['string','hash','tree','math','array'][categories.indexOf(q.tags[0])]||'')).toLowerCase().includes(filter.query.trim().toLowerCase())
+     (!filter.tag||q.tags.includes(filter.tag))&&(!filter.unseen||!wins.has(Challenges.key(i)))&&
+     (number(i)+' '+q.name+' '+(q.platform||'')+' '+(q.src||'')+' '+q.tag+' '+q.rating+' '+(['string','hash','tree','math','array'][categories.indexOf(q.tags[0])]||'')).toLowerCase().includes(filter.query.trim().toLowerCase())
    });
    if(filter.order!=='default')ids.sort((a,b)=>(problems[a].rating-problems[b].rating)*(filter.order==='asc'?1:-1));
    const pages=Math.max(1,Math.ceil(ids.length/pageSize));
@@ -56,10 +57,10 @@ const Arena=(()=>{
     const q=problems[i];
     return `<button data-oj="open-${i}" class="quest">
     <span class="qid">${number(i)}</span><div><strong>${q.name}</strong><small>${q.tag}</small></div>
-    <span class="quest-end"><span class="difficulty lv${q.level}">${levels[q.level].name} ${q.rating}</span><small>${minutes||durations[q.level]} 分钟 ${wins.has(i)?'✓':'›'}</small></span></button>`
+    <span class="quest-end"><span class="difficulty lv${q.level}">${levels[q.level].name} ${q.rating}</span><small>${minutes||durations[q.level]} 分钟 ${wins.has(Challenges.key(i))?'✓':'›'}</small></span></button>`
    }).join('')||'<div class="no-q">这个组合暂无题目。<button id="clear-q" class="linklike">清空筛选</button></div>';
    if(!ids.length)el('#clear-q').onclick=()=>{Object.assign(filter,{level:-1,category:'',tag:'',query:'',page:0,unseen:false});lobby()};
-   el('#total-q').textContent='共 '+ids.length+' 题 · 已通过 '+ids.filter(i=>wins.has(i)).length;
+   el('#total-q').textContent='共 '+ids.length+' 题 · 已通过 '+ids.filter(i=>wins.has(Challenges.key(i))).length;
    el('#random-q').disabled=!ids.length;
    el('#random-q').onclick=()=>open(ids[Math.floor(Math.random()*ids.length)]);
    el('#page-q').textContent=(filter.page+1)+' / '+pages;
@@ -81,7 +82,7 @@ const Arena=(()=>{
  function snapshot(pausedFor){
   const src=el('#src');
   const submissions=mission.retries??tasks.filter(t=>t.submit&&!t.done).map(t=>({src:t.src,lang:t.lang}));
-  return {id,lang,submissions,used:mission.used,done:mission.done,reason:mission.reason,pending:mission.pending,success:mission.success,hits:mission.hits,
+  return {id,source:p.src,lang,submissions,used:mission.used,done:mission.done,reason:mission.reason,pending:mission.pending,success:mission.success,hits:mission.hits,
    left:Math.max(0,until-Date.now()+pausedFor),drafts:{...mission.drafts,[lang]:src.value},
    stdin:el('#stdin').value,caret:[src.selectionStart,src.selectionEnd,src.selectionDirection],
    scroll:[src.scrollTop,src.scrollLeft,el('#reading').scrollTop],
@@ -91,13 +92,15 @@ const Arena=(()=>{
  function challenge(level,saved=null){
   mission={used:false,done:false,pending:false,drafts:{},hits:0,success:false};
   timer=null;$('.burst')?.remove();app.classList.add('oj');
-  const problem=saved?saved.id:CodeStage.choose(level);
+  const bySource=saved?.source?problems.findIndex(q=>q.src===saved.source):-1;
+  const problem=saved?(bySource>=0?bySource:saved.id):CodeStage.choose(level);
+  mission.legacy=!!saved&&!saved.source&&saved.id>=Challenges.firstNew;
   run.codeIds??=[];
   if(!run.codeIds.includes(problem))run.codeIds.push(problem);
   if(!saved){open(problem);Timing.start();clock();return}
   lang=saved.lang;
   mission.drafts=saved.drafts;
-  open(saved.id,true);
+  open(problem,true);
   mission.used=saved.used;mission.hits=saved.hits;
   until=Date.now()+saved.left;
   if(mission.used){drawPower();showAid()}
@@ -165,7 +168,7 @@ const Arena=(()=>{
   const {hits,success,reason}=mission;leave();codeResult(p,hits,success,reason)
  }
  function saveWin(){
-  const wins=new Set(read('acm-pass',[]));wins.add(id);save('acm-pass',[...wins]);return wins.size
+  const wins=new Set(read('acm-pass',[]));if(!mission?.legacy){wins.add(Challenges.key(id));save('acm-pass',[...wins])}return Challenges.wins([...wins]).size
  }
  function clock(){
   if(mission&&(paused||mission.done))return;
@@ -185,7 +188,7 @@ const Arena=(()=>{
  }
  function open(i,restoring=false){
   Music.scene(3);
-  dispose();id=i;p=problems[id];phase='acm';tab='problem';
+  dispose();id=i;demo=0;p=mission?.legacy?Practice.legacy(id-Challenges.firstNew):problems[id];phase='acm';tab='problem';
   arr=p.example.slice();arg=p.param;frame=0;
   app.innerHTML=`<section class="desk${mission?' trial':''}">
   <div class="oj-line oj-top"><div class="oj-flex">${mission?`<button class="oj-btn" data-act="pause">Ⅱ 暂停</button><b class="run-step">第 ${run.step+1} / ${run.route.length} 关</b>`:action('list','‹ 题单','oj-btn')}<strong>${number(id)}. ${p.name}</strong></div>
@@ -278,7 +281,7 @@ const Arena=(()=>{
    const ex=sample(p,p.example,p.param);
    r.innerHTML=`<div class="oj-flex meta-q"><span class="difficulty lv${p.level}">${levels[p.level].name} ${p.rating}</span>${p.tags.map(t=>'<b># '+esc(t)+'</b>').join('')}</div>
    ${mission?'<div id="code-aid"></div>':''}${Statement.render(p,ex,!mission)}
-   <p class="fine">每个用例限时 ${Judge.caseMs/1000} 秒，内存上限 ${Judge.memoryFor(p)} MiB。编译不计时。提交按空白分隔比较输出。难度分为本站估算。</p>`
+   <p class="fine">每个用例限时 ${Judge.caseMs/1000} 秒，内存上限 ${Judge.memoryFor(p)} MiB。编译不计时。提交按空白分隔比较输出。难度分为本站估算。${p.src&&!mission?'题型参考　'+esc(p.platform+' · '+p.src)+'（本站改编）':''}</p>`
   }else if(tab==='reference'){
    if(!['cpp','py'].includes(referenceLang))referenceLang=lang;
    r.innerHTML=`<div class="oj-line reference-tools">
@@ -289,8 +292,8 @@ const Arena=(()=>{
    </div><span id="copied" role="status"></span><p>${p.idea}</p>
    <pre class="solution">${CodeEditor.highlight(program(p,referenceLang,true),referenceLang)}</pre><p class="fine">${p.complexity}（不计输入数组）</p>`
   }else{
-   if(p.topic){
-    r.innerHTML=Lesson.layout(p,arr,action);
+   if(p.src||p.topic){
+    r.innerHTML=p.src?QuestLesson.layout(p,demo,action):Lesson.layout(p,arr,action);
     el('#step').oninput=e=>{halt();frame=Number(e.target.value);draw()};
     buildTrace();return
    }
@@ -311,6 +314,9 @@ const Arena=(()=>{
  function halt(){clearInterval(playback);playback=null;if(el('[data-oj=play]'))el('[data-oj=play]').textContent='播放'}
  function buildTrace(){
   halt();trace=[];frame=0;
+  if(p.src){
+   trace=QuestLesson.frames(p,demo);el('#step').max=trace.length-1;draw();return
+  }
   if(p.topic){
    trace=Lesson.frames(p,arr);el('#step').max=trace.length-1;draw();return
   }
@@ -323,8 +329,9 @@ const Arena=(()=>{
  function draw(){
   const {left,right,cursor,msg,stats,aux}=trace[frame];
   el('#step').value=frame;el('#counter').textContent=(frame+1)+' / '+trace.length;
-  if(p.topic){
-   Lesson.draw(p,arr,trace[frame],frame);
+  if(p.src||p.topic){
+   if(p.src)QuestLesson.draw(p,trace,frame,demo);
+   else Lesson.draw(p,arr,trace[frame],frame);
    el('[data-oj=prev]').disabled=!frame;el('[data-oj=nextframe]').disabled=frame===trace.length-1;
    if(frame===trace.length-1)halt();return
   }
@@ -420,7 +427,7 @@ const Arena=(()=>{
   tasks.push(t);selected=t.id;
   if(mission){Timing.sync();if(submit)mission.pending=true}
   displayTasks();if(mission)Checkpoint.write();
-  const tests=submit?cases(id):null;
+  const tests=submit?(mission?.legacy?Practice.cases(p):cases(id)):null;
   const status={queued:'排队中',load:'加载环境',compile:'编译中',execute:submit?'评测中':'运行中'};
   let res;
   try{
@@ -490,6 +497,7 @@ const Arena=(()=>{
    if(key==='show-aid')return showAid();
    if(!['cpp','py','run','submit','sample','reset'].includes(key))return
   }
+  if(key==='demo-0'||key==='demo-1'){demo=Number(key.at(-1));renderTab();return}
   if(key.startsWith('guess-')){
    halt();const next=trace[frame+1],answer=next.v[next.cursor];
    if(Number(key.slice(6))===answer){
