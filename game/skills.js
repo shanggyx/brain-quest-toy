@@ -31,7 +31,8 @@ function refreshSkill(){
  if(powers[hero].passive)return;
  const btn=$('#cast');
  btn.disabled=!skillReady();
- btn.innerHTML=spent?'已用':phase==='watch'&&hero==='ember'?'待复原':'发动 <kbd>Q</kbd>';
+ const key=run.stage===1&&memoryRound?.type==='letters'?'1':'Q';
+ btn.innerHTML=spent?'已用':phase==='watch'&&hero==='ember'?'待复原':'发动 <kbd>'+key+'</kbd>';
  hint.textContent=spent?(run.step+1===run.route.length?'本局技能已用完':'下一关恢复'):hero==='ember'?(run.stage===1?'自动补齐接下来两格':'斩掉两个错误选项'):'暂停倒计时 6 秒'
 }
 function removeChoices(count){

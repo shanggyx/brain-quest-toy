@@ -18,7 +18,24 @@
 .quest-end small{margin-top:6px}
 .quest small{font-size:12px}
 .no-q{grid-column:1/-1;padding:24px;text-align:center}
-.meta-q{flex-wrap:wrap;font-size:14px}
+.catalog-actions,.tag-toggle{display:flex;align-items:center}
+.catalog-actions{gap:16px;margin-left:auto;white-space:nowrap;flex-shrink:0}
+.tag-toggle{cursor:pointer;gap:7px;min-height:32px;font-weight:700;color:#374e73}
+.tag-toggle input{appearance:none;cursor:pointer;width:32px;height:18px;margin:0;padding:2px;border:0;border-radius:12px;background:#8190a9}
+.tag-toggle input:checked{background:#2959bf}
+.tag-toggle input:before{content:"";display:block;width:14px;height:14px;border-radius:50%;background:white;box-shadow:0 1px 2px #142c5544}
+.tag-toggle input:checked:before{transform:translateX(14px)}
+.meta-q{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.skip-code{margin-left:auto;background:#f4f7fc;color:#38557d;border:1px solid #c5d1e3;border-radius:6px;font-size:13px;padding:5px 9px}
+.trial .skip-code:enabled{color:#9b3b22;background:#fff5ea;border-color:#e9c5a8}
+.skip-code:hover:enabled{border-color:currentColor}
+.quest-title{min-width:0;overflow-wrap:anywhere}
+.problem-tags{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;margin-top:5px}
+.problem-tag{display:inline-block;max-width:100%;padding:2px 7px;border:1px solid #d5deea;border-radius:4px;background:#f0f4f9;color:#475e7b;font:500 13px/1.4 system-ui,sans-serif;overflow-wrap:anywhere}
+.quest .problem-tag{font-size:12px;padding:1px 5px}
+.oj details.statement-tags{margin-top:8px;border:1px solid #e5e9ee;background:#f4f7fa;font-size:14px}
+.statement-tags .problem-tags{margin:10px 0 3px;gap:7px}
+.statement-tags .problem-tag{background:white;border-style:dashed;border-color:#aebdd2}
 #array-data{width:0;flex:1}
 #scene{color:#244067;font-size:14px}
 .lesson-label,.glyphs,.buckets,.split-q{display:flex;gap:5px;align-items:center;margin:8px 0 12px;flex-wrap:wrap}
@@ -190,6 +207,8 @@ dialog:has(#plan-form),dialog:has(#records){width:min(94vw,630px);padding:18px 2
 .modules [aria-pressed=true] em{background:#ffdf66}
 .modules [aria-pressed=true] small{color:#e2efff}
 .bank-area{margin-top:17px}
+.values label[hidden]{display:none}
+.rush-rule:has(#memory-mode){margin:0 0 8px}
 .digits-time{margin-top:10px}
 .feedback,.review{overflow-wrap:anywhere}
 .lobby .bank{min-height:80px;padding:7px 0 11px;gap:3px;font-size:16px}

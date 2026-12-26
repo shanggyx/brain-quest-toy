@@ -8,7 +8,7 @@ using System.Threading;
 
 [assembly: AssemblyTitle("脑力大冒险")]
 [assembly: AssemblyProduct("Brain Quest")]
-[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
 
 internal static class BrainQuest {
     // Keep a fixed URL so a game update doesn't move the browser's local storage.

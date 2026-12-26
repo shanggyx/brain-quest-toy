@@ -1,0 +1,3263 @@
+{
+  "host": "AMD Ryzen 7 4800H with Radeon Graphics",
+  "node": "v24.12.0",
+  "playwright": "1.61.1",
+  "pre": {
+    "resources": {
+      "hostExitCode": 0,
+      "logicalCpus": [
+        0,
+        2
+      ],
+      "separatePhysicalCores": true,
+      "affinityMask": 5,
+      "memoryLimitBytes": 4294967296,
+      "peakCommitBytes": 3534811136,
+      "peakCommitMiB": 3371.06,
+      "elapsedSeconds": 504.303,
+      "userSeconds": 529.703,
+      "kernelSeconds": 221.062,
+      "cpuSeconds": 750.766,
+      "meanCpuPercentOfTwoCores": 74.44,
+      "activeProcesses": 0,
+      "totalProcesses": 191,
+      "peakActiveProcessesSampled": 32,
+      "sampleIntervalMs": 250
+    },
+    "batches": [
+      {
+        "origin": "http://127.0.0.1:18090",
+        "startedAt": "2026-12-26T15:24:44.530Z",
+        "pollMs": 1500,
+        "timeoutMs": 180000,
+        "plan": [
+          {
+            "count": 1,
+            "mode": "py"
+          },
+          {
+            "count": 1,
+            "mode": "cpp"
+          },
+          {
+            "count": 2,
+            "mode": "mixed"
+          },
+          {
+            "count": 4,
+            "mode": "mixed"
+          },
+          {
+            "count": 8,
+            "mode": "mixed"
+          },
+          {
+            "count": 12,
+            "mode": "mixed"
+          }
+        ],
+        "registered": 12,
+        "requests": 376,
+        "waves": [
+          {
+            "index": 1,
+            "count": 1,
+            "mode": "py",
+            "startedAt": "2026-12-26T15:24:48.620Z",
+            "jobs": [
+              {
+                "account": 1,
+                "problem": 0,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 70,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 45,
+                "totalMs": 4195,
+                "polls": 3,
+                "submittedAt": "2026-12-26T15:24:48.658+00:00",
+                "pollHttp": 200
+              }
+            ],
+            "observedMs": 4658,
+            "summary": {
+              "accepted": 1,
+              "completed": 1,
+              "ac": 1,
+              "workers": [
+                "node-2"
+              ],
+              "httpMs": {
+                "p50": 70,
+                "p95": 70,
+                "max": 70
+              },
+              "waitMs": {
+                "p50": 45,
+                "p95": 45,
+                "max": 45
+              },
+              "totalMs": {
+                "p50": 4195,
+                "p95": 4195,
+                "max": 4195
+              },
+              "runMs": {
+                "p50": 4150,
+                "p95": 4150,
+                "max": 4150
+              },
+              "within": {
+                "5s": 1,
+                "10s": 1,
+                "30s": 1,
+                "60s": 1
+              },
+              "serverSpanMs": 4195,
+              "jobsPerSecond": 0.238
+            },
+            "finishedAt": "2026-12-26T15:24:53.280Z"
+          },
+          {
+            "index": 2,
+            "count": 1,
+            "mode": "cpp",
+            "startedAt": "2026-12-26T15:24:53.283Z",
+            "jobs": [
+              {
+                "account": 2,
+                "problem": 1,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 22,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 27,
+                "totalMs": 6309,
+                "polls": 5,
+                "submittedAt": "2026-12-26T15:24:53.305+00:00",
+                "pollHttp": 200
+              }
+            ],
+            "observedMs": 7688,
+            "summary": {
+              "accepted": 1,
+              "completed": 1,
+              "ac": 1,
+              "workers": [
+                "node-2"
+              ],
+              "httpMs": {
+                "p50": 22,
+                "p95": 22,
+                "max": 22
+              },
+              "waitMs": {
+                "p50": 27,
+                "p95": 27,
+                "max": 27
+              },
+              "totalMs": {
+                "p50": 6309,
+                "p95": 6309,
+                "max": 6309
+              },
+              "runMs": {
+                "p50": 6282,
+                "p95": 6282,
+                "max": 6282
+              },
+              "within": {
+                "5s": 0,
+                "10s": 1,
+                "30s": 1,
+                "60s": 1
+              },
+              "serverSpanMs": 6309,
+              "jobsPerSecond": 0.159
+            },
+            "finishedAt": "2026-12-26T15:25:00.975Z"
+          },
+          {
+            "index": 3,
+            "count": 2,
+            "mode": "mixed",
+            "startedAt": "2026-12-26T15:25:00.977Z",
+            "jobs": [
+              {
+                "account": 3,
+                "problem": 2,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 21,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 36,
+                "totalMs": 7246,
+                "polls": 5,
+                "submittedAt": "2026-12-26T15:25:00.995+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 4,
+                "problem": 3,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 25,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 413,
+                "totalMs": 7490,
+                "polls": 5,
+                "submittedAt": "2026-12-26T15:25:01.003+00:00",
+                "pollHttp": 200
+              }
+            ],
+            "observedMs": 7661,
+            "summary": {
+              "accepted": 2,
+              "completed": 2,
+              "ac": 2,
+              "workers": [
+                "node-2",
+                "node-1"
+              ],
+              "httpMs": {
+                "p50": 21,
+                "p95": 25,
+                "max": 25
+              },
+              "waitMs": {
+                "p50": 36,
+                "p95": 413,
+                "max": 413
+              },
+              "totalMs": {
+                "p50": 7246,
+                "p95": 7490,
+                "max": 7490
+              },
+              "runMs": {
+                "p50": 7077,
+                "p95": 7210,
+                "max": 7210
+              },
+              "within": {
+                "5s": 0,
+                "10s": 2,
+                "30s": 2,
+                "60s": 2
+              },
+              "serverSpanMs": 7498,
+              "jobsPerSecond": 0.267
+            },
+            "finishedAt": "2026-12-26T15:25:08.640Z"
+          },
+          {
+            "index": 4,
+            "count": 4,
+            "mode": "mixed",
+            "startedAt": "2026-12-26T15:25:08.642Z",
+            "jobs": [
+              {
+                "account": 5,
+                "problem": 3,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 21,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 68,
+                "totalMs": 6989,
+                "polls": 5,
+                "submittedAt": "2026-12-26T15:25:08.660+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 6,
+                "problem": 4,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 19,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 310,
+                "totalMs": 7384,
+                "polls": 5,
+                "submittedAt": "2026-12-26T15:25:08.660+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 7,
+                "problem": 5,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 50,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 7423,
+                "totalMs": 12784,
+                "polls": 9,
+                "submittedAt": "2026-12-26T15:25:08.689+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 8,
+                "problem": 0,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 28,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 6985,
+                "totalMs": 13272,
+                "polls": 9,
+                "submittedAt": "2026-12-26T15:25:08.671+00:00",
+                "pollHttp": 200
+              }
+            ],
+            "observedMs": 13860,
+            "summary": {
+              "accepted": 4,
+              "completed": 4,
+              "ac": 4,
+              "workers": [
+                "node-2",
+                "node-1"
+              ],
+              "httpMs": {
+                "p50": 21,
+                "p95": 50,
+                "max": 50
+              },
+              "waitMs": {
+                "p50": 310,
+                "p95": 7423,
+                "max": 7423
+              },
+              "totalMs": {
+                "p50": 7384,
+                "p95": 13272,
+                "max": 13272
+              },
+              "runMs": {
+                "p50": 6287,
+                "p95": 7074,
+                "max": 7074
+              },
+              "within": {
+                "5s": 0,
+                "10s": 2,
+                "30s": 4,
+                "60s": 4
+              },
+              "serverSpanMs": 13283,
+              "jobsPerSecond": 0.301
+            },
+            "finishedAt": "2026-12-26T15:25:22.504Z"
+          },
+          {
+            "index": 5,
+            "count": 8,
+            "mode": "mixed",
+            "startedAt": "2026-12-26T15:25:22.507Z",
+            "jobs": [
+              {
+                "account": 9,
+                "problem": 4,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 19,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 366,
+                "totalMs": 6347,
+                "polls": 5,
+                "submittedAt": "2026-12-26T15:25:22.526+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 10,
+                "problem": 5,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 82,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 19655,
+                "totalMs": 28165,
+                "polls": 19,
+                "submittedAt": "2026-12-26T15:25:22.589+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 11,
+                "problem": 0,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 40,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 6346,
+                "totalMs": 11852,
+                "polls": 8,
+                "submittedAt": "2026-12-26T15:25:22.542+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 12,
+                "problem": 1,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 29,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 377,
+                "totalMs": 7204,
+                "polls": 5,
+                "submittedAt": "2026-12-26T15:25:22.533+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 1,
+                "problem": 2,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 51,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 7189,
+                "totalMs": 13032,
+                "polls": 9,
+                "submittedAt": "2026-12-26T15:25:22.557+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 2,
+                "problem": 3,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 100,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 21474,
+                "totalMs": 28430,
+                "polls": 19,
+                "submittedAt": "2026-12-26T15:25:22.606+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 3,
+                "problem": 4,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 59,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 11846,
+                "totalMs": 19677,
+                "polls": 13,
+                "submittedAt": "2026-12-26T15:25:22.560+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 4,
+                "problem": 5,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 68,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 13027,
+                "totalMs": 21493,
+                "polls": 14,
+                "submittedAt": "2026-12-26T15:25:22.575+00:00",
+                "pollHttp": 200
+              }
+            ],
+            "observedMs": 29252,
+            "summary": {
+              "accepted": 8,
+              "completed": 8,
+              "ac": 8,
+              "workers": [
+                "node-2",
+                "node-1"
+              ],
+              "httpMs": {
+                "p50": 51,
+                "p95": 100,
+                "max": 100
+              },
+              "waitMs": {
+                "p50": 7189,
+                "p95": 21474,
+                "max": 21474
+              },
+              "totalMs": {
+                "p50": 13032,
+                "p95": 28430,
+                "max": 28430
+              },
+              "runMs": {
+                "p50": 6827,
+                "p95": 8510,
+                "max": 8510
+              },
+              "within": {
+                "5s": 0,
+                "10s": 2,
+                "30s": 8,
+                "60s": 8
+              },
+              "serverSpanMs": 28510,
+              "jobsPerSecond": 0.281
+            },
+            "finishedAt": "2026-12-26T15:25:51.762Z"
+          },
+          {
+            "index": 6,
+            "count": 12,
+            "mode": "mixed",
+            "startedAt": "2026-12-26T15:25:51.765Z",
+            "jobs": [
+              {
+                "account": 5,
+                "problem": 5,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 26,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 197,
+                "totalMs": 6505,
+                "polls": 4,
+                "submittedAt": "2026-12-26T15:25:51.791+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 6,
+                "problem": 0,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 60,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 20667,
+                "totalMs": 30414,
+                "polls": 19,
+                "submittedAt": "2026-12-26T15:25:51.824+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 7,
+                "problem": 1,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 50,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 7464,
+                "totalMs": 14056,
+                "polls": 9,
+                "submittedAt": "2026-12-26T15:25:51.815+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 8,
+                "problem": 2,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 33,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 390,
+                "totalMs": 7475,
+                "polls": 5,
+                "submittedAt": "2026-12-26T15:25:51.797+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 9,
+                "problem": 3,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 40,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 6497,
+                "totalMs": 11990,
+                "polls": 8,
+                "submittedAt": "2026-12-26T15:25:51.805+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 10,
+                "problem": 4,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 59,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 14072,
+                "totalMs": 21578,
+                "polls": 14,
+                "submittedAt": "2026-12-26T15:25:51.823+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 11,
+                "problem": 5,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 72,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 31774,
+                "totalMs": 38579,
+                "polls": 25,
+                "submittedAt": "2026-12-26T15:25:51.838+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 12,
+                "problem": 0,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 51,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 11997,
+                "totalMs": 20596,
+                "polls": 13,
+                "submittedAt": "2026-12-26T15:25:51.817+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 1,
+                "problem": 1,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 81,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 37759,
+                "totalMs": 44252,
+                "polls": 28,
+                "submittedAt": "2026-12-26T15:25:51.847+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 2,
+                "problem": 2,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 64,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 21611,
+                "totalMs": 31771,
+                "polls": 20,
+                "submittedAt": "2026-12-26T15:25:51.830+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 3,
+                "problem": 3,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 96,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 38579,
+                "totalMs": 44866,
+                "polls": 29,
+                "submittedAt": "2026-12-26T15:25:51.862+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 4,
+                "problem": 4,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 74,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 30409,
+                "totalMs": 37760,
+                "polls": 24,
+                "submittedAt": "2026-12-26T15:25:51.836+00:00",
+                "pollHttp": 200
+              }
+            ],
+            "observedMs": 45946,
+            "summary": {
+              "accepted": 12,
+              "completed": 12,
+              "ac": 12,
+              "workers": [
+                "node-1",
+                "node-2"
+              ],
+              "httpMs": {
+                "p50": 59,
+                "p95": 96,
+                "max": 96
+              },
+              "waitMs": {
+                "p50": 14072,
+                "p95": 38579,
+                "max": 38579
+              },
+              "totalMs": {
+                "p50": 21578,
+                "p95": 44866,
+                "max": 44866
+              },
+              "runMs": {
+                "p50": 6805,
+                "p95": 10160,
+                "max": 10160
+              },
+              "within": {
+                "5s": 0,
+                "10s": 2,
+                "30s": 6,
+                "60s": 12
+              },
+              "serverSpanMs": 44937,
+              "jobsPerSecond": 0.267
+            },
+            "finishedAt": "2026-12-26T15:26:37.713Z"
+          }
+        ],
+        "finishedAt": "2026-12-26T15:26:37.715Z",
+        "ok": true
+      },
+      {
+        "origin": "http://127.0.0.1:18090",
+        "startedAt": "2026-12-26T15:26:58.476Z",
+        "pollMs": 1500,
+        "timeoutMs": 180000,
+        "plan": [
+          {
+            "count": 8,
+            "mode": "py"
+          },
+          {
+            "count": 8,
+            "mode": "cpp"
+          },
+          {
+            "count": 8,
+            "mode": "mixed"
+          },
+          {
+            "count": 16,
+            "mode": "mixed"
+          },
+          {
+            "count": 24,
+            "mode": "mixed"
+          },
+          {
+            "count": 8,
+            "mode": "mixed"
+          }
+        ],
+        "registered": 24,
+        "requests": 2007,
+        "waves": [
+          {
+            "index": 1,
+            "count": 8,
+            "mode": "py",
+            "startedAt": "2026-12-26T15:27:06.786Z",
+            "jobs": [
+              {
+                "account": 1,
+                "problem": 0,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 20,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 124,
+                "totalMs": 10930,
+                "polls": 7,
+                "submittedAt": "2026-12-26T15:27:06.802+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 2,
+                "problem": 1,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 67,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 22448,
+                "totalMs": 31739,
+                "polls": 21,
+                "submittedAt": "2026-12-26T15:27:06.843+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 3,
+                "problem": 2,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 28,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 364,
+                "totalMs": 9351,
+                "polls": 6,
+                "submittedAt": "2026-12-26T15:27:06.814+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 4,
+                "problem": 3,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 37,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 9350,
+                "totalMs": 15398,
+                "polls": 10,
+                "submittedAt": "2026-12-26T15:27:06.823+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 5,
+                "problem": 4,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 46,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 10937,
+                "totalMs": 18465,
+                "polls": 12,
+                "submittedAt": "2026-12-26T15:27:06.832+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 6,
+                "problem": 5,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 66,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 18464,
+                "totalMs": 24493,
+                "polls": 16,
+                "submittedAt": "2026-12-26T15:27:06.843+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 7,
+                "problem": 0,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 64,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 15391,
+                "totalMs": 22442,
+                "polls": 14,
+                "submittedAt": "2026-12-26T15:27:06.842+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 8,
+                "problem": 1,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 66,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 24498,
+                "totalMs": 31263,
+                "polls": 20,
+                "submittedAt": "2026-12-26T15:27:06.851+00:00",
+                "pollHttp": 200
+              }
+            ],
+            "observedMs": 33223,
+            "summary": {
+              "accepted": 8,
+              "completed": 8,
+              "ac": 8,
+              "workers": [
+                "node-1",
+                "node-2"
+              ],
+              "httpMs": {
+                "p50": 46,
+                "p95": 67,
+                "max": 67
+              },
+              "waitMs": {
+                "p50": 10937,
+                "p95": 24498,
+                "max": 24498
+              },
+              "totalMs": {
+                "p50": 18465,
+                "p95": 31739,
+                "max": 31739
+              },
+              "runMs": {
+                "p50": 7051,
+                "p95": 10806,
+                "max": 10806
+              },
+              "within": {
+                "5s": 0,
+                "10s": 1,
+                "30s": 6,
+                "60s": 8
+              },
+              "serverSpanMs": 31780,
+              "jobsPerSecond": 0.252
+            },
+            "finishedAt": "2026-12-26T15:27:40.012Z"
+          },
+          {
+            "index": 2,
+            "count": 8,
+            "mode": "cpp",
+            "startedAt": "2026-12-26T15:27:40.014Z",
+            "jobs": [
+              {
+                "account": 9,
+                "problem": 1,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 35,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 20482,
+                "totalMs": 27673,
+                "polls": 19,
+                "submittedAt": "2026-12-26T15:27:40.048+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 10,
+                "problem": 2,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 29,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 13611,
+                "totalMs": 20480,
+                "polls": 14,
+                "submittedAt": "2026-12-26T15:27:40.043+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 11,
+                "problem": 3,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 32,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 14986,
+                "totalMs": 22005,
+                "polls": 15,
+                "submittedAt": "2026-12-26T15:27:40.046+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 12,
+                "problem": 4,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 15,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 414,
+                "totalMs": 6861,
+                "polls": 5,
+                "submittedAt": "2026-12-26T15:27:40.030+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 13,
+                "problem": 5,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 21,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 426,
+                "totalMs": 7701,
+                "polls": 5,
+                "submittedAt": "2026-12-26T15:27:40.035+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 14,
+                "problem": 0,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 27,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 7707,
+                "totalMs": 14985,
+                "polls": 10,
+                "submittedAt": "2026-12-26T15:27:40.039+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 15,
+                "problem": 1,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 34,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 22010,
+                "totalMs": 28281,
+                "polls": 19,
+                "submittedAt": "2026-12-26T15:27:40.049+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 16,
+                "problem": 2,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 25,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 6857,
+                "totalMs": 13606,
+                "polls": 9,
+                "submittedAt": "2026-12-26T15:27:40.039+00:00",
+                "pollHttp": 200
+              }
+            ],
+            "observedMs": 29186,
+            "summary": {
+              "accepted": 8,
+              "completed": 8,
+              "ac": 8,
+              "workers": [
+                "node-2",
+                "node-1"
+              ],
+              "httpMs": {
+                "p50": 27,
+                "p95": 35,
+                "max": 35
+              },
+              "waitMs": {
+                "p50": 7707,
+                "p95": 22010,
+                "max": 22010
+              },
+              "totalMs": {
+                "p50": 14985,
+                "p95": 28281,
+                "max": 28281
+              },
+              "runMs": {
+                "p50": 6869,
+                "p95": 7278,
+                "max": 7278
+              },
+              "within": {
+                "5s": 0,
+                "10s": 2,
+                "30s": 8,
+                "60s": 8
+              },
+              "serverSpanMs": 28300,
+              "jobsPerSecond": 0.283
+            },
+            "finishedAt": "2026-12-26T15:28:09.202Z"
+          },
+          {
+            "index": 3,
+            "count": 8,
+            "mode": "mixed",
+            "startedAt": "2026-12-26T15:28:09.205Z",
+            "jobs": [
+              {
+                "account": 17,
+                "problem": 2,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 14,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 38,
+                "totalMs": 18636,
+                "polls": 12,
+                "submittedAt": "2026-12-26T15:28:09.219+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 18,
+                "problem": 3,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 30,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 355,
+                "totalMs": 19983,
+                "polls": 13,
+                "submittedAt": "2026-12-26T15:28:09.224+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 19,
+                "problem": 4,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 21,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 18637,
+                "totalMs": 27381,
+                "polls": 18,
+                "submittedAt": "2026-12-26T15:28:09.228+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 20,
+                "problem": 5,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 36,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 27377,
+                "totalMs": 39219,
+                "polls": 26,
+                "submittedAt": "2026-12-26T15:28:09.241+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 21,
+                "problem": 0,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 30,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 19996,
+                "totalMs": 28459,
+                "polls": 18,
+                "submittedAt": "2026-12-26T15:28:09.236+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 22,
+                "problem": 1,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 40,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 28467,
+                "totalMs": 39844,
+                "polls": 26,
+                "submittedAt": "2026-12-26T15:28:09.247+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 23,
+                "problem": 2,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 44,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 39846,
+                "totalMs": 46042,
+                "polls": 30,
+                "submittedAt": "2026-12-26T15:28:09.252+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 24,
+                "problem": 3,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 43,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 39220,
+                "totalMs": 46631,
+                "polls": 30,
+                "submittedAt": "2026-12-26T15:28:09.251+00:00",
+                "pollHttp": 200
+              }
+            ],
+            "observedMs": 46855,
+            "summary": {
+              "accepted": 8,
+              "completed": 8,
+              "ac": 8,
+              "workers": [
+                "node-1",
+                "node-2"
+              ],
+              "httpMs": {
+                "p50": 30,
+                "p95": 44,
+                "max": 44
+              },
+              "waitMs": {
+                "p50": 19996,
+                "p95": 39846,
+                "max": 39846
+              },
+              "totalMs": {
+                "p50": 28459,
+                "p95": 46631,
+                "max": 46631
+              },
+              "runMs": {
+                "p50": 8744,
+                "p95": 19628,
+                "max": 19628
+              },
+              "within": {
+                "5s": 0,
+                "10s": 0,
+                "30s": 4,
+                "60s": 8
+              },
+              "serverSpanMs": 46663,
+              "jobsPerSecond": 0.171
+            },
+            "finishedAt": "2026-12-26T15:28:56.063Z"
+          },
+          {
+            "index": 4,
+            "count": 16,
+            "mode": "mixed",
+            "startedAt": "2026-12-26T15:28:56.065Z",
+            "jobs": [
+              {
+                "account": 1,
+                "problem": 3,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 24,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 193,
+                "totalMs": 7938,
+                "polls": 5,
+                "submittedAt": "2026-12-26T15:28:56.086+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 2,
+                "problem": 4,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 86,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 39993,
+                "totalMs": 45844,
+                "polls": 30,
+                "submittedAt": "2026-12-26T15:28:56.149+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 3,
+                "problem": 5,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 35,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 261,
+                "totalMs": 6711,
+                "polls": 5,
+                "submittedAt": "2026-12-26T15:28:56.100+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 4,
+                "problem": 0,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 65,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 7924,
+                "totalMs": 14541,
+                "polls": 10,
+                "submittedAt": "2026-12-26T15:28:56.112+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 5,
+                "problem": 1,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 43,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 6713,
+                "totalMs": 13204,
+                "polls": 9,
+                "submittedAt": "2026-12-26T15:28:56.104+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 6,
+                "problem": 2,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 51,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 13220,
+                "totalMs": 20568,
+                "polls": 13,
+                "submittedAt": "2026-12-26T15:28:56.116+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 7,
+                "problem": 3,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 78,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 32770,
+                "totalMs": 41864,
+                "polls": 27,
+                "submittedAt": "2026-12-26T15:28:56.144+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 8,
+                "problem": 4,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 72,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 26119,
+                "totalMs": 32604,
+                "polls": 21,
+                "submittedAt": "2026-12-26T15:28:56.134+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 9,
+                "problem": 5,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 57,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 20614,
+                "totalMs": 26119,
+                "polls": 17,
+                "submittedAt": "2026-12-26T15:28:56.129+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 10,
+                "problem": 0,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 68,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 26256,
+                "totalMs": 32774,
+                "polls": 21,
+                "submittedAt": "2026-12-26T15:28:56.136+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 11,
+                "problem": 1,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 47,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 14542,
+                "totalMs": 19881,
+                "polls": 13,
+                "submittedAt": "2026-12-26T15:28:56.118+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 12,
+                "problem": 2,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 53,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 19878,
+                "totalMs": 26259,
+                "polls": 17,
+                "submittedAt": "2026-12-26T15:28:56.126+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 13,
+                "problem": 3,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 80,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 41862,
+                "totalMs": 47674,
+                "polls": 31,
+                "submittedAt": "2026-12-26T15:28:56.154+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 14,
+                "problem": 4,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 85,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 47676,
+                "totalMs": 53175,
+                "polls": 35,
+                "submittedAt": "2026-12-26T15:28:56.159+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 15,
+                "problem": 5,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 83,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 45842,
+                "totalMs": 50879,
+                "polls": 33,
+                "submittedAt": "2026-12-26T15:28:56.157+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 16,
+                "problem": 0,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 66,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 32645,
+                "totalMs": 39998,
+                "polls": 26,
+                "submittedAt": "2026-12-26T15:28:56.137+00:00",
+                "pollHttp": 200
+              }
+            ],
+            "observedMs": 54476,
+            "summary": {
+              "accepted": 16,
+              "completed": 16,
+              "ac": 16,
+              "workers": [
+                "node-2",
+                "node-1"
+              ],
+              "httpMs": {
+                "p50": 65,
+                "p95": 86,
+                "max": 86
+              },
+              "waitMs": {
+                "p50": 20614,
+                "p95": 47676,
+                "max": 47676
+              },
+              "totalMs": {
+                "p50": 26259,
+                "p95": 53175,
+                "max": 53175
+              },
+              "runMs": {
+                "p50": 6450,
+                "p95": 9094,
+                "max": 9094
+              },
+              "within": {
+                "5s": 0,
+                "10s": 2,
+                "30s": 8,
+                "60s": 16
+              },
+              "serverSpanMs": 53248,
+              "jobsPerSecond": 0.3
+            },
+            "finishedAt": "2026-12-26T15:29:50.544Z"
+          },
+          {
+            "index": 5,
+            "count": 24,
+            "mode": "mixed",
+            "startedAt": "2026-12-26T15:29:50.547Z",
+            "jobs": [
+              {
+                "account": 17,
+                "problem": 4,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 15,
+                "accepted": true,
+                "state": "TLE",
+                "worker": "node-1",
+                "waitMs": 176,
+                "totalMs": 19048,
+                "polls": 12,
+                "submittedAt": "2026-12-26T15:29:50.562+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 18,
+                "problem": 5,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 22,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 168,
+                "totalMs": 21671,
+                "polls": 13,
+                "submittedAt": "2026-12-26T15:29:50.569+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 19,
+                "problem": 0,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 27,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 19053,
+                "totalMs": 31837,
+                "polls": 20,
+                "submittedAt": "2026-12-26T15:29:50.575+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 20,
+                "problem": 1,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 32,
+                "accepted": true,
+                "state": "TLE",
+                "worker": "node-2",
+                "waitMs": 21666,
+                "totalMs": 36961,
+                "polls": 23,
+                "submittedAt": "2026-12-26T15:29:50.581+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 21,
+                "problem": 2,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 41,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 36963,
+                "totalMs": 46407,
+                "polls": 29,
+                "submittedAt": "2026-12-26T15:29:50.590+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 22,
+                "problem": 3,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 37,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 31837,
+                "totalMs": 46185,
+                "polls": 29,
+                "submittedAt": "2026-12-26T15:29:50.585+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 23,
+                "problem": 4,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 43,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 46187,
+                "totalMs": 53392,
+                "polls": 33,
+                "submittedAt": "2026-12-26T15:29:50.592+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 24,
+                "problem": 5,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 61,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 64520,
+                "totalMs": 72789,
+                "polls": 46,
+                "submittedAt": "2026-12-26T15:29:50.609+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 1,
+                "problem": 0,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 48,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 46408,
+                "totalMs": 54257,
+                "polls": 34,
+                "submittedAt": "2026-12-26T15:29:50.596+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 2,
+                "problem": 1,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 52,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 53391,
+                "totalMs": 63715,
+                "polls": 40,
+                "submittedAt": "2026-12-26T15:29:50.601+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 3,
+                "problem": 2,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 61,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 63716,
+                "totalMs": 71815,
+                "polls": 45,
+                "submittedAt": "2026-12-26T15:29:50.608+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 4,
+                "problem": 3,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 66,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 72791,
+                "totalMs": 80918,
+                "polls": 51,
+                "submittedAt": "2026-12-26T15:29:50.615+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 5,
+                "problem": 4,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 65,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 71818,
+                "totalMs": 80492,
+                "polls": 51,
+                "submittedAt": "2026-12-26T15:29:50.614+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 6,
+                "problem": 5,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 73,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 80917,
+                "totalMs": 92868,
+                "polls": 59,
+                "submittedAt": "2026-12-26T15:29:50.622+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 7,
+                "problem": 0,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 91,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 88262,
+                "totalMs": 96027,
+                "polls": 61,
+                "submittedAt": "2026-12-26T15:29:50.624+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 8,
+                "problem": 1,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 87,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 96029,
+                "totalMs": 102614,
+                "polls": 65,
+                "submittedAt": "2026-12-26T15:29:50.630+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 9,
+                "problem": 2,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 96,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 106378,
+                "totalMs": 112186,
+                "polls": 71,
+                "submittedAt": "2026-12-26T15:29:50.646+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 10,
+                "problem": 3,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 84,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 99583,
+                "totalMs": 106384,
+                "polls": 68,
+                "submittedAt": "2026-12-26T15:29:50.634+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 11,
+                "problem": 4,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 59,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 54255,
+                "totalMs": 64502,
+                "polls": 40,
+                "submittedAt": "2026-12-26T15:29:50.606+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 12,
+                "problem": 5,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 90,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 102609,
+                "totalMs": 110846,
+                "polls": 70,
+                "submittedAt": "2026-12-26T15:29:50.640+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 13,
+                "problem": 0,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 68,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 80496,
+                "totalMs": 88261,
+                "polls": 56,
+                "submittedAt": "2026-12-26T15:29:50.618+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 14,
+                "problem": 1,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 109,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 112238,
+                "totalMs": 118921,
+                "polls": 76,
+                "submittedAt": "2026-12-26T15:29:50.659+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 15,
+                "problem": 2,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 101,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 110840,
+                "totalMs": 118126,
+                "polls": 75,
+                "submittedAt": "2026-12-26T15:29:50.652+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 16,
+                "problem": 3,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 78,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 92868,
+                "totalMs": 99585,
+                "polls": 63,
+                "submittedAt": "2026-12-26T15:29:50.628+00:00",
+                "pollHttp": 200
+              }
+            ],
+            "observedMs": 120214,
+            "summary": {
+              "accepted": 24,
+              "completed": 24,
+              "ac": 22,
+              "workers": [
+                "node-1",
+                "node-2"
+              ],
+              "httpMs": {
+                "p50": 61,
+                "p95": 101,
+                "max": 109
+              },
+              "waitMs": {
+                "p50": 64520,
+                "p95": 110840,
+                "max": 112238
+              },
+              "totalMs": {
+                "p50": 72789,
+                "p95": 118126,
+                "max": 118921
+              },
+              "runMs": {
+                "p50": 8127,
+                "p95": 18872,
+                "max": 21503
+              },
+              "within": {
+                "5s": 0,
+                "10s": 0,
+                "30s": 2,
+                "60s": 8
+              },
+              "serverSpanMs": 119018,
+              "jobsPerSecond": 0.202
+            },
+            "finishedAt": "2026-12-26T15:31:50.764Z"
+          },
+          {
+            "index": 6,
+            "count": 8,
+            "mode": "mixed",
+            "startedAt": "2026-12-26T15:31:50.772Z",
+            "jobs": [
+              {
+                "account": 17,
+                "problem": 5,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 15,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 189,
+                "totalMs": 7030,
+                "polls": 5,
+                "submittedAt": "2026-12-26T15:31:50.788+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 18,
+                "problem": 0,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 18,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 369,
+                "totalMs": 7506,
+                "polls": 5,
+                "submittedAt": "2026-12-26T15:31:50.790+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 19,
+                "problem": 1,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 23,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 7033,
+                "totalMs": 12499,
+                "polls": 9,
+                "submittedAt": "2026-12-26T15:31:50.792+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 20,
+                "problem": 2,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 28,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 20948,
+                "totalMs": 26897,
+                "polls": 18,
+                "submittedAt": "2026-12-26T15:31:50.803+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 21,
+                "problem": 3,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 26,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 13795,
+                "totalMs": 20021,
+                "polls": 14,
+                "submittedAt": "2026-12-26T15:31:50.799+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 22,
+                "problem": 4,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 25,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 12496,
+                "totalMs": 20946,
+                "polls": 14,
+                "submittedAt": "2026-12-26T15:31:50.799+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 23,
+                "problem": 5,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 22,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 7508,
+                "totalMs": 13793,
+                "polls": 10,
+                "submittedAt": "2026-12-26T15:31:50.796+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 24,
+                "problem": 0,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 26,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 20048,
+                "totalMs": 26772,
+                "polls": 18,
+                "submittedAt": "2026-12-26T15:31:50.803+00:00",
+                "pollHttp": 200
+              }
+            ],
+            "observedMs": 27728,
+            "summary": {
+              "accepted": 8,
+              "completed": 8,
+              "ac": 8,
+              "workers": [
+                "node-2",
+                "node-1"
+              ],
+              "httpMs": {
+                "p50": 23,
+                "p95": 28,
+                "max": 28
+              },
+              "waitMs": {
+                "p50": 7508,
+                "p95": 20948,
+                "max": 20948
+              },
+              "totalMs": {
+                "p50": 13793,
+                "p95": 26897,
+                "max": 26897
+              },
+              "runMs": {
+                "p50": 6285,
+                "p95": 8450,
+                "max": 8450
+              },
+              "within": {
+                "5s": 0,
+                "10s": 2,
+                "30s": 8,
+                "60s": 8
+              },
+              "serverSpanMs": 26912,
+              "jobsPerSecond": 0.297
+            },
+            "finishedAt": "2026-12-26T15:32:18.503Z"
+          }
+        ],
+        "finishedAt": "2026-12-26T15:32:18.505Z",
+        "ok": false
+      }
+    ]
+  },
+  "final": {
+    "resources": {
+      "hostExitCode": 0,
+      "logicalCpus": [
+        0,
+        2
+      ],
+      "separatePhysicalCores": true,
+      "affinityMask": 5,
+      "memoryLimitBytes": 4294967296,
+      "peakCommitBytes": 3390758912,
+      "peakCommitMiB": 3233.68,
+      "elapsedSeconds": 275,
+      "userSeconds": 314.266,
+      "kernelSeconds": 126.531,
+      "cpuSeconds": 440.797,
+      "meanCpuPercentOfTwoCores": 80.14,
+      "activeProcesses": 0,
+      "totalProcesses": 111,
+      "peakActiveProcessesSampled": 32,
+      "sampleIntervalMs": 250
+    },
+    "batches": [
+      {
+        "origin": "http://127.0.0.1:18090",
+        "startedAt": "2026-12-26T15:33:19.420Z",
+        "pollMs": 1500,
+        "timeoutMs": 250000,
+        "plan": [
+          {
+            "count": 2,
+            "mode": "mixed"
+          },
+          {
+            "count": 4,
+            "mode": "mixed"
+          },
+          {
+            "count": 6,
+            "mode": "mixed"
+          },
+          {
+            "count": 8,
+            "mode": "mixed"
+          },
+          {
+            "count": 24,
+            "mode": "mixed"
+          },
+          {
+            "count": 6,
+            "mode": "mixed"
+          }
+        ],
+        "registered": 24,
+        "requests": 1321,
+        "waves": [
+          {
+            "index": 1,
+            "count": 2,
+            "mode": "mixed",
+            "startedAt": "2026-12-26T15:33:31.282Z",
+            "jobs": [
+              {
+                "account": 1,
+                "problem": 0,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 134,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 164,
+                "totalMs": 10534,
+                "polls": 7,
+                "submittedAt": "2026-12-26T15:33:31.369+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 2,
+                "problem": 1,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 132,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 84,
+                "totalMs": 11361,
+                "polls": 8,
+                "submittedAt": "2026-12-26T15:33:31.348+00:00",
+                "pollHttp": 200
+              }
+            ],
+            "observedMs": 12865,
+            "summary": {
+              "accepted": 2,
+              "completed": 2,
+              "ac": 2,
+              "workers": [
+                "node-1",
+                "node-2"
+              ],
+              "httpMs": {
+                "p50": 132,
+                "p95": 134,
+                "max": 134
+              },
+              "waitMs": {
+                "p50": 84,
+                "p95": 164,
+                "max": 164
+              },
+              "totalMs": {
+                "p50": 10534,
+                "p95": 11361,
+                "max": 11361
+              },
+              "runMs": {
+                "p50": 10370,
+                "p95": 11277,
+                "max": 11277
+              },
+              "within": {
+                "5s": 0,
+                "10s": 0,
+                "30s": 2,
+                "60s": 2
+              },
+              "serverSpanMs": 11361,
+              "jobsPerSecond": 0.176
+            },
+            "finishedAt": "2026-12-26T15:33:44.150Z"
+          },
+          {
+            "index": 2,
+            "count": 4,
+            "mode": "mixed",
+            "startedAt": "2026-12-26T15:33:44.156Z",
+            "jobs": [
+              {
+                "account": 3,
+                "problem": 1,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 30,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 48,
+                "totalMs": 10481,
+                "polls": 6,
+                "submittedAt": "2026-12-26T15:33:44.177+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 4,
+                "problem": 2,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 51,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 93,
+                "totalMs": 11687,
+                "polls": 7,
+                "submittedAt": "2026-12-26T15:33:44.203+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 5,
+                "problem": 3,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 89,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 11658,
+                "totalMs": 21047,
+                "polls": 13,
+                "submittedAt": "2026-12-26T15:33:44.243+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 6,
+                "problem": 4,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 64,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 10502,
+                "totalMs": 21414,
+                "polls": 14,
+                "submittedAt": "2026-12-26T15:33:44.217+00:00",
+                "pollHttp": 200
+              }
+            ],
+            "observedMs": 22851,
+            "summary": {
+              "accepted": 4,
+              "completed": 4,
+              "ac": 4,
+              "workers": [
+                "node-2",
+                "node-1"
+              ],
+              "httpMs": {
+                "p50": 51,
+                "p95": 89,
+                "max": 89
+              },
+              "waitMs": {
+                "p50": 93,
+                "p95": 11658,
+                "max": 11658
+              },
+              "totalMs": {
+                "p50": 11687,
+                "p95": 21414,
+                "max": 21414
+              },
+              "runMs": {
+                "p50": 10433,
+                "p95": 11594,
+                "max": 11594
+              },
+              "within": {
+                "5s": 0,
+                "10s": 0,
+                "30s": 4,
+                "60s": 4
+              },
+              "serverSpanMs": 21454,
+              "jobsPerSecond": 0.186
+            },
+            "finishedAt": "2026-12-26T15:34:07.010Z"
+          },
+          {
+            "index": 3,
+            "count": 6,
+            "mode": "mixed",
+            "startedAt": "2026-12-26T15:34:07.015Z",
+            "jobs": [
+              {
+                "account": 7,
+                "problem": 2,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 205,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 660,
+                "totalMs": 15214,
+                "polls": 10,
+                "submittedAt": "2026-12-26T15:34:07.194+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 8,
+                "problem": 3,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 247,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 15166,
+                "totalMs": 23763,
+                "polls": 16,
+                "submittedAt": "2026-12-26T15:34:07.250+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 9,
+                "problem": 4,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 310,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 15273,
+                "totalMs": 21526,
+                "polls": 14,
+                "submittedAt": "2026-12-26T15:34:07.315+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 10,
+                "problem": 5,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 97,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 224,
+                "totalMs": 15469,
+                "polls": 10,
+                "submittedAt": "2026-12-26T15:34:07.103+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 11,
+                "problem": 0,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 366,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 23651,
+                "totalMs": 29368,
+                "polls": 19,
+                "submittedAt": "2026-12-26T15:34:07.373+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 12,
+                "problem": 1,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 346,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 21490,
+                "totalMs": 28485,
+                "polls": 19,
+                "submittedAt": "2026-12-26T15:34:07.362+00:00",
+                "pollHttp": 200
+              }
+            ],
+            "observedMs": 29993,
+            "summary": {
+              "accepted": 6,
+              "completed": 6,
+              "ac": 6,
+              "workers": [
+                "node-1",
+                "node-2"
+              ],
+              "httpMs": {
+                "p50": 247,
+                "p95": 366,
+                "max": 366
+              },
+              "waitMs": {
+                "p50": 15166,
+                "p95": 23651,
+                "max": 23651
+              },
+              "totalMs": {
+                "p50": 21526,
+                "p95": 29368,
+                "max": 29368
+              },
+              "runMs": {
+                "p50": 6995,
+                "p95": 15245,
+                "max": 15245
+              },
+              "within": {
+                "5s": 0,
+                "10s": 0,
+                "30s": 6,
+                "60s": 6
+              },
+              "serverSpanMs": 29638,
+              "jobsPerSecond": 0.202
+            },
+            "finishedAt": "2026-12-26T15:34:37.011Z"
+          },
+          {
+            "index": 4,
+            "count": 8,
+            "mode": "mixed",
+            "startedAt": "2026-12-26T15:34:37.014Z",
+            "jobs": [
+              {
+                "account": 13,
+                "problem": 3,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 82,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 24936,
+                "totalMs": 34866,
+                "polls": 23,
+                "submittedAt": "2026-12-26T15:34:37.097+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 14,
+                "problem": 4,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 23,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 188,
+                "totalMs": 7278,
+                "polls": 5,
+                "submittedAt": "2026-12-26T15:34:37.038+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 15,
+                "problem": 5,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 34,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 207,
+                "totalMs": 7591,
+                "polls": 5,
+                "submittedAt": "2026-12-26T15:34:37.050+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 16,
+                "problem": 0,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 53,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 7263,
+                "totalMs": 17990,
+                "polls": 12,
+                "submittedAt": "2026-12-26T15:34:37.063+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 17,
+                "problem": 1,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 63,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 17788,
+                "totalMs": 24918,
+                "polls": 16,
+                "submittedAt": "2026-12-26T15:34:37.081+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 18,
+                "problem": 2,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 53,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 7577,
+                "totalMs": 17788,
+                "polls": 12,
+                "submittedAt": "2026-12-26T15:34:37.070+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 19,
+                "problem": 3,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 82,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 26220,
+                "totalMs": 35423,
+                "polls": 23,
+                "submittedAt": "2026-12-26T15:34:37.101+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 20,
+                "problem": 4,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 67,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 17975,
+                "totalMs": 26219,
+                "polls": 17,
+                "submittedAt": "2026-12-26T15:34:37.086+00:00",
+                "pollHttp": 200
+              }
+            ],
+            "observedMs": 35709,
+            "summary": {
+              "accepted": 8,
+              "completed": 8,
+              "ac": 8,
+              "workers": [
+                "node-2",
+                "node-1"
+              ],
+              "httpMs": {
+                "p50": 53,
+                "p95": 82,
+                "max": 82
+              },
+              "waitMs": {
+                "p50": 7577,
+                "p95": 26220,
+                "max": 26220
+              },
+              "totalMs": {
+                "p50": 17990,
+                "p95": 35423,
+                "max": 35423
+              },
+              "runMs": {
+                "p50": 8244,
+                "p95": 10727,
+                "max": 10727
+              },
+              "within": {
+                "5s": 0,
+                "10s": 2,
+                "30s": 6,
+                "60s": 8
+              },
+              "serverSpanMs": 35486,
+              "jobsPerSecond": 0.225
+            },
+            "finishedAt": "2026-12-26T15:35:12.726Z"
+          },
+          {
+            "index": 5,
+            "count": 24,
+            "mode": "mixed",
+            "startedAt": "2026-12-26T15:35:12.729Z",
+            "jobs": [
+              {
+                "account": 21,
+                "problem": 4,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 50,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 178,
+                "totalMs": 10320,
+                "polls": 7,
+                "submittedAt": "2026-12-26T15:35:12.774+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 22,
+                "problem": 5,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 61,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 246,
+                "totalMs": 10869,
+                "polls": 7,
+                "submittedAt": "2026-12-26T15:35:12.788+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 23,
+                "problem": 0,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 77,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 10297,
+                "totalMs": 24517,
+                "polls": 15,
+                "submittedAt": "2026-12-26T15:35:12.806+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 24,
+                "problem": 1,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 84,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 10854,
+                "totalMs": 23289,
+                "polls": 14,
+                "submittedAt": "2026-12-26T15:35:12.814+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 1,
+                "problem": 2,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 159,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 35673,
+                "totalMs": 43449,
+                "polls": 27,
+                "submittedAt": "2026-12-26T15:35:12.868+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 2,
+                "problem": 3,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 230,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 43395,
+                "totalMs": 50634,
+                "polls": 31,
+                "submittedAt": "2026-12-26T15:35:12.932+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 3,
+                "problem": 4,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 102,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 24517,
+                "totalMs": 35917,
+                "polls": 22,
+                "submittedAt": "2026-12-26T15:35:12.832+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 4,
+                "problem": 5,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 94,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 23288,
+                "totalMs": 35708,
+                "polls": 22,
+                "submittedAt": "2026-12-26T15:35:12.824+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 5,
+                "problem": 0,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 238,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 43823,
+                "totalMs": 51618,
+                "polls": 32,
+                "submittedAt": "2026-12-26T15:35:12.969+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 6,
+                "problem": 1,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 176,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 35861,
+                "totalMs": 43880,
+                "polls": 27,
+                "submittedAt": "2026-12-26T15:35:12.897+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 7,
+                "problem": 2,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 253,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 51614,
+                "totalMs": 58560,
+                "polls": 36,
+                "submittedAt": "2026-12-26T15:35:12.984+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 8,
+                "problem": 3,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 244,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 50599,
+                "totalMs": 58198,
+                "polls": 36,
+                "submittedAt": "2026-12-26T15:35:12.974+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 9,
+                "problem": 4,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 333,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 66485,
+                "totalMs": 75354,
+                "polls": 47,
+                "submittedAt": "2026-12-26T15:35:13.059+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 10,
+                "problem": 5,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 298,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 65845,
+                "totalMs": 75188,
+                "polls": 47,
+                "submittedAt": "2026-12-26T15:35:13.029+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 11,
+                "problem": 0,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 261,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 58210,
+                "totalMs": 66542,
+                "polls": 41,
+                "submittedAt": "2026-12-26T15:35:12.991+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 12,
+                "problem": 1,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 396,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 93838,
+                "totalMs": 100023,
+                "polls": 63,
+                "submittedAt": "2026-12-26T15:35:13.127+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 13,
+                "problem": 2,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 288,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 58545,
+                "totalMs": 65843,
+                "polls": 41,
+                "submittedAt": "2026-12-26T15:35:13.019+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 14,
+                "problem": 3,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 421,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 100008,
+                "totalMs": 105570,
+                "polls": 67,
+                "submittedAt": "2026-12-26T15:35:13.153+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 15,
+                "problem": 4,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 346,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 75149,
+                "totalMs": 84199,
+                "polls": 53,
+                "submittedAt": "2026-12-26T15:35:13.076+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 16,
+                "problem": 5,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 369,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 84685,
+                "totalMs": 93799,
+                "polls": 59,
+                "submittedAt": "2026-12-26T15:35:13.101+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 17,
+                "problem": 0,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 361,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 84196,
+                "totalMs": 91836,
+                "polls": 58,
+                "submittedAt": "2026-12-26T15:35:13.096+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 18,
+                "problem": 1,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 384,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 91831,
+                "totalMs": 98628,
+                "polls": 62,
+                "submittedAt": "2026-12-26T15:35:13.115+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 19,
+                "problem": 2,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 356,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 75329,
+                "totalMs": 84689,
+                "polls": 53,
+                "submittedAt": "2026-12-26T15:35:13.091+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 20,
+                "problem": 3,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 401,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 98630,
+                "totalMs": 104649,
+                "polls": 66,
+                "submittedAt": "2026-12-26T15:35:13.134+00:00",
+                "pollHttp": 200
+              }
+            ],
+            "observedMs": 107100,
+            "summary": {
+              "accepted": 24,
+              "completed": 24,
+              "ac": 24,
+              "workers": [
+                "node-2",
+                "node-1"
+              ],
+              "httpMs": {
+                "p50": 253,
+                "p95": 401,
+                "max": 421
+              },
+              "waitMs": {
+                "p50": 51614,
+                "p95": 98630,
+                "max": 100008
+              },
+              "totalMs": {
+                "p50": 58560,
+                "p95": 104649,
+                "max": 105570
+              },
+              "runMs": {
+                "p50": 8019,
+                "p95": 12435,
+                "max": 14220
+              },
+              "within": {
+                "5s": 0,
+                "10s": 0,
+                "30s": 4,
+                "60s": 12
+              },
+              "serverSpanMs": 105949,
+              "jobsPerSecond": 0.227
+            },
+            "finishedAt": "2026-12-26T15:36:59.832Z"
+          },
+          {
+            "index": 6,
+            "count": 6,
+            "mode": "mixed",
+            "startedAt": "2026-12-26T15:36:59.837Z",
+            "jobs": [
+              {
+                "account": 21,
+                "problem": 5,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 10,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 276,
+                "totalMs": 6145,
+                "polls": 4,
+                "submittedAt": "2026-12-26T15:36:59.848+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 22,
+                "problem": 0,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 16,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 302,
+                "totalMs": 6872,
+                "polls": 5,
+                "submittedAt": "2026-12-26T15:36:59.854+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 23,
+                "problem": 1,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 19,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 6142,
+                "totalMs": 14124,
+                "polls": 10,
+                "submittedAt": "2026-12-26T15:36:59.858+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 24,
+                "problem": 2,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 24,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-1",
+                "waitMs": 14127,
+                "totalMs": 21563,
+                "polls": 15,
+                "submittedAt": "2026-12-26T15:36:59.864+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 1,
+                "problem": 3,
+                "lang": "py",
+                "http": 200,
+                "httpMs": 20,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 6871,
+                "totalMs": 14121,
+                "polls": 10,
+                "submittedAt": "2026-12-26T15:36:59.861+00:00",
+                "pollHttp": 200
+              },
+              {
+                "account": 2,
+                "problem": 4,
+                "lang": "cpp",
+                "http": 200,
+                "httpMs": 26,
+                "accepted": true,
+                "state": "AC",
+                "worker": "node-2",
+                "waitMs": 14127,
+                "totalMs": 21282,
+                "polls": 14,
+                "submittedAt": "2026-12-26T15:36:59.867+00:00",
+                "pollHttp": 200
+              }
+            ],
+            "observedMs": 22972,
+            "summary": {
+              "accepted": 6,
+              "completed": 6,
+              "ac": 6,
+              "workers": [
+                "node-1",
+                "node-2"
+              ],
+              "httpMs": {
+                "p50": 19,
+                "p95": 26,
+                "max": 26
+              },
+              "waitMs": {
+                "p50": 6142,
+                "p95": 14127,
+                "max": 14127
+              },
+              "totalMs": {
+                "p50": 14121,
+                "p95": 21563,
+                "max": 21563
+              },
+              "runMs": {
+                "p50": 7155,
+                "p95": 7982,
+                "max": 7982
+              },
+              "within": {
+                "5s": 0,
+                "10s": 2,
+                "30s": 6,
+                "60s": 6
+              },
+              "serverSpanMs": 21579,
+              "jobsPerSecond": 0.278
+            },
+            "finishedAt": "2026-12-26T15:37:22.812Z"
+          }
+        ],
+        "finishedAt": "2026-12-26T15:37:22.815Z",
+        "ok": true
+      }
+    ]
+  }
+}

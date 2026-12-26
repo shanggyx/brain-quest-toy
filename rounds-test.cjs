@@ -21,13 +21,13 @@ const url=require('node:url').pathToFileURL(require('node:path').resolve(__dirna
    }
    level=0;return values
   });
-  assert.deepEqual(totals,[740,1060,1420]);
+  assert.deepEqual(totals,[730,1060,1410]);
   await route([0,1,3,2]);await act('settings');
-  assert.equal(await p.inputValue('#overall'),'740');
+  assert.equal(await p.inputValue('#overall'),'730');
   await input('overall',735);await p.click('#sum-caps');
-  assert.equal(await p.inputValue('#overall'),'740');
+  assert.equal(await p.inputValue('#overall'),'730');
   await input('overall',735);await p.click('#reset-plan');
-  assert.equal(await p.inputValue('#overall'),'740');
+  assert.equal(await p.inputValue('#overall'),'730');
   await shot('rounds');
   await input('count0',100);await save();assert(await p.isVisible('#count0'));
   await act('close');await p.click('[data-level="2"]');await act('settings');

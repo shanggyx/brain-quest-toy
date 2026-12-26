@@ -77,6 +77,10 @@ kbd{background:#dde8ff;color:#294c9d;border-radius:6px;min-width:31px;font:bold 
 .board:has(.slots){animation:none;padding-block:10px}
 .board:has(.slots)>.panel{padding-block:16px 20px}
 .slots{display:flex;justify-content:center;gap:clamp(4px,1vw,9px);margin:13px auto 22px}
+@media(max-width:520px),(max-height:485px) and (max-width:860px){
+ .slots.long{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));max-width:calc(var(--columns)*44px);row-gap:8px}
+ .slots.long .slot{width:100%;font-size:clamp(17px,5vw,23px)}
+}
 .slot{flex:0 1 64px;min-width:0;aspect-ratio:1;display:grid;place-items:center;border-radius:9px;border:2px dashed #a5aec0;color:#73839e;background:#eef1f6;font:900 clamp(18px,6vw,29px)/1 Consolas,monospace}
 .slot .icon{width:76%;height:auto;min-width:0}
 .slot.shown{background:#fff;border:2px solid var(--ink);box-shadow:0 3px #25375b;color:#233659}
@@ -84,6 +88,11 @@ kbd{background:#dde8ff;color:#294c9d;border-radius:6px;min-width:31px;font:bold 
 .slot.miss{background:#ffe2dc;border:2px solid #d53930;box-shadow:0 3px #b73833;color:#b12f28}
 .tiles{gap:10px}
 .tiles[hidden]{display:none}
+.tiles.letters{grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(3px,1vw,7px)}
+.tiles.letters .tile{min-height:44px;padding:0 0 4px;border-width:2px;border-radius:7px;font:900 clamp(16px,4vw,21px)/1 Consolas,monospace;justify-content:center}
+.tiles.letters .tile:nth-child(11){grid-column:1}
+.tiles.letters .tile:nth-child(n+11){left:50%}
+.tiles.letters .tile:nth-child(20){grid-column:2}
 .tiles.digits{grid-template-columns:repeat(5,minmax(0,1fr))}
 .tile{background:white;border-color:var(--ink);min-height:74px;font-size:14px;gap:3px;min-width:0;padding:7px 0 10px}
 .tile:disabled{opacity:.49}
@@ -98,7 +107,22 @@ kbd{background:#dde8ff;color:#294c9d;border-radius:6px;min-width:31px;font:bold 
 .total{font:1000 48px/1 Consolas,monospace;color:#224ba2}
 dialog{margin:auto;border:4px solid var(--ink);border-radius:15px;background:var(--paper);color:var(--ink);width:min(92vw,480px);padding:24px;box-shadow:0 6px var(--ink);max-height:84svh;overscroll-behavior:contain}
 dialog::backdrop{background:#17244299}
-.roster-head{display:flex;align-items:center;justify-content:space-between}
+.roster-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.home-link{display:inline-flex;align-items:center;justify-content:center;flex:none;gap:6px;white-space:nowrap}
+.home-link svg{flex:none}
+.roster-head .home-link{margin-left:auto;padding:6px 10px;border-radius:8px;border:2px solid var(--ink);box-shadow:0 2px var(--ink);background:#eff4ff;color:#263c68;font-size:14px;font-weight:800}
+.roster-head .dismiss{flex:none}
+.home-link:hover{background:#ffed9d}
+@media(max-width:520px){
+ .roster-head .home-link{padding:6px}
+ .roster-head .home-link span,.top:not(.menu) .home-link span{display:none}
+ .top:not(.menu) .home-link{min-width:32px}
+ .top:not(.menu) .actions{gap:4px}
+}
+@media(max-width:369px){
+ .top:not(.menu) #hud{gap:3px;padding-inline:4px}
+ #hud .avatar{display:none}
+}
 .dismiss{font:900 28px/36px Arial;width:38px;background:#eee6d3;border-radius:9px}
 .roster{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0 22px}
 .portrait{display:grid;justify-items:center;gap:9px;padding:14px 6px 10px;position:relative;border:3px solid #9aaec6;border-radius:12px;box-shadow:inset 0 -5px #20294518;font-size:18px;background:#dff5ff}
@@ -401,11 +425,27 @@ dialog:has(.wrong-book){width:min(96vw,680px);padding:20px;max-height:92svh}
  .home{gap:8px;padding:5px 0}.title h1{width:51%}
  .lobby{padding-block:6px 12px}.lobby .headline{display:none}
 }
-.slot-picker{max-width:min(440px,94vw);color:var(--ink);background:var(--paper);border:4px solid var(--ink);border-radius:16px;padding:20px}
+.slot-picker{width:min(720px,95vw);max-height:92svh;padding:20px}
 .slot-picker::backdrop{background:#152444aa}
-.slot-picker>div{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
-.slot-picker button:disabled{opacity:.5}
-.slot-picker .primary{width:100%}
+.slot-picker p{font-size:15px;margin:6px 0}
+.slot-picker summary{cursor:pointer;font-size:15px;font-weight:800;color:#214caa}
+.slot-picker details[open]{background:#eef4ff;border-radius:9px;padding:10px 12px}
+.slot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.slot-card{display:flex;flex-direction:column;text-align:left;background:#fffef8;border:2px solid #97a9c7;box-shadow:0 3px #bac7dc;border-radius:12px;padding:10px 14px;gap:6px}
+.slot-card:disabled{background:#fff2aa;border-color:var(--ink);box-shadow:0 3px var(--ink)}
+.slot-head{width:100%;display:flex;align-items:center;gap:8px;font-size:17px}
+.slot-head small,.slot-progress,.slot-stats{font-size:14px;color:#485b7d;font-weight:500;line-height:1.55}
+.slot-head strong{margin-left:auto;font-size:14px;color:#214caa}
+.slot-card:disabled strong{color:white;background:#254995;padding:2px 7px;border-radius:6px}
+.slot-progress,.slot-stats{display:grid}
+.slot-progress b{color:var(--ink);font-size:15px}
+.slot-stats{width:100%;border-top:1px dashed #b4b7ae;padding-top:5px;margin-top:auto}
+@media(max-width:650px){
+ .slot-picker{padding:14px}
+ .slot-grid{grid-template-columns:1fr}
+ .slot-head{gap:5px;font-size:16px}
+ .slot-card{padding:8px 10px}
+}
 .save-warning{position:fixed;bottom:0;left:0;right:0;background:#ffeda6;color:#452200;text-align:center;z-index:20;font-size:13px}
 @media(max-width:600px){.menu .tool[data-act=slots] span{display:none}.menu .tool[data-act=slots]{min-width:30px}.menu .tool[data-act=slots]::before{content:'档'}}
 
@@ -441,6 +481,15 @@ dialog:has(.wrong-book){width:min(96vw,680px);padding:20px;max-height:92svh}
 .desk{width:min(1380px,100%);margin:auto}
 .oj-top{padding:10px 16px;background:#fffbef;margin-bottom:17px}
 .oj-top strong{font-size:18px}
+.oj-top>.oj-flex:first-child{min-width:0}
+.oj-top>.oj-flex:first-child>strong{overflow-wrap:anywhere}
+#editor-keys .home-link{margin-left:auto}
+@media(max-width:760px){
+ .oj-top{flex-wrap:wrap}
+ .oj-top>.oj-flex:last-child{margin-left:auto}
+ .oj-top .home-link span,#editor-keys .home-link span{display:none}
+}
+@media(max-width:400px){.trial .oj-top>.oj-flex:first-child{flex-wrap:wrap}}
 #remaining{background:#233756;color:#93ffcc;padding:6px 11px;border-radius:7px;font:bold 18px/1.25 Consolas,monospace}
 #remaining.due{color:#ffad9a}
 .columns{display:grid;gap:16px;grid-template-columns:minmax(0,43fr) minmax(0,57fr)}
@@ -639,7 +688,24 @@ dialog:has(.wrong-book){width:min(96vw,680px);padding:20px;max-height:92svh}
 .quest-end small{margin-top:6px}
 .quest small{font-size:12px}
 .no-q{grid-column:1/-1;padding:24px;text-align:center}
-.meta-q{flex-wrap:wrap;font-size:14px}
+.catalog-actions,.tag-toggle{display:flex;align-items:center}
+.catalog-actions{gap:16px;margin-left:auto;white-space:nowrap;flex-shrink:0}
+.tag-toggle{cursor:pointer;gap:7px;min-height:32px;font-weight:700;color:#374e73}
+.tag-toggle input{appearance:none;cursor:pointer;width:32px;height:18px;margin:0;padding:2px;border:0;border-radius:12px;background:#8190a9}
+.tag-toggle input:checked{background:#2959bf}
+.tag-toggle input:before{content:"";display:block;width:14px;height:14px;border-radius:50%;background:white;box-shadow:0 1px 2px #142c5544}
+.tag-toggle input:checked:before{transform:translateX(14px)}
+.meta-q{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.skip-code{margin-left:auto;background:#f4f7fc;color:#38557d;border:1px solid #c5d1e3;border-radius:6px;font-size:13px;padding:5px 9px}
+.trial .skip-code:enabled{color:#9b3b22;background:#fff5ea;border-color:#e9c5a8}
+.skip-code:hover:enabled{border-color:currentColor}
+.quest-title{min-width:0;overflow-wrap:anywhere}
+.problem-tags{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;margin-top:5px}
+.problem-tag{display:inline-block;max-width:100%;padding:2px 7px;border:1px solid #d5deea;border-radius:4px;background:#f0f4f9;color:#475e7b;font:500 13px/1.4 system-ui,sans-serif;overflow-wrap:anywhere}
+.quest .problem-tag{font-size:12px;padding:1px 5px}
+.oj details.statement-tags{margin-top:8px;border:1px solid #e5e9ee;background:#f4f7fa;font-size:14px}
+.statement-tags .problem-tags{margin:10px 0 3px;gap:7px}
+.statement-tags .problem-tag{background:white;border-style:dashed;border-color:#aebdd2}
 #array-data{width:0;flex:1}
 #scene{color:#244067;font-size:14px}
 .lesson-label,.glyphs,.buckets,.split-q{display:flex;gap:5px;align-items:center;margin:8px 0 12px;flex-wrap:wrap}
@@ -811,6 +877,8 @@ dialog:has(#plan-form),dialog:has(#records){width:min(94vw,630px);padding:18px 2
 .modules [aria-pressed=true] em{background:#ffdf66}
 .modules [aria-pressed=true] small{color:#e2efff}
 .bank-area{margin-top:17px}
+.values label[hidden]{display:none}
+.rush-rule:has(#memory-mode){margin:0 0 8px}
 .digits-time{margin-top:10px}
 .feedback,.review{overflow-wrap:anywhere}
 .lobby .bank{min-height:80px;padding:7px 0 11px;gap:3px;font-size:16px}
@@ -916,7 +984,8 @@ const Saves=(()=>{
   if(!Number.isInteger(slot)||slot<1||slot>6)slot=1;
   if(navigator.locks&&(profile===undefined||owner))store=window.localStorage
  }catch{}
- const prefix=owner?owner+slot+':v1:':slot===1?'brain-quest-v1-':'brain-quest-local-'+slot+'-v1-';
+ const prefixFor=n=>owner?owner+n+':v1:':n===1?'brain-quest-v1-':'brain-quest-local-'+n+'-v1-';
+ const prefix=prefixFor(slot);
  const initial=new Map(),pending=new Map();
  let state='opening',release;
  const app=document.querySelector('#app');
@@ -936,7 +1005,8 @@ const Saves=(()=>{
   const raw=value===null?null:JSON.stringify(value);
   if(state==='opening'||state==='temporary'){pending.set(k,raw);return}
   if(raw===null)store.removeItem(prefix+k);
-  else store.setItem(prefix+k,raw)
+  else store.setItem(prefix+k,raw);
+  globalThis.Cloud?.changed(slot,k)
  }
  function reveal(){
   signal(state);
@@ -947,18 +1017,57 @@ const Saves=(()=>{
    document.body.append(warning)
   }
  }
+ // Preview only this player's six slots. Count draft keys without loading source code.
+ function slotCard(n,locked,keys){
+  const base=prefixFor(n),current=n===slot;
+  function load(key){
+   try{return JSON.parse(store.getItem(base+key))}catch{return null}
+  }
+  const count=key=>{const list=load(key);return Array.isArray(list)?list.length:0};
+  const drafts=keys.filter(k=>k.startsWith(base)&&/^(?:code-(?:\d+|q-[a-zA-Z0-9-]+)|ranked-code-[0-5])-(py|cpp)$/.test(k.slice(base.length))).length;
+  const records=count('records'),wrong=count('wrong'),passed=Challenges.wins(load('acm-pass')).size;
+  const legacy=Number(load('legacy-score')??load('best'))||0;
+  const s=load('run-v1'),r=s?.run;
+  const active=Array.isArray(r?.route)&&r.route.length&&Number.isInteger(r.step)&&r.step>=0&&r.step<r.route.length&&
+   Number.isInteger(r.stage)&&names[r.stage]&&Number.isInteger(s.level)&&levels[s.level]&&Object.keys(heroes).includes(s.hero);
+  const saved=active?s.hero:load('hero'),character=Object.keys(heroes).includes(saved)?saved:'cat';
+  const badge=current?(locked?'其他窗口使用中':'当前使用'):'切换 ›';
+  let progress='暂无可续玩的闯关';
+  if(active){
+   const left=r.time?.totalLeft;
+   const clock=Number.isFinite(left)?' · 整局剩余 '+Timing.fmt(Math.max(0,left)):'';
+   progress='<b>第 '+(r.step+1)+' / '+r.route.length+' 关 · '+names[r.stage]+' · '+levels[s.level].name+'</b>'+
+    '<span>'+(Number(r.score)||0)+' 分'+clock+'</span>'
+  }else if(s)progress='有闯关存档，无法预览';
+  else if(!records&&legacy>0)progress='旧版最高分 '+legacy+' 分';
+  else if(!records&&!wrong&&!passed&&!drafts)progress='暂无闯关和练习记录';
+  const stats=records||wrong||passed||drafts||active?
+   '<span class="slot-stats"><span>战绩 '+records+' 局 · 错题 '+wrong+' 道</span><span>ACM 已通过 '+passed+' 题 · 练习草稿 '+drafts+' 份</span></span>':'';
+  return '<button class="slot-card" data-slot="'+n+'" '+(current?'disabled':'')+'>'+
+   '<span class="slot-head">'+I(character,32)+'存档 '+n+'<small>'+heroes[character]+'</small><strong>'+badge+'</strong></span>'+
+   '<span class="slot-progress">'+progress+'</span>'+stats+'</button>'
+ }
  function choose(locked=false){
-  const title=locked?'存档 '+slot+' 正在其他窗口使用':'本机存档 '+slot;
-  const line=locked?'可以换一个存档继续玩，或关闭原窗口后重试。':'每个存档分别保留闯关进度、草稿、错题和战绩。'+(owner?'':'存档 1 沿用原有记录。');
-  const buttons=Array.from({length:6},(_,j)=>'<button class="small" data-slot="'+(j+1)+'" '+(slot===j+1?'disabled':'')+'>存档 '+(j+1)+'</button>').join('');
+  const title=locked?'存档 '+slot+' 正在其他窗口使用':'切换本机存档';
+  const line=locked?'可以换一个存档继续玩，或关闭原窗口后重试。':'每档自动保存 1 局闯关，战绩、错题和练习草稿各自独立。切换不会覆盖原档。';
+  let keys=[];
+  try{keys=Object.keys(store)}catch{}
+  const buttons=Array.from({length:6},(_,j)=>slotCard(j+1,locked,keys)).join('');
   const dlg=document.createElement('dialog');dlg.className='slot-picker';
-  dlg.innerHTML='<h2>'+title+'</h2><p>'+line+'</p><div>'+buttons+'</div><button class="primary">'+(locked?'重试':'返回')+'</button>';
+  dlg.setAttribute('aria-labelledby','slot-title');
+  dlg.innerHTML='<h2 id="slot-title">'+title+'</h2><p>'+line+'</p>'+
+   '<details><summary>每个存档会保存什么？</summary>'+
+   '<p><b>可续玩 1 局</b>　自动保存关卡、当前题目、得分、爱心、剩余时间、技能使用情况和本局代码。回到首页点「继续上一局」即可恢复。确认开新局会覆盖这一局。</p>'+
+   '<p><b>跨局保留</b>　最近 200 局战绩、错题本、ACM 通过记录和练习草稿，以及角色、关卡设置和音乐偏好。每题的 Python 和 C++ 草稿分开计数。</p>'+
+   '<p>'+(globalThis.Site?.user?.syncEnabled?'切换到对应档位时会同步本档数据，请留意首页同步状态。':'数据只保存在本机当前浏览器，清除网站数据会丢失。')+(owner?'':'存档 1 沿用旧版记录。')+'</p></details>'+
+   '<div class="slot-grid">'+buttons+'</div><button class="primary">'+(locked?'重试':'返回首页')+'</button>';
   document.body.append(dlg);
   dlg.oncancel=e=>{if(locked)e.preventDefault()};
   dlg.onclose=()=>dlg.remove();
-  dlg.onclick=e=>{
+  dlg.onclick=async e=>{
    const b=e.target.closest('button');if(!b)return;
    if(b.dataset.slot){
+    if(globalThis.Cloud)await Cloud.flush(false);
     try{sessionStorage.setItem(slotKey,b.dataset.slot)}catch{dlg.querySelector('p').textContent='浏览器已禁用窗口存储，无法切换。';return}
     location.reload()
    }else if(locked)location.reload();else dlg.close()
@@ -988,7 +1097,7 @@ const Saves=(()=>{
  // Wait for all startup reads and script-defined event handlers before exposing the UI.
  let signal;
  const ready=new Promise(resolve=>{signal=resolve});
- document.addEventListener('DOMContentLoaded',()=>{
+ document.addEventListener(globalThis.Site?'quest-scripts-ready':'DOMContentLoaded',()=>{
   request();
   window.addEventListener('pagehide',()=>{
    // Checkpoint's final write runs first.
@@ -2444,7 +2553,8 @@ function refreshSkill(){
  if(powers[hero].passive)return;
  const btn=$('#cast');
  btn.disabled=!skillReady();
- btn.innerHTML=spent?'已用':phase==='watch'&&hero==='ember'?'待复原':'发动 <kbd>Q</kbd>';
+ const key=run.stage===1&&memoryRound?.type==='letters'?'1':'Q';
+ btn.innerHTML=spent?'已用':phase==='watch'&&hero==='ember'?'待复原':'发动 <kbd>'+key+'</kbd>';
  hint.textContent=spent?(run.step+1===run.route.length?'本局技能已用完':'下一关恢复'):hero==='ember'?(run.stage===1?'自动补齐接下来两格':'斩掉两个错误选项'):'暂停倒计时 6 秒'
 }
 function removeChoices(count){
@@ -3592,8 +3702,8 @@ const Judge=(()=>{
    return new Response(raw,{headers:{'content-type':name.endsWith('wasm')?'application/wasm':'application/octet-stream','content-length':String(raw.byteLength)}})
   }
  }
- function runtime(language,config,headerData,caseMs,memoryMiB){
-  const memoryBytes=memoryMiB*1048576;
+ function runtime(language,config,headerData,caseMs,memoryMiB,mode='local'){
+  let memoryBytes=memoryMiB*1048576;
   // Pyodide creates a separate linear memory for each interpreter in this worker.
   if(language==='py'){
    WebAssembly.Memory=class extends WebAssembly.Memory{
@@ -3613,7 +3723,7 @@ extern "C" {
  void *__wrap_calloc(Size n,Size m){void *p=__real_calloc(n,m); if(!p && n && m)oom(); return p;}
  void *__wrap_realloc(void *old,Size n){void *p=__real_realloc(old,n); if(!p && n)oom(); return p;}
 }`;
-  let snapshot,pristine,pch;
+  let snapshot,pristine,pch,allocatorObject;
   const modules=new Map();
   const notify=(stage,index)=>postMessage({stage,index});
   const encoder=new TextEncoder(),decoder=new TextDecoder();
@@ -3651,9 +3761,14 @@ def judge_one(code, inp):
      snapshot=pristine.makeMemorySnapshot();
      postMessage({image:snapshot})
     }catch{pristine=await interpreter()}
-   }else{
+   }else if(mode!=='execute'){
     await Promise.all([runClang(),headerData?unpack(headerData).then(raw=>{pch=new Uint8Array(raw)}).catch(()=>{}):null]);
-    headerData=null
+    headerData=null;
+    if(mode==='compiler'){
+     const tree=await runClang([...config.flags,'-c','alloc.cpp','-o','alloc.o'],{'alloc.cpp':allocator});
+     allocatorObject=tree['alloc.o'];
+     if(!allocatorObject)throw Error('allocator setup failed')
+    }
    }
   }
   let ready;
@@ -3667,15 +3782,19 @@ def judge_one(code, inp):
    return py
   }
   async function build(src){
-   if(modules.has(src))return modules.get(src);
+   if(mode==='local'&&modules.has(src))return modules.get(src);
    async function compile(usePch){
     let log='';
     try{
      const extra=usePch?['-include-pch','std.pch']:[];
-     const tree=await runClang([...config.flags,...extra,'-Wl,--max-memory='+memoryBytes+',--wrap=malloc,--wrap=calloc,--wrap=realloc','main.cpp','alloc.cpp','-o','result.wasm'],
-      {'main.cpp':src,'alloc.cpp':allocator,bits:{'stdc++.h':config.header},...(usePch?{'std.h':config.header,'std.pch':pch}:{})},
+     const support=allocatorObject?'alloc.o':'alloc.cpp';
+     const tree=await runClang([...config.flags,...extra,'-Wl,--max-memory='+memoryBytes+',--wrap=malloc,--wrap=calloc,--wrap=realloc','main.cpp',support,'-o','result.wasm'],
+      {'main.cpp':src,[support]:allocatorObject||allocator,bits:{'stdc++.h':config.header},...(usePch?{'std.h':config.header,'std.pch':pch}:{})},
       {stderr:b=>{if(b&&log.length<6000)log+=decoder.decode(b)},stdout:()=>{},decodeASCII:false});
-     return await WebAssembly.compile(tree['result.wasm'])
+     const bytes=tree['result.wasm'];
+     if(mode==='compiler'&&bytes.byteLength>8*1048576)exceeded();
+     const module=await WebAssembly.compile(bytes);
+     return mode==='compiler'?{module,bytes:bytes.byteLength}:module
     }catch(e){
      if(/maximum memory too small|initial memory too large/i.test(log))exceeded();
      throw Error(log||String(e))
@@ -3690,6 +3809,7 @@ def judge_one(code, inp):
     }
    }
    compiled??=await compile(false);
+   if(mode==='compiler')return compiled;
    if(modules.size>=3)modules.delete(modules.keys().next().value);
    modules.set(src,compiled);
    return compiled
@@ -3712,7 +3832,28 @@ def judge_one(code, inp):
   }
   const normalize=s=>s.trim().split(/\s+/).join(' ');
   onmessage=async({data})=>{
-   if(data.boot){ready=init(data.image).then(()=>null,e=>String(e));return}
+   if(data.boot){
+    if(language==='py'&&mode==='execute'&&data.pyModule){
+     // Reuse only Pyodide's compiled, immutable wasm. Every load instantiates
+     // fresh memory, globals, imports and filesystem for a single test case.
+     const module=data.pyModule,fetchAsset=globalThis.fetch;
+     const streaming=WebAssembly.instantiateStreaming.bind(WebAssembly);
+     const markers=new WeakSet();
+     globalThis.fetch=async url=>{
+      if(!String(url).endsWith('/pyodide.asm.wasm'))return fetchAsset(url);
+      const response=new Response(null,{headers:{'Content-Type':'application/wasm'}});
+      markers.add(response);return response
+     };
+     WebAssembly.instantiateStreaming=async(response,imports)=>{
+      const asset=await response;
+      if(markers.has(asset))return {module,instance:await WebAssembly.instantiate(module,imports)};
+      return streaming(asset,imports)
+     }
+    }
+    ready=init(data.image).then(()=>null,e=>String(e));
+    if(mode!=='local')ready.then(error=>postMessage({booted:!error}));
+    return
+   }
    const {lang,src,inputs,expected}=data;
    const outputs=[],checks=[];let stage='load';
    function fail(kind,message){
@@ -3722,12 +3863,17 @@ def judge_one(code, inp):
     const failure=await ready;
     if(failure)throw Error(failure);
     let py,compiled;
+    if(mode==='compiler'){
+     stage='compile';memoryBytes=(data.memory===256?256:512)*1048576;
+     const artifact=await build(src);
+     postMessage(artifact);return
+    }
     if(lang==='py')py=await fresh();
     notify('compile');stage='compile';
     if(py){
      py.globals.set('_source',src);
      compiled=py.runPython("marshal.dumps(compile(_source,'main.py','exec')).hex()")
-    }else compiled=await build(src);
+    }else compiled=mode==='execute'?data.module:await build(src);
     for(const [i,input] of inputs.entries()){
      if(lang==='py'&&i){
       stage='load';notify('load',i);
@@ -3753,6 +3899,8 @@ def judge_one(code, inp):
    }
   }
  }
+ // Only the standalone judge page installs this hook before loading the engine.
+ if(typeof globalThis.installJudgeHost==='function')globalThis.installJudgeHost(bootstrap,runtime);
  function lane(){
  let worker,language,timeout,pending,sourceURL,epoch=0,idle,pyCases=0,limit;
  function stop(reason='已停止运行'){
@@ -3933,14 +4081,14 @@ const CodeStage=(()=>{
     !['滑动窗口','换根 DP','倍数筛','贪心','树上独立集'].includes(t.tag))core=before+'\n'+core;
   const note=(t.idea.split('。').find(line=>line.length>9)||t.idea.split('。')[0])+'。';
   const mark=lang==='py'?'# ':'// ';
-  return mark+t.tag+' · '+(t.reverse?'逆序处理':'关键更新')+'\n'+mark+note+'\n'+core
+  return mark+(t.reverse?'逆序处理':'关键更新')+'\n'+mark+note+'\n'+core
  }
  function tips(p,lang){
   if(hero==='sage'){
    const steps=(p.topic||p).idea.split('。').filter(s=>s&&!s.includes('下方第二排'));
    if(p.src)steps.unshift(p.hint.replace(/[。？]$/,''));
    if(p.topic)steps.push(p.goal.note.replace(/。$/,''));
-   return '<h3>星图推演 · '+escapeHTML(p.topic?.tag||p.tag)+'</h3><ol>'+
+   return '<h3>星图推演</h3><ol>'+
     steps.map(s=>'<li>'+escapeHTML(s)+'。</li>').join('')+'</ol><p>'+escapeHTML(p.complexity)+'</p>'
   }
   if(hero==='ember')return '<h3>赤羽点睛 · '+(lang==='py'?'Python':'C++')+'</h3><pre class="solution">'+
@@ -3969,16 +4117,35 @@ const Rules=(()=>{
   {count:[8,12,16],per:[[3,45],[3,60],[2,90]],cap:[[5,180],[6,240],[8,300]]},
   {count:[2,3,4],per:[[3,20],[5,30],[8,45]],cap:[[3,40],[5,90],[8,180]]}
  ];
+ const memoryModes={
+  classic:['图案 + 数字','pictures','digits'],
+  mixed:['数字 + 字母','digits','letters'],
+  picturesLetters:['图案 + 字母','pictures','letters'],
+  digits:['仅数字','digits','digits'],
+  letters:['仅字母','letters','letters']
+ };
+ const memoryMode=p=>Object.hasOwn(memoryModes,p.memoryMode)?memoryModes[p.memoryMode]:memoryModes.classic;
+ const memoryType=(p,index)=>memoryMode(p)[1+index%2];
+ function memoryLength(p,index,lv=level){
+  const extra=memoryType(p,index)==='pictures'?0:1;
+  // In-progress games and records retain the lengths from their ruleset.
+  if(!p.progressive)return 5+lv+extra;
+  return Math.min(14,7+2*lv+extra+Math.floor(index/2))
+ }
+ function memoryDefaults(){
+  const [watch,digitWatch,per,digitPer]=[[2,1.5,8,7],[1.5,1,7,6],[1,.75,6,5]][level];
+  return {count:2,per,digitWatch,digitPer,cap:Math.ceil(watch+digitWatch+per+digitPer),watch,progressive:true}
+ }
  const totalRange=[[5,3600],[8,7200],[10,10800]];
  const unit=i=>i===3?60:1;
  const label=i=>i===3?'分钟':'秒';
  const clamp=(n,[lo,hi])=>Math.min(hi,Math.max(lo,n));
  const key=()=> 'plan-'+level+'-'+defaultOrder.filter(i=>route.includes(i)).join('');
  function defaults(){
-  const lv=levels[level],mem=memoryLevels[level];
+  const lv=levels[level];
   return {parts:[
    {count:3,per:lv.seconds,cap:lv.seconds*3},
-   {count:2,per:mem.recall,digitWatch:[2,1.5,1][level],digitPer:[7,6,5][level],cap:Math.ceil((mem.recall+mem.watch)*2),watch:mem.watch},
+   memoryDefaults(),
    {count:5,per:lv.rush,cap:lv.rush,fixed:false},
    {count:1,per:lv.minutes,cap:lv.minutes}
   ],total:0}
@@ -3989,10 +4156,17 @@ const Rules=(()=>{
  }
  function current(reset=false){
   const base=defaults(),plan=reset?base:read(key(),base);
-  if(plan.parts[1].digitWatch==null){
-   const m=plan.parts[1],d=base.parts[1];
-   m.digitWatch=m.watch===d.watch?d.digitWatch:m.watch;
-   m.digitPer=m.per===d.per?d.digitPer:m.per
+  const m=plan.parts[1];
+  if(!m.progressive){
+   const priorWatch=3-level*.5,priorPer=10-level;
+   m.digitWatch??=m.watch===priorWatch?priorWatch-1:m.watch;
+   m.digitPer??=m.per===priorPer?priorPer-3:m.per;
+   const standard=m.count===2&&!m.each&&m.watch===priorWatch&&m.per===priorPer&&
+    m.digitWatch===priorWatch-1&&m.digitPer===priorPer-3&&m.cap===26-level*3;
+   if(standard){
+    Object.assign(m,base.parts[1]);
+    if(!plan.customTotal&&route.includes(1))plan.total=0
+   }else m.progressive=true
   }
   // Migrate previously saved, unchanged defaults without rounding custom limits.
   const oldDefault=!plan.customTotal&&plan.total===route.reduce((n,i)=>n+base.parts[i].cap*unit(i),0)
@@ -4003,13 +4177,18 @@ const Rules=(()=>{
  function part(i){return (run?.plan||current()).parts[i]}
  function seconds(i,index){
   const p=part(i);
-  return (p.each?.[index]??(i===1&&index%2?p.digitPer??p.per:p.per))*unit(i)
+  return (p.each?.[index]??(i===1&&memoryType(p,index)!=='pictures'?p.digitPer??p.per:p.per))*unit(i)
  }
  function summary(i,p=part(i)){
   return [p.count+' 道快答',p.count+' 组记忆',(p.fixed?'共 ':'答对 ')+p.count+' 题',p.count+' 题 · '+p.per+' 分钟'][i]
  }
- function describe(i,p){
-  if(i===1)return '闪现记忆 · '+p.count+' 组，图案与数字交替。观察 '+p.watch+' / '+(p.digitWatch??p.watch)+' 秒，复原 '+(p.each?.join(' / ')||p.per+' / '+(p.digitPer??p.per))+' 秒，本关 '+p.cap+' 秒';
+ function describe(i,p,lv=level){
+  if(i===1){
+   const mode=memoryMode(p),groups=mode[1]===mode[2]?1:Math.min(p.count,2);
+   const times=(picture,character)=>Array.from({length:groups},(_,j)=>memoryType(p,j)==='pictures'?picture:character);
+   const sizes=Array.from({length:p.count},(_,j)=>memoryLength(p,j,lv));
+   return '闪现记忆 · '+p.count+' 组，'+mode[0]+'。依次记住 '+sizes.join(' / ')+' 格，观察 '+times(p.watch,p.digitWatch??p.watch).join(' / ')+' 秒，复原 '+(p.each||times(p.per,p.digitPer??p.per)).join(' / ')+' 秒，本关 '+p.cap+' 秒'
+  }
   const time=(p.each?.join(' / ')||p.per)+' '+label(i);
   return names[i]+' · '+(i===2&&!p.fixed?'答对 ':'')+p.count+(i===1?' 组，观察 '+p.watch+' 秒，复原 ':' 题，每题 ')+time+'，限 '+p.cap+' '+label(i)
  }
@@ -4020,26 +4199,29 @@ const Rules=(()=>{
   const plan=current(reset);
   function field(i){
    const p=plan.parts[i],b=bounds[i],u=label(i);
-   return `<fieldset><legend>${names[i]}</legend><div class="values">
+   return `<fieldset><legend>${names[i]}</legend>
+   ${i===1?`<label class="rush-rule">记忆内容 <select id="memory-mode">${Object.entries(memoryModes).map(([id,m])=>'<option value="'+id+'" '+(m===memoryMode(p)?'selected':'')+'>'+m[0]+'</option>').join('')}</select></label>`:''}
+   <div class="values">
     ${input('count'+i,p.count,[1,b.count[level]],i===1?'组数':i===2?'目标题数':'题数')}
-    ${i===1?input('watch',p.watch,b.watch[level],'图案观察 / 秒',.5):''}
+    ${i===1?input('watch',p.watch,b.watch[level],'图案观察 / 秒',.25):''}
     ${input('per'+i,p.per,b.per[level],(i===1?'图案复原':'单题')+' / '+u)}
     ${input('cap'+i,p.cap,b.cap[level],'本关 / '+u)}
    </div>
-   ${i===1?`<div class="values digits-time">${input('digitWatch',p.digitWatch,b.watch[level],'数字观察 / 秒',.5)}${input('digitPer',p.digitPer,b.per[level],'数字复原 / 秒')}</div>`:''}
+   ${i===1?`<div class="values digits-time">${input('digitWatch',p.digitWatch,b.watch[level],'数字或字母观察 / 秒',.25)}${input('digitPer',p.digitPer,b.per[level],'数字或字母复原 / 秒')}</div><small id="memory-lengths"></small>`:''}
    ${i===2?`<label class="rush-rule">过关方式 <select id="rush-rule"><option value="goal">答对目标题数</option><option value="fixed" ${p.fixed?'selected':''}>固定题数，答完有心即过</option></select></label>`:''}
    <details id="individual${i}"><summary>逐题设置${i===1?'复原':''}时限 · ${u}</summary><div class="per-item"></div></details></fieldset>`
   }
-  modal.innerHTML=`<form id="plan-form"><div class="roster-head"><h2 id="dialogtitle">题量与计时 · ${levels[level].name}</h2><button type="button" data-act="close" class="dismiss" aria-label="取消">×</button></div>
+  modal.innerHTML=`<form id="plan-form"><div class="roster-head"><h2 id="dialogtitle">题量与计时 · ${levels[level].name}</h2>${homeButton()}<button type="button" data-act="close" class="dismiss" aria-label="取消">×</button></div>
    <div class="total-rule">${input('overall',plan.total,totalRange[level],'整局时限 / 秒')}<b id="overall-clock"></b><button type="button" id="sum-caps" title="各关合计后向上取整到 10 秒的倍数">合计取整 · 10 秒</button></div>
    <p>单题和本关同时计时。任一关或整局用时耗尽即结束。暂停、看解析和关间休息不计时。</p>
    ${route.map(field).join('')}
    <div class="plan-actions"><button type="button" id="reset-plan" class="small">恢复默认</button><button class="primary" type="submit">保存设置</button></div></form>`;
   const form=$('#plan-form'),overall=$('#overall');
+  const isPicture=j=>memoryType({memoryMode:$('#memory-mode').value},j)==='pictures';
   function times(i,rebuild=false){
    const host=$('#individual'+i+' .per-item'),n=+$('#count'+i).value;
    if(!$('#count'+i).validity.valid)return;
-   const per=j=>i===1&&j%2?+$('#digitPer').value:+$('#per'+i).value;
+   const per=j=>i===1&&!isPicture(j)?+$('#digitPer').value:+$('#per'+i).value;
    const old=Array.from(host.querySelectorAll('input'),e=>+e.value);
    host.innerHTML=Array.from({length:n},(_,j)=>input('each'+i+'-'+j,rebuild?per(j):old[j]??plan.parts[i].each?.[j]??per(j),bounds[i].per[level],'第 '+(j+1)+(i===1?' 组':' 题'))).join('');
    if(i===2)host.insertAdjacentHTML('beforeend','<small>补答题沿用单题时限。</small>')
@@ -4050,7 +4232,18 @@ const Rules=(()=>{
     let lo=bounds[i].cap[level][0];
     if(i===1){
      const watch=$('#watch'),count=$('#count1');
-     if(watch.validity.valid&&count.validity.valid&&$('#digitWatch').validity.valid)lo=Math.max(lo,Math.ceil(+count.value+Math.ceil(count.value/2)*watch.value+Math.floor(count.value/2)*$('#digitWatch').value));
+     const hasPictures=isPicture(0),pictures=hasPictures?Math.ceil(count.value/2):0;
+     for(const field of [watch,$('#per1')]){
+      if(!hasPictures&&!field.validity.valid)field.value=field.defaultValue;
+      field.parentElement.hidden=!hasPictures
+     }
+     const mode={memoryMode:$('#memory-mode').value,progressive:true};
+     const sizes=count.validity.valid?Array.from({length:+count.value},(_,j)=>memoryLength(mode,j)):[];
+     $('#memory-lengths').textContent=sizes.length?'每组格数　'+sizes.join(' → '):'';
+     if(watch.validity.valid&&sizes.length&&$('#digitWatch').validity.valid){
+      const inputTime=sizes.reduce((n,size,j)=>n+Math.min(Math.ceil(size/3),+$('#each1-'+j)?.value||Math.ceil(size/3)),0);
+      lo=Math.max(lo,Math.ceil(inputTime+pictures*watch.value+(sizes.length-pictures)*$('#digitWatch').value))
+     }
      const cap=$('#cap1');
      cap.min=lo;cap.nextElementSibling.textContent=lo+'–'+cap.max
     }
@@ -4060,13 +4253,17 @@ const Rules=(()=>{
    overall.nextElementSibling.textContent=overall.min+'–'+overall.max
   };
   const display=()=>{validate();$('#overall-clock').textContent=overall.validity.valid?Timing.fmt(+overall.value*1000):'超出范围'};
-  form.oninput=display;display();
+  form.oninput=display;
   for(const i of route){
    times(i);
-   if(i===1)$('#digitPer').oninput=e=>{if(e.target.validity.valid)times(i,true)};
+   if(i===1){
+    $('#digitPer').oninput=e=>{if(e.target.validity.valid)times(i,true)};
+    $('#memory-mode').onchange=()=>{times(i,true);display()}
+   }
    $('#count'+i).oninput=()=>times(i);
    $('#per'+i).oninput=e=>{if(e.target.validity.valid)times(i,true)}
   }
+  display();
   $('#sum-caps').onclick=()=>{
    for(const i of route)if(!$('#cap'+i).reportValidity())return;
    overall.value=recommended(i=>+$('#cap'+i).value);display()
@@ -4078,16 +4275,19 @@ const Rules=(()=>{
    for(const i of route){
     const p=plan.parts[i];
     for(const k of ['count','per','cap'])p[k]=+$('#'+k+i).value;
-    if(i===1){p.watch=+$('#watch').value;p.digitWatch=+$('#digitWatch').value;p.digitPer=+$('#digitPer').value}
+    if(i===1){
+     const mode=$('#memory-mode').value;
+     if(mode==='classic')delete p.memoryMode;else p.memoryMode=mode;
+     p.watch=+$('#watch').value;p.digitWatch=+$('#digitWatch').value;p.digitPer=+$('#digitPer').value}
     if(i===2)p.fixed=$('#rush-rule').value==='fixed';
     const each=Array.from(document.querySelectorAll('#individual'+i+' input'),el=>+el.value);
-    if(each.some((v,j)=>v!==(i===1&&j%2?p.digitPer:p.per)))p.each=each;else delete p.each
+    if(each.some((v,j)=>v!==(i===1&&memoryType(p,j)!=='pictures'?p.digitPer:p.per)))p.each=each;else delete p.each
    }
    plan.total=+overall.value;plan.customTotal=true;save(key(),plan);close();refreshPlan()
   };
   modal.showModal();modal.scrollTop=0
  }
- return {current,defaults,part,seconds,summary,describe,settings,unit}
+ return {current,defaults,part,seconds,summary,describe,settings,unit,memoryType,memoryLength}
 })();
 
 const Timing=(()=>{
@@ -4146,7 +4346,8 @@ const Timing=(()=>{
 const Records=(()=>{
  function detail(r,i){
   const stats=r.breakdown?.[i];
-  const line=escapeHTML(Rules.describe(i,r.plan.parts[i]));
+  const line=escapeHTML(Rules.describe(i,r.plan.parts[i],r.level))+
+   (i===3&&r.codeSkipped?'<br>已跳过「'+escapeHTML(r.codeSkipped)+'」 · 消耗 1 颗心':'');
   return stats?line+'<br><b>本关 +'+Number(stats.points)+' 分 · 作答 '+Timing.fmt(stats.ms)+'</b>':line
  }
  const history=()=>read('records',[]);
@@ -4161,16 +4362,17 @@ const Records=(()=>{
  }
  function duration(r){return (r.started?'':'续玩后 ')+Timing.fmt(r.elapsed)}
  function record(won,label){
-  const r={route:run.route,level,banks:banks(),hero,plan:run.plan,score:run.score,started:run.time.started,elapsed:Math.round(run.time.elapsed),breakdown:run.time.breakdown,reward:won?run.hp*50:0,hits:run.hits,total:run.total,won,label};
+  const r={route:run.route,level,banks:banks(),hero,plan:run.plan,score:run.score,started:run.time.started,elapsed:Math.round(run.time.elapsed),breakdown:run.time.breakdown,reward:won?run.hp*50:0,hits:run.hits,total:run.total,codeSkipped:run.codeSkipped,won,label};
   const all=history(),peers=all.filter(v=>signature(v)===signature(r));
   save('records',[r,...all].slice(0,200));
+  globalThis.Site?.record(r);
   const max=Math.max(r.score,...peers.map(v=>v.score));
   return `<div class="result-time"><b>${modules(r.route)}</b><span>${levels[level].name} · ${subjectText(r.banks)} · 同配置最佳 ${max} 分</span><span>开始 ${stamp(r.started)}　作答 ${duration(r)}</span>${won?'<span>爱心奖励 +'+run.hp*50+'</span>':''}</div>`
  }
  function open(){
   const all=history(),current=signature({level,route,banks:banks(),plan:Rules.current()});
   const options=(items,display)=>[...new Set(items)].map(key=>`<option value="${key}">${display(key)}</option>`).join('');
-  modal.innerHTML=`<section id="records"><div class="roster-head"><h2 id="dialogtitle">闯关战绩</h2><button class="dismiss" data-act="close" aria-label="关闭">×</button></div>
+  modal.innerHTML=`<section id="records"><div class="roster-head"><h2 id="dialogtitle">闯关战绩</h2>${homeButton()}<button class="dismiss" data-act="close" aria-label="关闭">×</button></div>
    <div class="filters"><select aria-label="关卡组合" id="filter-route"><option value="all">全部关卡组合</option><optgroup label="包含模块">${options(stageOrder.map(i=>"has"+i),v=>"含"+names[v.slice(3)])}</optgroup><optgroup label="精确组合">${options(all.map(r=>r.route.join()),k=>modules(k.split(',')))}</optgroup></select>
    <select aria-label="题库组合" id="filter-bank"><option value="all">全部题库</option>${options(all.map(r=>r.banks.join()),k=>subjectText(k?k.split(',').map(Number):[]))}</select>
    <select aria-label="难度" id="filter-level"><option value="all">全部难度</option>${options([0,1,2],i=>levels[i].name)}</select></div>
@@ -4274,14 +4476,13 @@ const Checkpoint=(()=>{
   write()
  }
  function park(){
-  if(!write()){
-   $('#pause-notice').textContent='无法完整保存。请检查浏览器存储空间，或先复制代码和自测输入。';return
-  }
-  active=false;quit()
+  if(!write())return false;
+  active=false;
+  return true
  }
  function startNew(){
   if(!load())return start();
-  show('开始新一局？','<p>开始后会覆盖上一局的存档，包括代码和剩余时间。</p><button class="small" data-act="replace">确认开始新一局</button>','保留上一局')
+  show('开始新一局？','<p>只会覆盖当前存档里未完成的这一局，包括本局代码和剩余时间。战绩、错题和 ACM 练习草稿会保留。</p><button class="small" data-act="replace">确认开始新一局</button>','保留上一局')
  }
  function listen(){
   // Save after the game handlers, including keyboard shortcuts and custom editor input.
@@ -4320,7 +4521,7 @@ let guideReturn=null,previewHero;
 function roster(fromGuide=false){
  guideReturn=fromGuide?modal.scrollTop:null;
  candidate=fromGuide?previewHero:hero;
- modal.innerHTML=`<div class="roster-head"><h2 id="dialogtitle">选择角色</h2><button data-act="close" aria-label="${fromGuide?'返回闯关指南':'取消'}" class="dismiss">${fromGuide?'‹':'×'}</button></div>
+ modal.innerHTML=`<div class="roster-head"><h2 id="dialogtitle">选择角色</h2>${homeButton()}<button data-act="close" aria-label="${fromGuide?'返回闯关指南':'取消'}" class="dismiss">${fromGuide?'‹':'×'}</button></div>
  <div class="roster">${Object.entries(heroes).map(([id,name])=>`<button class="portrait" data-hero="${id}" aria-pressed="${id===candidate}">${I(id,90)}${name}</button>`).join('')}</div>
  <div class="skill-card" aria-live="polite">${skillCard(candidate)}</div>
  <button class="primary" data-act="equip">使用${heroes[candidate]}</button>
@@ -4432,12 +4633,31 @@ function enableSorting(){
  for(const type of ['pointerup','pointercancel','lostpointercapture'])grid.addEventListener(type,end);
  grid.addEventListener('click',e=>{if(skipClick&&e.detail){skipClick=false;e.stopPropagation();e.preventDefault()}},true)
 }
+function homeButton(style=''){
+ const title=run&&!review&&phase!=='result'?'保存并返回首页':'返回首页';
+ return `<button type="button" class="home-link ${style}" data-act="home" aria-label="返回首页" title="${title}"><svg aria-hidden="true" viewBox="0 0 16 16" width="17" height="17" fill="currentColor" shape-rendering="crispEdges"><path d="M7 1h2v1h1v1h1v1h1V2h2v5h1v1h1v2h-2v5H9v-5H7v5H2v-5H0V8h1V7h1V6h1V5h1V4h1V3h1V2h1z"/></svg><span>首页</span></button>`
+}
+function returnHome(){
+ // Preserve a parked challenge while leaving practice or browsing a result.
+ if(run&&!review&&phase!=='result'&&!Checkpoint.park()){
+  const notice='无法完整保存。请检查浏览器存储空间，或先复制代码和自测输入。';
+  if(modal.open&&$('#pause-notice'))$('#pause-notice').textContent=notice;
+  else show('无法保存进度','<p>'+notice+'</p>','留在本页');
+  return
+ }
+ Timing.stop();
+ guideReturn=null;after=null;paused=false;
+ if(modal.open)modal.close();
+ app.style.visibility='';Music.pause(false);
+ if(phase==='acm'||phase==='arena')Arena.leave();
+ home()
+}
 function home(){
  Music.scene(-1);
  $('.burst')?.remove();
  timer=null;run=null;phase='home';review=false;
  app.innerHTML=`
- <header class="top menu"><div class="actions"><button class="tool" data-act="records" aria-label="闯关战绩">${I("trophy")}<span>战绩</span></button><button class="tool" data-act="slots" aria-label="切换本机存档"><span>存档</span>${Saves.slot}</button>${Music.button()}</div>
+ <header class="top menu"><div class="actions"><button class="tool" data-act="records" aria-label="闯关战绩">${I("trophy")}<span>战绩</span></button><button class="tool" data-act="slots" aria-label="切换本机存档" title="当前使用存档 ${Saves.slot}，点击查看各档进度和练习记录"><span>当前存档</span>${Saves.slot}</button>${Music.button()}</div>
  <div class="actions"><button class="tool" data-act="roster" title="当前角色 · ${heroes[hero]}">${I(hero,28)}换角色</button><button class="tool" data-act="book">${I('note',23)}错题本</button>
  <button class="tool" data-act="help" aria-label="玩法说明"><span class="help">?</span><span class="hide">玩法说明</span></button></div></header>
  <section class="home"><div class="title"><h1 aria-label="脑力大冒险">${I('star',50)}<canvas id="logo"></canvas>${I('star',50)}</h1>
@@ -4459,7 +4679,7 @@ function home(){
  ART.logo($('#logo'));window.scrollTo(0,0)
 }
 function show(title,content,label='知道了'){
- modal.innerHTML=`<h2 id="dialogtitle">${title}</h2>${content}<button class="primary" data-act="close">${label}</button>`;
+ modal.innerHTML=`<div class="roster-head"><h2 id="dialogtitle">${title}</h2>${paused?'':homeButton()}</div>${content}<button class="primary" data-act="close">${label}</button>`;
  modal.showModal();modal.scrollTop=0
 }
 function previewSkill(id){
@@ -4473,7 +4693,8 @@ function help(id=hero){
  previewHero=id;
  show('闯关指南',`<p>带着 3 颗爱心，陪${heroes[hero]}登上城堡。选择题或记忆组答错、超时扣 1 颗，爱心耗尽即结束。</p>
  <ol>${stageOrder.map(i=>'<li>'+Rules.describe(i,plan.parts[i])+'</li>').join('')}</ol>
- <p>点击「题量与计时」调整当前组合的规则。闪现记忆交替出现图案和数字。ACM 每题都要提交完整程序，超时未通过会结束挑战。冲刺答完自动切题。</p>
+ <p>点击「题量与计时」调整当前组合的规则。闪现记忆默认交替出现图案和数字，可在「记忆内容」里选择字母题。从第 3 组起，每两组多记一格，最多 14 格。分行时从左到右，先上后下。冲刺答完自动切题。</p>
+ <p>ACM 需要提交完整程序，超时未通过会结束挑战。每局可花 1 颗心跳过一题，至少要有 2 颗心才能使用。跳过会清空连击，本题不得分、不计通过。如果整局只有一道编程题且没有其他关卡，就换一道同难度题，时间和技能状态不重置。</p>
  <p>本关与整局只在作答时计时。读解析、切关和暂停时不扣时间。关卡或整局超时将结束挑战。</p>
  <p><b>通用道具</b>　每题可查看思路提示。换题、排除一个错项、查看答案首位各有一次机会，整局共用。换题保留时间和已排除的数量，原题线索不会转移。文字题显示开头。快捷键依次是 H、R、X、F。</p>
  <p>拖动模块或按 Alt 加方向键调整顺序。高考、考研和考公可多选。全不选时，限时答题和题海冲刺暂时关闭。「ACM 编程」要写完整程序，另有独立的「ACM 练习」可看题解。</p>
@@ -4485,8 +4706,8 @@ function help(id=hero){
  <div class="skill-card" aria-live="polite">${skillCard(id)}</div>
  <button class="guide-back" data-act="chooseHero">前往换角色 · ${heroes[id]} ›</button>
  </section>
- <p>点击头像查看技能。答题和记忆时按 Q 发动主动技能。ACM 关用页面上的专属技能按钮，键盘留给编辑器。重练不触发技能。</p>
- <p>知识题按 A–D 或 1–4，图案按 1–8，数字按 0–9。空格继续。战绩和知识类错题保存在本机。</p>
+ <p>点击头像查看技能。主动技能按 Q，字母记忆时改按 1。ACM 关用页面上的专属技能按钮，键盘留给编辑器。重练不触发技能。</p>
+ <p>知识题按 A–D 或 1–4，图案按 1–8，数字按 0–9，也可用数字小键盘。字母按 A–Z，不区分大小写，按 2 查看提示。空格继续。战绩和知识类错题保存在本机。</p>
  <details><summary>选择题来源与难度</summary>
  <p>高考选自 OpenLMLab 的 GAOKAO-Bench，考研选自 roizenken-design 的 kaoyan-quiz（408），考公选自 ProfessorZhi 的 gwy-zhenti（国考行测，粉笔整理版）。历年整理题保留原选项顺序，个别题目调整了排版和解析。另有原创模拟题。</p>
  <p>入门侧重基础概念，进阶侧重应用，挑战侧重多步推理与多条件计算。难度为游戏内估计。历年资料可能有录入误差，涉及旧知识点请结合题目年份理解。</p></details>`)
@@ -4567,7 +4788,7 @@ function hud(){
 }
 function board(content,hasPath=true){
  Music.scene(phase==='result'?-1:run.stage);
- app.innerHTML=`<header class="top"><div class="tool" id="hud">${hud()}</div><div class="actions">${Music.button()}<button class="tool" data-act="pause">${review?'退出练习':'Ⅱ　暂停'}</button></div></header>
+ app.innerHTML=`<header class="top"><div class="tool" id="hud">${hud()}</div><div class="actions">${Music.button()}${homeButton('tool')}${review?'':'<button class="tool" data-act="pause">Ⅱ 暂停</button>'}</div></header>
  <section class="board">${hasPath&&!review?path():''}${!review&&phase!=='between'?Timing.strip():''}<div class="panel">${content}</div>${skillDock()}</section>`;window.scrollTo(0,0)
 }
 function clock(label){
@@ -4712,16 +4933,23 @@ function between(){
  phase='between';confetti(18);
  const n=run.step+1,id=run.route[n];
  const info=Rules.describe(id,Rules.part(id))+(id===3?'<br>'+codePowers[hero].hint:'');
- board(`<section class="mid">${I('flag',64)}<h2>第 ${n} 关通过！</h2><p>下一关 · ${names[id]}</p>
+ const skipped=run.stage===3&&run.codeSkipped&&Rules.part(3).count===1;
+ board(`<section class="mid">${I('flag',64)}<h2>第 ${n} 关${skipped?'已跳过':'通过！'}</h2><p>下一关 · ${names[id]}</p>
  <b>${info}</b>
  <button class="primary" data-act="next">进入第 ${n+1} 关　→</button></section>`);
  after=()=>enterStage(n)
 }
+function noteCode(p,status){
+ const line=p.name+' · '+status;
+ run.codeSummary=run.codeSummary?run.codeSummary+' ｜ '+line:line
+}
 function codeResult(p,hits,passed,reason){
- const line=p.name+' · '+(!passed?'未通过':hits===10?'全部通过':'技能通关');
- run.codeSummary=run.codeSummary?run.codeSummary+' ｜ '+line:line;
+ noteCode(p,!passed?'未通过':hits===10?'全部通过':'技能通关');
  if(!passed){run.total++;finish(false,reason||'编程时间到');return}
- record(true);run.index++;
+ record(true);nextCode()
+}
+function nextCode(){
+ run.index++;
  if(run.index<Rules.part(3).count)Arena.challenge(level);
  else between()
 }
@@ -4729,54 +4957,54 @@ const memoryIcons=[
  ['star','星星'],['gem','宝石'],['heart','爱心'],['coin','金币'],
  ['book','书本'],['flag','旗帜'],['dice','骰子'],['trophy','奖杯']
 ];
-const memoryLevels=[
- {counts:[5,6],watch:3,recall:10},
- {counts:[6,7],watch:2.5,recall:9},
- {counts:[7,8],watch:2,recall:8}
-];
 let memoryRound;
 function memorySequence(size,count){
- // Sample with replacement, but avoid three identical neighbours and
- // sequences dominated by just one or two distinct items.
+ // Keep the sequence varied even after exhausting a small set of symbols.
+ if(!Number.isInteger(size)||size<1)throw RangeError('记忆元素不足');
  const choices=Array.from({length:size},(_,i)=>i),out=[],seen=new Set();
  while(out.length<count){
-  const needNew=out.length-seen.size>=2;
-  const available=choices.filter(i=>(!needNew||!seen.has(i))&&!(out.at(-1)===i&&out.at(-2)===i));
+  const needNew=seen.size<size&&out.length-seen.size>=2;
+  const available=choices.filter(i=>(!needNew||!seen.has(i))&&(size===1||out.at(-1)!==i||out.at(-2)!==i));
   const item=pick(available);out.push(item);seen.add(item)
  }
  return out
 }
-function memoryName(n,digits){return digits?String(n):memoryIcons[n][1]}
-function memoryAnswer(items,digits){
- return items.map(n=>memoryName(n,digits)).join(digits?' ':' → ')||'未作答'
+const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const memoryKinds={pictures:'图案',digits:'数字',letters:'字母'};
+function memoryName(n,type){
+ return type==='letters'?alphabet[n]:type==='digits'?String(n):memoryIcons[n][1]
+}
+function memoryAnswer(items,type){
+ return items.map(n=>memoryName(n,type)).join(type==='pictures'?' → ':' ')||'未作答'
 }
 function slots(items,miss=-1){
- const {digits}=memoryRound;
+ const {type}=memoryRound;
  return pattern.map((_,i)=>{
   const n=items[i],empty=n==null;
   const state=i===miss?'miss':!empty?'shown':i===items.length?'current':'';
-  const name=empty?'空':memoryName(n,digits);
-  return `<div class="slot ${state}" aria-label="第 ${i+1} 格，${name}">${empty?'?':digits?n:I(memoryIcons[n][0],44)}</div>`
+  const name=empty?'空':memoryName(n,type);
+  return `<div class="slot ${state}" aria-label="第 ${i+1} 格，${name}">${empty?'?':type==='pictures'?I(memoryIcons[n][0],44):name}</div>`
  }).join('')
 }
 function memory(saved=null){
  const recap=saved?.phase==='feedback',index=run.index-(recap?1:0);
- const {counts}=memoryLevels[level],digits=index%2===1;
- const mem=Rules.part(1),count=mem.count,watch=digits?mem.digitWatch??mem.watch:mem.watch,seconds=Rules.seconds(1,index);
- const kind=digits?'数字':'图案',length=counts[index%2];
- const keys=digits?[1,2,3,4,5,6,7,8,9,0]:memoryIcons.map((_,i)=>i);
- memoryRound={digits,kind};
+ const mem=Rules.part(1),type=Rules.memoryType(mem,index),pictures=type==='pictures',letters=type==='letters';
+ const count=mem.count,watch=pictures?mem.watch:mem.digitWatch??mem.watch,seconds=Rules.seconds(1,index);
+ const kind=memoryKinds[type],length=saved?.memory.pattern.length??Rules.memoryLength(mem,index);
+ const keys=pictures?memoryIcons.map((_,i)=>i):letters?Array.from('QWERTYUIOPASDFGHJKLZXCVBNM',c=>alphabet.indexOf(c)):[1,2,3,4,5,6,7,8,9,0];
+ memoryRound={type,size:keys.length};
  phase='watch';typed=saved?.memory.typed??[];pattern=saved?.memory.pattern??memorySequence(keys.length,length);
- const tip=digits?'分成两段来读，开头的 0 也要记住。':'把相邻的图案串成小故事，注意同一个图案可能出现两次。';
+ const tip=pictures?'把相邻的图案串成小故事，注意同一个图案可能出现两次。':letters?'每两三个字母读成一组，按原顺序输入，不区分大小写。':'分成两段来读，开头的 0 也要记住。';
+ const shortcut=pictures?'点击图案或按数字键 1–8':letters?'键盘 A–Z · 不区分大小写':'键盘 0–9 · 支持数字小键盘';
  const label='第 '+(index+1)+' / '+count+' 组 · ';
- const tiles=keys.map(i=>`<button class="tile" data-choice="${i}" aria-label="${memoryName(i,digits)}" disabled>${digits?i:'<kbd>'+(i+1)+'</kbd>'+I(memoryIcons[i][0],36)+memoryIcons[i][1]}</button>`).join('');
+ const tiles=keys.map(i=>`<button class="tile" data-choice="${i}" aria-label="${memoryName(i,type)}" disabled>${pictures?'<kbd>'+(i+1)+'</kbd>'+I(memoryIcons[i][0],36)+memoryIcons[i][1]:memoryName(i,type)}</button>`).join('');
  board(clock(label+'观察')+`
- <div class="memory-tip"><span>${levels[level].name} · ${kind}记忆</span><button data-act="memoHint" aria-expanded="false">? 提示</button></div>
+ <div class="memory-tip"><span>${levels[level].name} · ${kind}记忆</span><button data-act="memoHint" aria-expanded="false">提示 [${letters?'2':'H'}]</button></div>
  <div class="memo-text" hidden>${tip}</div>
- <h2 class="center" id="cue">记住这 ${length} ${digits?'位数字':'个图案'}</h2>
- <div class="slots">${slots(pattern)}</div>
- <div class="tiles ${digits?'digits':'pictures'}">${tiles}</div>
- <div class="memory-keys">${digits?'可直接按数字键 0–9':'点击图案或按数字键 1–8'} · 元素可重复</div>
+ <h2 class="center" id="cue">记住这 ${length} ${type==='digits'?'位':'个'}${kind}</h2>
+ <div class="slots${length>8?' long':''}" style="--columns:${Math.ceil(length/2)}">${slots(pattern)}</div>
+ <div class="tiles ${type}">${tiles}</div>
+ <div class="memory-keys">${shortcut} · 元素可重复</div>
  <div id="feed" aria-live="polite"></div>`);
  if(saved?.memory.hint)memoHint();
  if(recap)return showMemory(run.response.ok,run.response.late);
@@ -4793,13 +5021,27 @@ function memory(saved=null){
  if(saved?.phase==='recall')reveal(true);
  else begin(watch*1000,()=>reveal(),saved?.time)
 }
-function memoryKey(k){
- if(memoryRound.digits)return /^[0-9]$/.test(k)?Number(k):-1;
- if(/^[1-8]$/.test(k))return Number(k)-1;
- return /^[a-d]$/.test(k)?'abcd'.indexOf(k):-1
+function memoryKey(e){
+ // An IME may report "Process" instead of the physical key.
+ const k=e.key.length===1?e.key.toUpperCase():/^(Digit|Numpad)\d$|^Key[A-Z]$/.test(e.code)?e.code.slice(-1):'';
+ const letters=memoryRound.type==='letters';
+ if(k===(letters?'1':'Q')){e.preventDefault();cast();return}
+ if(k===(letters?'2':'H')){e.preventDefault();memoHint();return}
+ if(!k)return;
+ let i=-1;
+ if(letters)i=alphabet.indexOf(k);
+ else if(memoryRound.type==='digits')i=/^\d$/.test(k)?Number(k):-1;
+ else if(/^[1-8]$/.test(k))i=Number(k)-1;
+ else if(/^[A-D]$/.test(k))i='ABCD'.indexOf(k);
+ if(i<0)return;
+ e.preventDefault();
+ if(phase!=='recall')return;
+ const tile=$('.tile[data-choice="'+i+'"]');
+ tile?.animate?.([{background:'#ffdf63',transform:'translateY(3px)'},{background:'#fff',transform:'none'}],160);
+ recall(i)
 }
 function recall(i){
- if(phase!=='recall'||i<0||i>=(memoryRound.digits?10:memoryIcons.length))return;
+ if(phase!=='recall'||i<0||i>=memoryRound.size)return;
  if(timer.end<=performance.now()||Timing.reason()){tick();return}
  const ok=pattern[typed.length]===i;typed.push(i);
  if(!ok||typed.length===pattern.length)memoryEnd(ok,false);
@@ -4807,16 +5049,16 @@ function recall(i){
 }
 function memoryEnd(ok,late){
  Timing.stop();timer=null;run.index++;record(ok);run.response={ok,late};
- if(!ok)run.log.push({sequence:pattern.slice(),digits:memoryRound.digits,choice:memoryAnswer(typed,memoryRound.digits)});
+ if(!ok)run.log.push({sequence:pattern.slice(),memoryType:memoryRound.type,choice:memoryAnswer(typed,memoryRound.type)});
  showMemory(ok,late)
 }
 function showMemory(ok,late){
- const {digits}=memoryRound,miss=ok?-1:late?typed.length:typed.length-1;
+ const {type}=memoryRound,miss=ok?-1:late?typed.length:typed.length-1;
  $('#cue').textContent='正确顺序';$('.slots').innerHTML=slots(pattern,miss);
  $('.tiles').hidden=true;$('.memory-keys').hidden=true;
  $('.labels span').textContent='第 '+run.index+' / '+Rules.part(1).count+' 组 · 复盘';
- const answer=memoryAnswer(typed,digits);
- const note=ok?'顺序完全正确！':'第 '+(miss+1)+' 格应为 '+memoryName(pattern[miss],digits)+'。你的顺序为 '+answer;
+ const answer=memoryAnswer(typed,type);
+ const note=ok?'顺序完全正确！':'第 '+(miss+1)+' 格应为 '+memoryName(pattern[miss],type)+'。你的顺序为 '+answer;
  feedback(ok,late?'时间到':null,note,()=>run.index===Rules.part(1).count?between():memory())
 }
 function confetti(n){
@@ -4840,7 +5082,7 @@ function finish(won,reason){
  if(won)confetti(46);window.scrollTo(0,0)
 }
 function log(){
- show('本局错题',run.log.map(({q,choice,sequence,digits})=>`<div class="review">${q?tags(q):''}<b>${q?escapeHTML(q.text):digits?'数字记忆':'图案记忆'}</b>${q?codeBlock(q):''}<p class="bad">你的答案　${escapeHTML(choice)}</p><p class="good">正确答案　${q?escapeHTML(q.opts[0]):memoryAnswer(sequence,digits)}</p>${q?escapeHTML(q.why):''}</div>`).join(''),'返回战绩')
+ show('本局错题',run.log.map(({q,choice,sequence,digits,memoryType=digits?'digits':'pictures'})=>`<div class="review">${q?tags(q):''}<b>${q?escapeHTML(q.text):memoryKinds[memoryType]+'记忆'}</b>${q?codeBlock(q):''}<p class="bad">你的答案　${escapeHTML(choice)}</p><p class="good">正确答案　${q?escapeHTML(q.opts[0]):memoryAnswer(sequence,memoryType)}</p>${q?escapeHTML(q.why):''}</div>`).join(''),'返回战绩')
 }
 function next(){if(phase==='feedback'||phase==='between'){const fn=after;after=null;fn()}}
 function memoHint(){const tip=$('.memo-text');tip.hidden=!tip.hidden;$('[data-act=memoHint]').setAttribute('aria-expanded',String(!tip.hidden))}
@@ -4848,7 +5090,7 @@ function quit(){
  if(!review)Checkpoint.clear();
  close();if(phase==='acm')Arena.leave();home()
 }
-const handlers={settings:Rules.settings,records:Records.open,chooseHero:()=>roster(true),resume:Checkpoint.restore,park:Checkpoint.park,replace:()=>{close();start()},allBanks:()=>selectBanks(banks),noBanks:()=>selectBanks([]),acm:()=>Arena.lobby(),memoHint,start:Checkpoint.startNew,cast,roster,equip,book,help,practice:()=>{close();start(true)},pause,close,quit,next,log};
+const handlers={home:returnHome,settings:Rules.settings,records:Records.open,chooseHero:()=>roster(true),resume:Checkpoint.restore,park:returnHome,replace:()=>{close();start()},allBanks:()=>selectBanks(banks),noBanks:()=>selectBanks([]),acm:()=>Arena.lobby(),memoHint,start:Checkpoint.startNew,cast,roster,equip,book,help,practice:()=>{close();start(true)},pause,close,quit,next,log};
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  let d=b.dataset;
@@ -4874,13 +5116,13 @@ document.addEventListener('click',e=>{
  else if(handlers[d.act])handlers[d.act]()
 });
 document.addEventListener('keydown',e=>{
- if(phase==='arena'||phase==='acm'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||modal.open||$('.slot-picker'))return;
+ if(document.body.classList.contains('website-modal')||phase==='arena'||phase==='acm'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||modal.open||$('.slot-picker'))return;
  const k=e.key.toLowerCase(),i='1234abcd'.indexOf(k);
- if(k==='escape')pause();
+ if(k==='escape'){e.preventDefault();pause()}
+ else if(phase==='watch'||phase==='recall')memoryKey(e);
  else if(k==='q')cast();
  else if(k==='h'&&$('#cue'))memoHint();
  else if(['h','r','x','f'].includes(k))useAid({h:'hint',r:'swap',x:'cut',f:'head'}[k]);
- else if(phase==='recall')recall(memoryKey(k));
  else if(phase==='answer'&&i>=0&&i<8&&k.length===1)answer(i%4);
  else if(k===' '&&['feedback','between'].includes(phase)){e.preventDefault();next()}
 });
@@ -5745,7 +5987,7 @@ const QuestLesson=(()=>{
   const update=candidates.find(l=>/\+=|-=|\*=|\+\+|--|\b(?:min|max|abs|append|push|sort|pop|count|find|add|insert)\b|\[[^\]]+\] =/.test(l));
   const code=snippets[p.src]?.[py?0:1]||update||candidates.at(-1);
   if(!code)throw Error('Missing skill fragment for '+p.name);
-  return prefix+p.tags.at(-1)+' · '+p.hint+'\n'+prefix+p.idea.split('。')[0]+'。\n'+code
+  return prefix+p.hint+'\n'+prefix+p.idea.split('。')[0]+'。\n'+code
  }
  function layout(p,demo,btn){
   const option=(i,title)=>btn('demo-'+i,title,'oj-btn'+(demo===i?' send':''));
@@ -6524,15 +6766,17 @@ const DeskLayout=(()=>{
 const Arena=(()=>{
  const {problems,program,cases,sample}=Challenges;
  const durations=[10,15,20];
- let editor;
+ let editor,ranked=false;
+ let showTags=read('acm-show-tags',false)===true;
  let referenceLang=read('acm-reference-lang',null);
  let id,p,lang=read('acm-lang','py'),interval,playback,until,minutes,tab,trace,frame,arr,arg,job=0,busy=false,serial=0,selected=0,tasks=[],detachLayout;
  if(!['py','cpp'].includes(lang))lang='py';
  const el=selector=>document.querySelector(selector);
  let demo=0;
- const draftKey=()=>'code-'+(p.src?'q-'+p.src:id)+'-'+lang;
+ const draftKey=()=>ranked?'ranked-code-'+id+'-'+lang:'code-'+(p.src?'q-'+p.src:id)+'-'+lang;
  const action=(act,title,cls='')=>`<button type="button" class="${cls}" data-oj="${act}">${title}</button>`;
  const esc=escapeHTML;
+ const tagList=q=>'<span class="problem-tags">'+q.tags.map(t=>'<span class="problem-tag">'+esc(t)+'</span>').join('')+'</span>';
  function dispose(){
   detachLayout?.();detachLayout=null;editor=null;tasks=[];selected=0;serial=0;
   clearInterval(interval);clearInterval(playback);job++;busy=false;Judge.release()
@@ -6540,7 +6784,12 @@ const Arena=(()=>{
  const filter={level:-1,category:'',tag:'',query:'',page:0,order:'default',unseen:false};
  const number=i=>i<6?'ABCDEF'[i]:String(i+1).padStart(3,'0');
  const categories=['字符串','哈希','树','思维','序列','动态规划','图与搜索','数据结构'];
+ function rankedOpen(i){
+  if(!window.Ranked||!window.Site?.user||phase!=='home'||!Number.isInteger(i)||i<0||i>=6)return;
+  ranked=true;run=null;timer=null;app.classList.add('oj');open(i)
+ }
  function lobby(){
+  ranked=false;
   Music.scene(3);
   dispose();phase='arena';run=null;timer=null;$('.burst')?.remove();
   app.classList.add('oj');
@@ -6558,7 +6807,9 @@ const Arena=(()=>{
    <select id="tag-q" aria-label="算法标签">${option('','全部标签')+tags.map(t=>option(t)).join('')}</select>
    <select id="order-q" aria-label="排序">${option('default','默认顺序')+option('asc','估分从低到高')+option('desc','估分从高到低')}</select>
    <label><input type="checkbox" id="unseen-q"> 未通过</label></div>
-   <div class="oj-line stats"><span id="total-q"></span><button class="linklike" id="random-q">随机一题 ↗</button></div>
+   <div class="oj-line stats"><span id="total-q"></span>
+    <span class="catalog-actions"><label class="tag-toggle"><input id="show-tags-q" type="checkbox" role="switch">显示标签</label>
+    <button class="linklike" id="random-q">随机一题 ↗</button></span></div>
    <div class="problem-list"></div>
    <div class="oj-line pager"><button id="back-q" class="oj-btn">上一页</button><b id="page-q"></b><button id="next-q" class="oj-btn">下一页</button></div>
    <p class="fine">Rating 为站内估分。选题后计时，超时仍可练习。仅运行自己信任的代码。</p></section>`;
@@ -6578,7 +6829,7 @@ const Arena=(()=>{
    list.innerHTML=ids.slice(first,first+pageSize).map(i=>{
     const q=problems[i];
     return `<button data-oj="open-${i}" class="quest">
-    <span class="qid">${number(i)}</span><div><strong>${q.name}</strong><small>${q.tag}</small></div>
+    <span class="qid">${number(i)}</span><div class="quest-title"><strong>${esc(q.name)}</strong>${showTags?tagList(q):''}</div>
     <span class="quest-end"><span class="difficulty lv${q.level}">${levels[q.level].name} ${q.rating}</span><small>${minutes||durations[q.level]} 分钟 ${wins.has(Challenges.key(i))?'✓':'›'}</small></span></button>`
    }).join('')||'<div class="no-q">这个组合暂无题目。<button id="clear-q" class="linklike">清空筛选</button></div>';
    if(!ids.length)el('#clear-q').onclick=()=>{Object.assign(filter,{level:-1,category:'',tag:'',query:'',page:0,unseen:false});lobby()};
@@ -6595,6 +6846,9 @@ const Arena=(()=>{
   for(const [id,key,prop] of [['search','query','value'],['tag','tag','value'],['order','order','value'],['unseen','unseen','checked']]){
    const field=el('#'+id+'-q');field[prop]=filter[key];field.oninput=()=>{filter[key]=field[prop];refresh()}
   }
+  const toggle=el('#show-tags-q');
+  toggle.checked=showTags;
+  toggle.onchange=()=>{showTags=toggle.checked;save('acm-show-tags',showTags);refresh(false)};
   for(const [key,delta] of [['next',1],['back',-1]])el('#'+key+'-q').onclick=()=>{
    filter.page+=delta;refresh(false);el('.tiers').scrollIntoView({block:'start'})
   };
@@ -6649,7 +6903,7 @@ const Arena=(()=>{
   Timing.start();clock()
  }
  function leave(){
-  dispose();mission=null;app.classList.remove('oj')
+  dispose();mission=null;ranked=false;app.classList.remove('oj')
  }
  function resume(elapsed){if(mission&&!mission.done)until+=elapsed}
  function drawPower(){
@@ -6671,6 +6925,7 @@ const Arena=(()=>{
   if(box.innerHTML)el('#reading').scrollTop=0
  }
  function seal(success,hits,reason=''){
+  if(modal.open&&el('#confirm-code-skip'))modal.close();
   Timing.stop();Timing.paint();mission.reason=reason;
   mission.done=true;mission.success=success;mission.hits=hits;mission.pending=false;
   clearInterval(interval);
@@ -6689,10 +6944,53 @@ const Arena=(()=>{
   if(!mission?.done||paused)return;
   const {hits,success,reason}=mission;leave();codeResult(p,hits,success,reason)
  }
+ function soloQuestion(){return run.route.length===1&&Rules.part(3).count===1}
+ function skipLocked(){
+  return busy||!!(mission&&(mission.done||mission.pending||mission.retry||paused||run.hp<2||run.codeSkipped))
+ }
+ function skipButton(){
+  const label=!mission?'换一道同难度题':run.codeSkipped?'本局已跳过':run.hp<2?'仅剩 1 心，无法跳过':soloQuestion()?'跳过换题 · −1 ♥':'跳过 · −1 ♥';
+  return '<button type="button" class="skip-code" data-oj="skip"'+(skipLocked()?' disabled':'')+'>'+label+'</button>'
+ }
+ function requestSkip(){
+  if(skipLocked()||modal.open)return;
+  if(!mission){
+   const options=problems.flatMap((q,i)=>q.level===p.level&&i!==id?[i]:[]);
+   if(options.length)open(pick(options));
+   return
+  }
+  if(Date.now()>=until||Timing.reason())return clock();
+  const replace=soloQuestion();
+  const next=replace?'整局只有这一题，将换一道同难度题，沿用剩余时间和技能状态。'
+   :run.index+1<Rules.part(3).count?'跳过后进入下一道编程题。'
+   :run.step+1<run.route.length?'跳过后进入下一关。':'跳过后直接结算本局。';
+  show('跳过这道题？','<p>消耗 1 颗心（'+run.hp+' → '+(run.hp-1)+'），清空连击。本题不得分、不计通过，放弃本题的闯关草稿。</p>'+
+   '<p>'+next+'每局只能跳过一次，确认期间继续计时。</p><button type="button" class="small" id="confirm-code-skip">确认跳过 · −1 ♥</button>','继续作答');
+  const current=mission;
+  el('#confirm-code-skip').onclick=()=>{
+   if(!modal.open||current!==mission||skipLocked())return;
+   modal.close();
+   if(Date.now()>=until||Timing.reason())return clock();
+   run.hp--;run.streak=0;run.codeSkipped=p.name;run.total++;
+   noteCode(p,'已跳过');
+   if(replace){
+    const nextId=CodeStage.choose(level);
+    run.codeIds.push(nextId);
+    mission.drafts={};mission.legacy=false;
+    open(nextId,true);
+    if(mission.used)showAid();
+    clock()
+   }else{
+    Timing.stop();leave();nextCode()
+   }
+   Checkpoint.write()
+  }
+ }
  function saveWin(){
   const wins=new Set(read('acm-pass',[]));if(!mission?.legacy){wins.add(Challenges.key(id));save('acm-pass',[...wins])}return Challenges.wins([...wins]).size
  }
  function clock(){
+  if(ranked)return;
   if(mission&&(paused||mission.done))return;
   const reason=mission?Timing.reason():'';
   if(mission)Timing.paint();
@@ -6713,25 +7011,25 @@ const Arena=(()=>{
   dispose();id=i;demo=0;p=mission?.legacy?Practice.legacy(id-Challenges.firstNew):problems[id];phase='acm';tab='problem';
   arr=p.example.slice();arg=p.param;frame=0;
   app.innerHTML=`<section class="desk${mission?' trial':''}">
-  <div class="oj-line oj-top"><div class="oj-flex">${mission?`<button class="oj-btn" data-act="pause">Ⅱ 暂停</button><b class="run-step">第 ${run.step+1} / ${run.route.length} 关</b>`:action('list','‹ 题单','oj-btn')}<strong>${number(id)}. ${p.name}</strong></div>
-  ${mission?Timing.strip():''}<div class="oj-flex">${mission?`<span class="run-hp">${I('heart',19)} ${run.hp}　${I('coin',19)} ${run.score}</span>`:''}${Music.button()}<b id="remaining"></b>${mission?'':action('restart','重新计时','oj-btn')}</div></div>
+  <div class="oj-line oj-top"><div class="oj-flex">${homeButton('oj-btn')}${mission?`<button class="oj-btn" data-act="pause">Ⅱ 暂停</button><b class="run-step">第 ${run.step+1} / ${run.route.length} 关</b>`:ranked?action('rank-back','‹ 排位','oj-btn'):action('list','‹ 题单','oj-btn')}<strong>${number(id)}. ${p.name}</strong></div>
+  ${mission?Timing.strip():''}<div class="oj-flex">${mission?`<span class="run-hp">${I('heart',19)} ${run.hp}　${I('coin',19)} ${run.score}</span>`:''}${Music.button()}<b id="remaining">${ranked?'排位赛':''}</b>${mission||ranked?'':action('restart','重新计时','oj-btn')}</div></div>
   ${mission?'<div id="code-power" class="oj-flex"></div>':''}
   <div class="columns">
-   <section class="paper"><nav class="oj-tabs">${mission?'<strong>ACM 编程 · '+levels[level].name+' · '+(run.index+1)+' / '+Rules.part(3).count+' 题</strong><span>独立作答</span>':action('problem','题目','selected')+action('animate','动画题解')+action('reference','参考代码')}</nav><div id="reading"></div></section>
+   <section class="paper"><nav class="oj-tabs">${ranked?'<strong>ACM 排位 · '+levels[p.level].name+'</strong><span>服务端复判</span>':mission?'<strong>ACM 编程 · '+levels[level].name+' · '+(run.index+1)+' / '+Rules.part(3).count+' 题</strong><span>独立作答</span>':action('problem','题目','selected')+action('animate','动画题解')+action('reference','参考代码')}</nav><div id="reading"></div></section>
    <div class="split split-columns" role="separator" tabindex="0" aria-label="题面与编辑器宽度" aria-orientation="vertical"></div>
    <section class="paper editor"><div class="oj-line editor-bar">
    <div class="switch">${action('py','Python 3')}${action('cpp','C++')}</div>
    ${action('reset','恢复模板','oj-btn')}</div>
    <div class="source"><div id="nums" aria-hidden="true"></div><div class="code-area"><pre id="paint" aria-hidden="true"></pre><textarea id="src" wrap="off" maxlength="50000" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="完整程序"></textarea></div></div>
    <div role="separator" class="split split-console" tabindex="0" aria-label="调试面板高度" aria-orientation="horizontal"></div>
-   <div class="oj-line commands"><small id="saved">草稿保存在本机</small><div class="oj-flex">${action('stop','停止','oj-btn')}${action('run','▷ 运行','oj-btn')}${action('submit','提交判题','oj-btn send')}</div></div>
+   <div class="oj-line commands"><small id="saved">草稿保存在本机</small><div class="oj-flex">${action('stop','停止','oj-btn')}${action('run','▷ 运行','oj-btn')}${action('submit',ranked?'提交复判':'提交判题','oj-btn send')}</div></div>
    <div class="io-grid"><div><div class="oj-line"><b>标准输入</b>${action('sample','还原样例','linklike')}</div>
    <textarea aria-label="自测输入" id="stdin" spellcheck="false" maxlength="1200000"></textarea></div>
    <div role="separator" class="split split-io" tabindex="0" aria-label="输入和结果面板比例" aria-orientation="vertical"></div>
    <div class="output-pane"><div class="oj-line"><b id="result-label">运行结果</b><select id="task-list" aria-label="查看运行或提交任务" hidden></select></div><pre id="result" aria-live="polite">运行使用左侧输入，提交会检查全部 10 组数据。</pre></div></div>
    <div class="fine"><button type="button" class="linklike" popovertarget="editor-keys">快捷键</button>　Ctrl + ' 运行 · Ctrl + Shift + Enter 提交 · 每个用例 ${Judge.caseMs/1000} 秒 · ${Judge.memoryFor(p)} MiB</div>
    <div id="editor-keys" popover aria-label="编辑器快捷键">
-    <div class="oj-line"><strong>编辑器快捷键</strong><button type="button" class="oj-btn" popovertarget="editor-keys" popovertargetaction="hide">关闭</button></div>
+    <div class="oj-line"><strong>编辑器快捷键</strong>${homeButton('oj-btn')}<button type="button" class="oj-btn" popovertarget="editor-keys" popovertargetaction="hide">关闭</button></div>
     <dl>
      <dt>Ctrl + D</dt><dd>选中当前词，再按追加下一处。输入、删除或粘贴会同步修改。</dd>
      <dt>Esc</dt><dd>退出多选或关闭补全列表</dd>
@@ -6764,7 +7062,7 @@ const Arena=(()=>{
   detachLayout=DeskLayout.attach(el('.desk'));
   el('#task-list').onchange=e=>{selected=+e.target.value;displayTasks()};
   el('#stdin').oninput=()=>{if(!tasks.length)result('运行结果','输入已更改，请重新运行。')};
-  switchLang(lang);renderTab();controls();if(!restoring)restart();interval=setInterval(clock,250);window.scrollTo(0,0)
+  switchLang(lang);renderTab();controls();if(!ranked){if(!restoring)restart();interval=setInterval(clock,250)}window.scrollTo(0,0)
  }
  function syncScroll(){
   const t=el('#src'),pre=el('#paint');
@@ -6790,10 +7088,10 @@ const Arena=(()=>{
   el('#src').value=mission?mission.drafts[lang]??program(p,lang):read(draftKey(),program(p,lang));lines();
   if(mission){
    el('#saved').textContent='本局草稿';
-   if(mission.used&&hero==='ember')showAid()
+   if(mission.used&&hero==='ember'&&el('#code-aid'))showAid()
   }
   el('#src').scrollTop=0;
-  if(!tasks.length)result('运行结果',mission?'在限时内提交并通过判题。可多次尝试，自测不计通关。':'运行使用自测输入。提交会检查 10 组数据。');
+  if(!tasks.length)result('运行结果',ranked?'运行仅在本机执行。提交将上传当前源码，服务端复判 10 组用例后计分。':mission?'在限时内提交并通过判题。可多次尝试，自测不计通关。':'运行使用自测输入。提交会检查 10 组数据。');
  }
  function renderTab(){
   halt();
@@ -6801,8 +7099,9 @@ const Arena=(()=>{
   const r=el('#reading');r.scrollTop=0;
   if(tab==='problem'){
    const ex=sample(p,p.example,p.param);
-   r.innerHTML=`<div class="oj-flex meta-q"><span class="difficulty lv${p.level}">${levels[p.level].name} ${p.rating}</span>${p.tags.map(t=>'<b># '+esc(t)+'</b>').join('')}</div>
-   ${mission?'<div id="code-aid"></div>':''}${Statement.render(p,ex,!mission)}
+   r.innerHTML=`<div class="meta-q"><span class="difficulty lv${p.level}">${levels[p.level].name} ${p.rating}</span>${skipButton()}</div>
+   ${mission?'<div id="code-aid"></div>':''}${Statement.render(p,ex,!mission&&!ranked)}
+   ${mission||ranked?'':'<details class="statement-tags"><summary>题目标签</summary>'+tagList(p)+'</details>'}
    <p class="fine">每个用例限时 ${Judge.caseMs/1000} 秒，内存上限 ${Judge.memoryFor(p)} MiB。编译不计时。提交按空白分隔比较输出。难度分为本站估算。${p.src&&!mission?'题型参考　'+esc(p.platform+' · '+p.src)+'（本站改编）':''}</p>`
   }else if(tab==='reference'){
    if(!['cpp','py'].includes(referenceLang))referenceLang=lang;
@@ -6898,10 +7197,11 @@ const Arena=(()=>{
   busy=tasks.some(t=>!t.done);
   const locked=!!(mission?.done||mission?.retry);
   el('.editor').setAttribute('aria-busy',String(busy));
+  const skip=el('[data-oj=skip]');if(skip)skip.disabled=skipLocked();
   const power=el('[data-oj=code-power]');if(power)power.disabled=busy||locked;
   for(const node of document.querySelectorAll('.editor-bar button,[data-oj=run],[data-oj=submit],[data-oj=sample]'))node.disabled=locked;
   el('#src').readOnly=el('#stdin').readOnly=locked;
-  el('[data-oj=stop]').hidden=!tasks.some(t=>t.id===selected&&!t.done)
+  el('[data-oj=stop]').hidden=!tasks.some(t=>t.id===selected&&!t.done&&!t.remote)
  }
  function normalize(text){return text.trim().split(/\s+/).join(' ')}
  function verdict(kind){
@@ -6920,7 +7220,7 @@ const Arena=(()=>{
   controls();
   const task=tasks.find(t=>t.id===selected);
   if(!task)return;
-  if(task.submit&&task.done)verdict(task.kind);
+  if(task.submit&&task.done&&!task.view)verdict(task.kind);
   else if(task.done)result(...task.view);
   else result(task.submit?'判题中':'自测中',task.status+'…')
  }
@@ -6945,15 +7245,18 @@ const Arena=(()=>{
  async function enqueue(submit,copy){
   // Keep immutable strings from this click. Later edits never feed a pending job.
   const context=job,problem=p;
-  const t={...copy,id:++serial,submit,status:'排队中',done:false,inTime:!!mission||Date.now()<=until};
+  const t={...copy,id:++serial,submit,remote:ranked&&submit,status:'排队中',done:false,inTime:!!mission||Date.now()<=until};
   tasks.push(t);selected=t.id;
   if(mission){Timing.sync();if(submit)mission.pending=true}
   displayTasks();if(mission)Checkpoint.write();
-  const tests=submit?(mission?.legacy?Practice.cases(p):cases(id)):null;
+  const tests=submit&&!ranked?(mission?.legacy?Practice.cases(p):cases(id)):null;
   const status={queued:'排队中',load:'加载环境',compile:'编译中',execute:submit?'评测中':'运行中'};
   let res;
   try{
-   t.promise=Judge.run(t.lang,t.src,submit?tests.map(c=>c.input):[t.input],stage=>{
+   t.promise=t.remote?Ranked.submit(id,t.lang,t.src,state=>{
+    if(context!==job||t.done)return false;
+    t.status=state;displayTasks();return true
+   }):Judge.run(t.lang,t.src,submit?tests.map(c=>c.input):[t.input],stage=>{
     if(context!==job||t.done||t.status===status[stage])return;
     t.status=status[stage]||'处理中';displayTasks()
    },submit?tests.map(c=>c.output):undefined,mission?.used&&hero==='cat',Judge.memoryFor(problem));
@@ -6965,6 +7268,7 @@ const Arena=(()=>{
   let wins=false,hits=0;
   if(submit){
    t.kind=Judge.verdicts[res.kind]?res.kind:'ERR';
+   if(t.remote&&res.error)t.view=['复判提示',res.error,'bad'];
    hits=t.kind==='AC'?10:res.assisted?9:0;
    wins=mission&&!mission.done&&hits>0
   }else if(res.kind){
@@ -6989,7 +7293,7 @@ const Arena=(()=>{
    if(!mission.done)clock();
    Checkpoint.write()
   }else if(t.kind==='AC'){
-   saveWin();clearInterval(interval);el('#remaining').textContent=t.inTime?'已通过':'练习通过';
+   if(!ranked)saveWin();clearInterval(interval);el('#remaining').textContent=ranked?'复判通过':t.inTime?'已通过':'练习通过';
    confetti(32);jumpUntil=performance.now()+600
   }
  }
@@ -7011,6 +7315,9 @@ const Arena=(()=>{
   status.textContent=ok?'已复制参考代码':'请选中代码手动复制'
  }
  async function handle(key){
+  if(ranked&&key==='rank-back'){returnHome();Ranked.open();return}
+  if(ranked&&!['cpp','py','run','submit','sample','reset','stop','home'].includes(key))return;
+  if(key==='skip')return requestSkip();
   if(key==='stop')return tasks.find(t=>t.id===selected)?.promise?.cancel?.();
   if(mission){
    if(key==='advance')return advance();
@@ -7037,7 +7344,7 @@ const Arena=(()=>{
   if(key.startsWith('time-')){minutes=Number(key.slice(5));lobby();return}
   if(key.startsWith('open-')){open(Number(key.slice(5)));return}
   switch(key){
-   case 'home':dispose();app.classList.remove('oj');home();break;
+   case 'home':returnHome();break;
    case 'list':lobby();break;
    case 'restart':clearInterval(interval);restart();interval=setInterval(clock,250);break;
    case 'py':case 'cpp':switchLang(key);break;
@@ -7060,7 +7367,7 @@ const Arena=(()=>{
   }
  }
  app.addEventListener('click',e=>{const btn=e.target.closest('[data-oj]');if(btn&&!btn.disabled)handle(btn.dataset.oj)});
- return {lobby,challenge,resume,leave,snapshot,active:()=>mission&&!mission.done,waiting:()=>!!mission?.retry}
+ return {ranked:rankedOpen,lobby,challenge,resume,leave,snapshot,active:()=>mission&&!mission.done,waiting:()=>!!mission?.retry}
 })();
 
 </script>

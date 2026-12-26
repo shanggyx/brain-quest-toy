@@ -1,0 +1,14 @@
+/.local/
+/target/
+/node_modules/
+*.log
+/test-results/
+.env
+.env.*
+*.dump
+*.backup
+*.pid
+*.pem
+*.pfx
+*.key
+/LAUNCH-OPTIONS.html

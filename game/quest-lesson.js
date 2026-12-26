@@ -50,7 +50,7 @@ const QuestLesson=(()=>{
   const update=candidates.find(l=>/\+=|-=|\*=|\+\+|--|\b(?:min|max|abs|append|push|sort|pop|count|find|add|insert)\b|\[[^\]]+\] =/.test(l));
   const code=snippets[p.src]?.[py?0:1]||update||candidates.at(-1);
   if(!code)throw Error('Missing skill fragment for '+p.name);
-  return prefix+p.tags.at(-1)+' · '+p.hint+'\n'+prefix+p.idea.split('。')[0]+'。\n'+code
+  return prefix+p.hint+'\n'+prefix+p.idea.split('。')[0]+'。\n'+code
  }
  function layout(p,demo,btn){
   const option=(i,title)=>btn('demo-'+i,title,'oj-btn'+(demo===i?' send':''));

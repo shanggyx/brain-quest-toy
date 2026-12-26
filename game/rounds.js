@@ -6,16 +6,35 @@ const Rules=(()=>{
   {count:[8,12,16],per:[[3,45],[3,60],[2,90]],cap:[[5,180],[6,240],[8,300]]},
   {count:[2,3,4],per:[[3,20],[5,30],[8,45]],cap:[[3,40],[5,90],[8,180]]}
  ];
+ const memoryModes={
+  classic:['图案 + 数字','pictures','digits'],
+  mixed:['数字 + 字母','digits','letters'],
+  picturesLetters:['图案 + 字母','pictures','letters'],
+  digits:['仅数字','digits','digits'],
+  letters:['仅字母','letters','letters']
+ };
+ const memoryMode=p=>Object.hasOwn(memoryModes,p.memoryMode)?memoryModes[p.memoryMode]:memoryModes.classic;
+ const memoryType=(p,index)=>memoryMode(p)[1+index%2];
+ function memoryLength(p,index,lv=level){
+  const extra=memoryType(p,index)==='pictures'?0:1;
+  // In-progress games and records retain the lengths from their ruleset.
+  if(!p.progressive)return 5+lv+extra;
+  return Math.min(14,7+2*lv+extra+Math.floor(index/2))
+ }
+ function memoryDefaults(){
+  const [watch,digitWatch,per,digitPer]=[[2,1.5,8,7],[1.5,1,7,6],[1,.75,6,5]][level];
+  return {count:2,per,digitWatch,digitPer,cap:Math.ceil(watch+digitWatch+per+digitPer),watch,progressive:true}
+ }
  const totalRange=[[5,3600],[8,7200],[10,10800]];
  const unit=i=>i===3?60:1;
  const label=i=>i===3?'分钟':'秒';
  const clamp=(n,[lo,hi])=>Math.min(hi,Math.max(lo,n));
  const key=()=> 'plan-'+level+'-'+defaultOrder.filter(i=>route.includes(i)).join('');
  function defaults(){
-  const lv=levels[level],mem=memoryLevels[level];
+  const lv=levels[level];
   return {parts:[
    {count:3,per:lv.seconds,cap:lv.seconds*3},
-   {count:2,per:mem.recall,digitWatch:[2,1.5,1][level],digitPer:[7,6,5][level],cap:Math.ceil((mem.recall+mem.watch)*2),watch:mem.watch},
+   memoryDefaults(),
    {count:5,per:lv.rush,cap:lv.rush,fixed:false},
    {count:1,per:lv.minutes,cap:lv.minutes}
   ],total:0}
@@ -26,10 +45,17 @@ const Rules=(()=>{
  }
  function current(reset=false){
   const base=defaults(),plan=reset?base:read(key(),base);
-  if(plan.parts[1].digitWatch==null){
-   const m=plan.parts[1],d=base.parts[1];
-   m.digitWatch=m.watch===d.watch?d.digitWatch:m.watch;
-   m.digitPer=m.per===d.per?d.digitPer:m.per
+  const m=plan.parts[1];
+  if(!m.progressive){
+   const priorWatch=3-level*.5,priorPer=10-level;
+   m.digitWatch??=m.watch===priorWatch?priorWatch-1:m.watch;
+   m.digitPer??=m.per===priorPer?priorPer-3:m.per;
+   const standard=m.count===2&&!m.each&&m.watch===priorWatch&&m.per===priorPer&&
+    m.digitWatch===priorWatch-1&&m.digitPer===priorPer-3&&m.cap===26-level*3;
+   if(standard){
+    Object.assign(m,base.parts[1]);
+    if(!plan.customTotal&&route.includes(1))plan.total=0
+   }else m.progressive=true
   }
   // Migrate previously saved, unchanged defaults without rounding custom limits.
   const oldDefault=!plan.customTotal&&plan.total===route.reduce((n,i)=>n+base.parts[i].cap*unit(i),0)
@@ -40,13 +66,18 @@ const Rules=(()=>{
  function part(i){return (run?.plan||current()).parts[i]}
  function seconds(i,index){
   const p=part(i);
-  return (p.each?.[index]??(i===1&&index%2?p.digitPer??p.per:p.per))*unit(i)
+  return (p.each?.[index]??(i===1&&memoryType(p,index)!=='pictures'?p.digitPer??p.per:p.per))*unit(i)
  }
  function summary(i,p=part(i)){
   return [p.count+' 道快答',p.count+' 组记忆',(p.fixed?'共 ':'答对 ')+p.count+' 题',p.count+' 题 · '+p.per+' 分钟'][i]
  }
- function describe(i,p){
-  if(i===1)return '闪现记忆 · '+p.count+' 组，图案与数字交替。观察 '+p.watch+' / '+(p.digitWatch??p.watch)+' 秒，复原 '+(p.each?.join(' / ')||p.per+' / '+(p.digitPer??p.per))+' 秒，本关 '+p.cap+' 秒';
+ function describe(i,p,lv=level){
+  if(i===1){
+   const mode=memoryMode(p),groups=mode[1]===mode[2]?1:Math.min(p.count,2);
+   const times=(picture,character)=>Array.from({length:groups},(_,j)=>memoryType(p,j)==='pictures'?picture:character);
+   const sizes=Array.from({length:p.count},(_,j)=>memoryLength(p,j,lv));
+   return '闪现记忆 · '+p.count+' 组，'+mode[0]+'。依次记住 '+sizes.join(' / ')+' 格，观察 '+times(p.watch,p.digitWatch??p.watch).join(' / ')+' 秒，复原 '+(p.each||times(p.per,p.digitPer??p.per)).join(' / ')+' 秒，本关 '+p.cap+' 秒'
+  }
   const time=(p.each?.join(' / ')||p.per)+' '+label(i);
   return names[i]+' · '+(i===2&&!p.fixed?'答对 ':'')+p.count+(i===1?' 组，观察 '+p.watch+' 秒，复原 ':' 题，每题 ')+time+'，限 '+p.cap+' '+label(i)
  }
@@ -57,26 +88,29 @@ const Rules=(()=>{
   const plan=current(reset);
   function field(i){
    const p=plan.parts[i],b=bounds[i],u=label(i);
-   return `<fieldset><legend>${names[i]}</legend><div class="values">
+   return `<fieldset><legend>${names[i]}</legend>
+   ${i===1?`<label class="rush-rule">记忆内容 <select id="memory-mode">${Object.entries(memoryModes).map(([id,m])=>'<option value="'+id+'" '+(m===memoryMode(p)?'selected':'')+'>'+m[0]+'</option>').join('')}</select></label>`:''}
+   <div class="values">
     ${input('count'+i,p.count,[1,b.count[level]],i===1?'组数':i===2?'目标题数':'题数')}
-    ${i===1?input('watch',p.watch,b.watch[level],'图案观察 / 秒',.5):''}
+    ${i===1?input('watch',p.watch,b.watch[level],'图案观察 / 秒',.25):''}
     ${input('per'+i,p.per,b.per[level],(i===1?'图案复原':'单题')+' / '+u)}
     ${input('cap'+i,p.cap,b.cap[level],'本关 / '+u)}
    </div>
-   ${i===1?`<div class="values digits-time">${input('digitWatch',p.digitWatch,b.watch[level],'数字观察 / 秒',.5)}${input('digitPer',p.digitPer,b.per[level],'数字复原 / 秒')}</div>`:''}
+   ${i===1?`<div class="values digits-time">${input('digitWatch',p.digitWatch,b.watch[level],'数字或字母观察 / 秒',.25)}${input('digitPer',p.digitPer,b.per[level],'数字或字母复原 / 秒')}</div><small id="memory-lengths"></small>`:''}
    ${i===2?`<label class="rush-rule">过关方式 <select id="rush-rule"><option value="goal">答对目标题数</option><option value="fixed" ${p.fixed?'selected':''}>固定题数，答完有心即过</option></select></label>`:''}
    <details id="individual${i}"><summary>逐题设置${i===1?'复原':''}时限 · ${u}</summary><div class="per-item"></div></details></fieldset>`
   }
-  modal.innerHTML=`<form id="plan-form"><div class="roster-head"><h2 id="dialogtitle">题量与计时 · ${levels[level].name}</h2><button type="button" data-act="close" class="dismiss" aria-label="取消">×</button></div>
+  modal.innerHTML=`<form id="plan-form"><div class="roster-head"><h2 id="dialogtitle">题量与计时 · ${levels[level].name}</h2>${homeButton()}<button type="button" data-act="close" class="dismiss" aria-label="取消">×</button></div>
    <div class="total-rule">${input('overall',plan.total,totalRange[level],'整局时限 / 秒')}<b id="overall-clock"></b><button type="button" id="sum-caps" title="各关合计后向上取整到 10 秒的倍数">合计取整 · 10 秒</button></div>
    <p>单题和本关同时计时。任一关或整局用时耗尽即结束。暂停、看解析和关间休息不计时。</p>
    ${route.map(field).join('')}
    <div class="plan-actions"><button type="button" id="reset-plan" class="small">恢复默认</button><button class="primary" type="submit">保存设置</button></div></form>`;
   const form=$('#plan-form'),overall=$('#overall');
+  const isPicture=j=>memoryType({memoryMode:$('#memory-mode').value},j)==='pictures';
   function times(i,rebuild=false){
    const host=$('#individual'+i+' .per-item'),n=+$('#count'+i).value;
    if(!$('#count'+i).validity.valid)return;
-   const per=j=>i===1&&j%2?+$('#digitPer').value:+$('#per'+i).value;
+   const per=j=>i===1&&!isPicture(j)?+$('#digitPer').value:+$('#per'+i).value;
    const old=Array.from(host.querySelectorAll('input'),e=>+e.value);
    host.innerHTML=Array.from({length:n},(_,j)=>input('each'+i+'-'+j,rebuild?per(j):old[j]??plan.parts[i].each?.[j]??per(j),bounds[i].per[level],'第 '+(j+1)+(i===1?' 组':' 题'))).join('');
    if(i===2)host.insertAdjacentHTML('beforeend','<small>补答题沿用单题时限。</small>')
@@ -87,7 +121,18 @@ const Rules=(()=>{
     let lo=bounds[i].cap[level][0];
     if(i===1){
      const watch=$('#watch'),count=$('#count1');
-     if(watch.validity.valid&&count.validity.valid&&$('#digitWatch').validity.valid)lo=Math.max(lo,Math.ceil(+count.value+Math.ceil(count.value/2)*watch.value+Math.floor(count.value/2)*$('#digitWatch').value));
+     const hasPictures=isPicture(0),pictures=hasPictures?Math.ceil(count.value/2):0;
+     for(const field of [watch,$('#per1')]){
+      if(!hasPictures&&!field.validity.valid)field.value=field.defaultValue;
+      field.parentElement.hidden=!hasPictures
+     }
+     const mode={memoryMode:$('#memory-mode').value,progressive:true};
+     const sizes=count.validity.valid?Array.from({length:+count.value},(_,j)=>memoryLength(mode,j)):[];
+     $('#memory-lengths').textContent=sizes.length?'每组格数　'+sizes.join(' → '):'';
+     if(watch.validity.valid&&sizes.length&&$('#digitWatch').validity.valid){
+      const inputTime=sizes.reduce((n,size,j)=>n+Math.min(Math.ceil(size/3),+$('#each1-'+j)?.value||Math.ceil(size/3)),0);
+      lo=Math.max(lo,Math.ceil(inputTime+pictures*watch.value+(sizes.length-pictures)*$('#digitWatch').value))
+     }
      const cap=$('#cap1');
      cap.min=lo;cap.nextElementSibling.textContent=lo+'–'+cap.max
     }
@@ -97,13 +142,17 @@ const Rules=(()=>{
    overall.nextElementSibling.textContent=overall.min+'–'+overall.max
   };
   const display=()=>{validate();$('#overall-clock').textContent=overall.validity.valid?Timing.fmt(+overall.value*1000):'超出范围'};
-  form.oninput=display;display();
+  form.oninput=display;
   for(const i of route){
    times(i);
-   if(i===1)$('#digitPer').oninput=e=>{if(e.target.validity.valid)times(i,true)};
+   if(i===1){
+    $('#digitPer').oninput=e=>{if(e.target.validity.valid)times(i,true)};
+    $('#memory-mode').onchange=()=>{times(i,true);display()}
+   }
    $('#count'+i).oninput=()=>times(i);
    $('#per'+i).oninput=e=>{if(e.target.validity.valid)times(i,true)}
   }
+  display();
   $('#sum-caps').onclick=()=>{
    for(const i of route)if(!$('#cap'+i).reportValidity())return;
    overall.value=recommended(i=>+$('#cap'+i).value);display()
@@ -115,16 +164,19 @@ const Rules=(()=>{
    for(const i of route){
     const p=plan.parts[i];
     for(const k of ['count','per','cap'])p[k]=+$('#'+k+i).value;
-    if(i===1){p.watch=+$('#watch').value;p.digitWatch=+$('#digitWatch').value;p.digitPer=+$('#digitPer').value}
+    if(i===1){
+     const mode=$('#memory-mode').value;
+     if(mode==='classic')delete p.memoryMode;else p.memoryMode=mode;
+     p.watch=+$('#watch').value;p.digitWatch=+$('#digitWatch').value;p.digitPer=+$('#digitPer').value}
     if(i===2)p.fixed=$('#rush-rule').value==='fixed';
     const each=Array.from(document.querySelectorAll('#individual'+i+' input'),el=>+el.value);
-    if(each.some((v,j)=>v!==(i===1&&j%2?p.digitPer:p.per)))p.each=each;else delete p.each
+    if(each.some((v,j)=>v!==(i===1&&memoryType(p,j)!=='pictures'?p.digitPer:p.per)))p.each=each;else delete p.each
    }
    plan.total=+overall.value;plan.customTotal=true;save(key(),plan);close();refreshPlan()
   };
   modal.showModal();modal.scrollTop=0
  }
- return {current,defaults,part,seconds,summary,describe,settings,unit}
+ return {current,defaults,part,seconds,summary,describe,settings,unit,memoryType,memoryLength}
 })();
 
 const Timing=(()=>{
@@ -183,7 +235,8 @@ const Timing=(()=>{
 const Records=(()=>{
  function detail(r,i){
   const stats=r.breakdown?.[i];
-  const line=escapeHTML(Rules.describe(i,r.plan.parts[i]));
+  const line=escapeHTML(Rules.describe(i,r.plan.parts[i],r.level))+
+   (i===3&&r.codeSkipped?'<br>已跳过「'+escapeHTML(r.codeSkipped)+'」 · 消耗 1 颗心':'');
   return stats?line+'<br><b>本关 +'+Number(stats.points)+' 分 · 作答 '+Timing.fmt(stats.ms)+'</b>':line
  }
  const history=()=>read('records',[]);
@@ -198,16 +251,17 @@ const Records=(()=>{
  }
  function duration(r){return (r.started?'':'续玩后 ')+Timing.fmt(r.elapsed)}
  function record(won,label){
-  const r={route:run.route,level,banks:banks(),hero,plan:run.plan,score:run.score,started:run.time.started,elapsed:Math.round(run.time.elapsed),breakdown:run.time.breakdown,reward:won?run.hp*50:0,hits:run.hits,total:run.total,won,label};
+  const r={route:run.route,level,banks:banks(),hero,plan:run.plan,score:run.score,started:run.time.started,elapsed:Math.round(run.time.elapsed),breakdown:run.time.breakdown,reward:won?run.hp*50:0,hits:run.hits,total:run.total,codeSkipped:run.codeSkipped,won,label};
   const all=history(),peers=all.filter(v=>signature(v)===signature(r));
   save('records',[r,...all].slice(0,200));
+  globalThis.Site?.record(r);
   const max=Math.max(r.score,...peers.map(v=>v.score));
   return `<div class="result-time"><b>${modules(r.route)}</b><span>${levels[level].name} · ${subjectText(r.banks)} · 同配置最佳 ${max} 分</span><span>开始 ${stamp(r.started)}　作答 ${duration(r)}</span>${won?'<span>爱心奖励 +'+run.hp*50+'</span>':''}</div>`
  }
  function open(){
   const all=history(),current=signature({level,route,banks:banks(),plan:Rules.current()});
   const options=(items,display)=>[...new Set(items)].map(key=>`<option value="${key}">${display(key)}</option>`).join('');
-  modal.innerHTML=`<section id="records"><div class="roster-head"><h2 id="dialogtitle">闯关战绩</h2><button class="dismiss" data-act="close" aria-label="关闭">×</button></div>
+  modal.innerHTML=`<section id="records"><div class="roster-head"><h2 id="dialogtitle">闯关战绩</h2>${homeButton()}<button class="dismiss" data-act="close" aria-label="关闭">×</button></div>
    <div class="filters"><select aria-label="关卡组合" id="filter-route"><option value="all">全部关卡组合</option><optgroup label="包含模块">${options(stageOrder.map(i=>"has"+i),v=>"含"+names[v.slice(3)])}</optgroup><optgroup label="精确组合">${options(all.map(r=>r.route.join()),k=>modules(k.split(',')))}</optgroup></select>
    <select aria-label="题库组合" id="filter-bank"><option value="all">全部题库</option>${options(all.map(r=>r.banks.join()),k=>subjectText(k?k.split(',').map(Number):[]))}</select>
    <select aria-label="难度" id="filter-level"><option value="all">全部难度</option>${options([0,1,2],i=>levels[i].name)}</select></div>

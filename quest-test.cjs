@@ -47,6 +47,33 @@ const url=require('node:url').pathToFileURL(require('node:path').resolve('index.
    paper.remove();return [src.size,platforms.size,count]
   });
   assert.deepEqual(report.slice(0,2),[294,5]);console.log('New questions, sources, frames',report);
+  const toggle=p.getByRole('switch',{name:'显示标签'});
+  assert.equal(await toggle.isChecked(),false);
+  assert.equal(await p.locator('.quest .problem-tag').count(),0);
+  await p.setViewportSize({width:320,height:800});
+  await p.click('#next-q');
+  await toggle.check();
+  assert.match(await p.innerText('#page-q'),/^2 /);
+  assert(await toggle.evaluate(t=>t.offsetWidth>=32&&document.documentElement.scrollWidth<=innerWidth));
+  await p.setViewportSize({width:1366,height:870});
+  await p.fill('#search-q','环形传球');
+  const tags=['动态规划','递推'];
+  assert.deepEqual(await p.locator('.quest .problem-tag').allTextContents(),tags);
+  await p.reload();await p.click('[data-act=acm]');
+  assert.equal(await toggle.isChecked(),true);
+  await p.fill('#search-q','环形传球');
+  assert.deepEqual(await p.locator('.quest .problem-tag').allTextContents(),tags);
+  await toggle.uncheck();
+  assert.equal(await p.locator('.quest .problem-tag').count(),0);
+  assert.equal(await p.inputValue('#search-q'),'环形传球');
+  await p.locator('.quest').click();
+  const tagPanel=p.locator('#reading .statement-tags');
+  assert.equal(await tagPanel.count(),1);
+  assert.equal(await tagPanel.evaluate(el=>el.open),false);
+  assert.equal(await p.locator('.meta-q .problem-tag').count(),0);
+  await tagPanel.locator('summary').click();
+  assert.deepEqual(await tagPanel.locator('.problem-tag').allTextContents(),tags);
+  await hit('list');
   await p.evaluate(()=>{save('code-66-py','old draft');save('acm-pass',[66])});
   await p.fill('#search-q','lemonade-change');await p.locator('.quest').click();await hit('py');
   assert.notEqual(await p.inputValue('#src'),'old draft');
@@ -68,13 +95,18 @@ const url=require('node:url').pathToFileURL(require('node:path').resolve('index.
    if(process.env.QUEST_PREVIEW&&name==='仓库扩散')await p.locator('.paper:not(.editor)').screenshot({path:process.env.QUEST_PREVIEW});
    await hit('list')
   }
+  await toggle.check();
   await hit('home');
   await p.evaluate(()=>{
    route=[3];level=0;hero='sage';refreshPlan();CodeStage.choose=()=>66
   });
   await p.click('[data-act=start]');await hit('py');await hit('code-power');
+  assert.equal(await p.locator('#reading .statement-tags,#reading .problem-tag,.meta-q b').count(),0);
+  assert.equal(await p.innerText('#code-aid h3'),'星图推演');
   await p.fill('#src','print(100)');
   await p.reload();await p.click('[data-act=resume]');
+  assert.equal(await p.locator('#reading .statement-tags,#reading .problem-tag,.meta-q b').count(),0);
+  assert(await p.isVisible('.meta-q .difficulty'));
   assert.match(await p.innerText('.oj-top'),/夏日找零/);
   assert.equal(await p.inputValue('#src'),'print(100)');
   assert.equal(await p.evaluate(()=>Arena.snapshot(0).used),true);

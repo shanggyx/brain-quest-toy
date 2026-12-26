@@ -35,8 +35,8 @@ const Judge=(()=>{
    return new Response(raw,{headers:{'content-type':name.endsWith('wasm')?'application/wasm':'application/octet-stream','content-length':String(raw.byteLength)}})
   }
  }
- function runtime(language,config,headerData,caseMs,memoryMiB){
-  const memoryBytes=memoryMiB*1048576;
+ function runtime(language,config,headerData,caseMs,memoryMiB,mode='local'){
+  let memoryBytes=memoryMiB*1048576;
   // Pyodide creates a separate linear memory for each interpreter in this worker.
   if(language==='py'){
    WebAssembly.Memory=class extends WebAssembly.Memory{
@@ -56,7 +56,7 @@ extern "C" {
  void *__wrap_calloc(Size n,Size m){void *p=__real_calloc(n,m); if(!p && n && m)oom(); return p;}
  void *__wrap_realloc(void *old,Size n){void *p=__real_realloc(old,n); if(!p && n)oom(); return p;}
 }`;
-  let snapshot,pristine,pch;
+  let snapshot,pristine,pch,allocatorObject;
   const modules=new Map();
   const notify=(stage,index)=>postMessage({stage,index});
   const encoder=new TextEncoder(),decoder=new TextDecoder();
@@ -94,9 +94,14 @@ def judge_one(code, inp):
      snapshot=pristine.makeMemorySnapshot();
      postMessage({image:snapshot})
     }catch{pristine=await interpreter()}
-   }else{
+   }else if(mode!=='execute'){
     await Promise.all([runClang(),headerData?unpack(headerData).then(raw=>{pch=new Uint8Array(raw)}).catch(()=>{}):null]);
-    headerData=null
+    headerData=null;
+    if(mode==='compiler'){
+     const tree=await runClang([...config.flags,'-c','alloc.cpp','-o','alloc.o'],{'alloc.cpp':allocator});
+     allocatorObject=tree['alloc.o'];
+     if(!allocatorObject)throw Error('allocator setup failed')
+    }
    }
   }
   let ready;
@@ -110,15 +115,19 @@ def judge_one(code, inp):
    return py
   }
   async function build(src){
-   if(modules.has(src))return modules.get(src);
+   if(mode==='local'&&modules.has(src))return modules.get(src);
    async function compile(usePch){
     let log='';
     try{
      const extra=usePch?['-include-pch','std.pch']:[];
-     const tree=await runClang([...config.flags,...extra,'-Wl,--max-memory='+memoryBytes+',--wrap=malloc,--wrap=calloc,--wrap=realloc','main.cpp','alloc.cpp','-o','result.wasm'],
-      {'main.cpp':src,'alloc.cpp':allocator,bits:{'stdc++.h':config.header},...(usePch?{'std.h':config.header,'std.pch':pch}:{})},
+     const support=allocatorObject?'alloc.o':'alloc.cpp';
+     const tree=await runClang([...config.flags,...extra,'-Wl,--max-memory='+memoryBytes+',--wrap=malloc,--wrap=calloc,--wrap=realloc','main.cpp',support,'-o','result.wasm'],
+      {'main.cpp':src,[support]:allocatorObject||allocator,bits:{'stdc++.h':config.header},...(usePch?{'std.h':config.header,'std.pch':pch}:{})},
       {stderr:b=>{if(b&&log.length<6000)log+=decoder.decode(b)},stdout:()=>{},decodeASCII:false});
-     return await WebAssembly.compile(tree['result.wasm'])
+     const bytes=tree['result.wasm'];
+     if(mode==='compiler'&&bytes.byteLength>8*1048576)exceeded();
+     const module=await WebAssembly.compile(bytes);
+     return mode==='compiler'?{module,bytes:bytes.byteLength}:module
     }catch(e){
      if(/maximum memory too small|initial memory too large/i.test(log))exceeded();
      throw Error(log||String(e))
@@ -133,6 +142,7 @@ def judge_one(code, inp):
     }
    }
    compiled??=await compile(false);
+   if(mode==='compiler')return compiled;
    if(modules.size>=3)modules.delete(modules.keys().next().value);
    modules.set(src,compiled);
    return compiled
@@ -155,7 +165,28 @@ def judge_one(code, inp):
   }
   const normalize=s=>s.trim().split(/\s+/).join(' ');
   onmessage=async({data})=>{
-   if(data.boot){ready=init(data.image).then(()=>null,e=>String(e));return}
+   if(data.boot){
+    if(language==='py'&&mode==='execute'&&data.pyModule){
+     // Reuse only Pyodide's compiled, immutable wasm. Every load instantiates
+     // fresh memory, globals, imports and filesystem for a single test case.
+     const module=data.pyModule,fetchAsset=globalThis.fetch;
+     const streaming=WebAssembly.instantiateStreaming.bind(WebAssembly);
+     const markers=new WeakSet();
+     globalThis.fetch=async url=>{
+      if(!String(url).endsWith('/pyodide.asm.wasm'))return fetchAsset(url);
+      const response=new Response(null,{headers:{'Content-Type':'application/wasm'}});
+      markers.add(response);return response
+     };
+     WebAssembly.instantiateStreaming=async(response,imports)=>{
+      const asset=await response;
+      if(markers.has(asset))return {module,instance:await WebAssembly.instantiate(module,imports)};
+      return streaming(asset,imports)
+     }
+    }
+    ready=init(data.image).then(()=>null,e=>String(e));
+    if(mode!=='local')ready.then(error=>postMessage({booted:!error}));
+    return
+   }
    const {lang,src,inputs,expected}=data;
    const outputs=[],checks=[];let stage='load';
    function fail(kind,message){
@@ -165,12 +196,17 @@ def judge_one(code, inp):
     const failure=await ready;
     if(failure)throw Error(failure);
     let py,compiled;
+    if(mode==='compiler'){
+     stage='compile';memoryBytes=(data.memory===256?256:512)*1048576;
+     const artifact=await build(src);
+     postMessage(artifact);return
+    }
     if(lang==='py')py=await fresh();
     notify('compile');stage='compile';
     if(py){
      py.globals.set('_source',src);
      compiled=py.runPython("marshal.dumps(compile(_source,'main.py','exec')).hex()")
-    }else compiled=await build(src);
+    }else compiled=mode==='execute'?data.module:await build(src);
     for(const [i,input] of inputs.entries()){
      if(lang==='py'&&i){
       stage='load';notify('load',i);
@@ -196,6 +232,8 @@ def judge_one(code, inp):
    }
   }
  }
+ // Only the standalone judge page installs this hook before loading the engine.
+ if(typeof globalThis.installJudgeHost==='function')globalThis.installJudgeHost(bootstrap,runtime);
  function lane(){
  let worker,language,timeout,pending,sourceURL,epoch=0,idle,pyCases=0,limit;
  function stop(reason='已停止运行'){

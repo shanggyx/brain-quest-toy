@@ -10,9 +10,7 @@ const {pathToFileURL}=require('node:url'),path=require('node:path'),assert=requi
   const click=k=>p.click('[data-oj="'+k+'"]');
   const view=async n=>{await p.selectOption('#task-list',String(n));return p.textContent('#result')};
   await p.goto(pathToFileURL(path.join(__dirname,'game/index.html')).href);
-  await p.evaluate(()=>Saves.ready);
-  await p.evaluate(()=>{CodeStage.choose=()=>187;route=[3];refreshPlan()});
-  await p.click('[data-act=start]');
+  await require('./legacy-challenge.cjs')(p,187,'无重电文 · 两队平分');
   assert(await p.locator('.statement p code').allTextContents().then(a=>a.includes('n == 1')));
   assert(await p.locator('.statement li code').allTextContents().then(a=>a.includes('s.length == n')));
   const size=async(s,key)=>(await p.locator(s).boundingBox())[key];

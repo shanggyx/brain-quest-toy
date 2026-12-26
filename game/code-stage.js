@@ -45,14 +45,14 @@ const CodeStage=(()=>{
     !['滑动窗口','换根 DP','倍数筛','贪心','树上独立集'].includes(t.tag))core=before+'\n'+core;
   const note=(t.idea.split('。').find(line=>line.length>9)||t.idea.split('。')[0])+'。';
   const mark=lang==='py'?'# ':'// ';
-  return mark+t.tag+' · '+(t.reverse?'逆序处理':'关键更新')+'\n'+mark+note+'\n'+core
+  return mark+(t.reverse?'逆序处理':'关键更新')+'\n'+mark+note+'\n'+core
  }
  function tips(p,lang){
   if(hero==='sage'){
    const steps=(p.topic||p).idea.split('。').filter(s=>s&&!s.includes('下方第二排'));
    if(p.src)steps.unshift(p.hint.replace(/[。？]$/,''));
    if(p.topic)steps.push(p.goal.note.replace(/。$/,''));
-   return '<h3>星图推演 · '+escapeHTML(p.topic?.tag||p.tag)+'</h3><ol>'+
+   return '<h3>星图推演</h3><ol>'+
     steps.map(s=>'<li>'+escapeHTML(s)+'。</li>').join('')+'</ol><p>'+escapeHTML(p.complexity)+'</p>'
   }
   if(hero==='ember')return '<h3>赤羽点睛 · '+(lang==='py'?'Python':'C++')+'</h3><pre class="solution">'+

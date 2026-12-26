@@ -1,0 +1,46 @@
+#rank-room{width:min(94vw,830px);padding:0;max-height:90svh;overflow:auto}
+#rank-room header,#rank-room h2,.rank-banner,.rank-choice,.rank-person,.rank-job{display:flex;align-items:center;gap:10px}
+#rank-room header{padding:16px 22px;background:var(--paper);position:sticky;top:0;z-index:2;border-bottom:2px solid #ded7c4}
+#rank-room header .site-btn{border:2px solid var(--ink);border-radius:7px;background:#f1f5ff;box-shadow:0 2px var(--ink);padding:5px 10px;font-size:14px}
+#rank-room h2{font-size:22px;margin-right:auto}
+#rank-room h3{margin:0 0 10px;font-size:17px}
+.rank-body{padding:16px 22px 22px}
+.rank-banner{background:#213456;border-radius:10px;color:white;padding:12px 0}
+.rank-banner>div{text-align:center;flex:1}
+.rank-banner>div+div{border-left:1px solid #536889}
+.rank-banner small{font-size:13px;color:#d6e3ff}
+.rank-banner b{display:block;font-size:21px;color:#9affde}
+#rank-score{color:#ffdc58}
+#rank-room .rule{font-size:14px;color:#485b7f;line-height:1.55}
+.rank-columns{display:grid;grid-template-columns:1.32fr 1fr;gap:20px;margin-top:16px}
+.rank-columns section{min-width:0}
+.rank-choice{margin:8px 0;border:2px solid #a4b6d6;background:#f2f6ff;border-radius:9px;box-shadow:0 2px #becde3;width:100%;padding:8px 11px;font-size:16px}
+.rank-choice b{background:#315ab7;color:white;width:26px;border-radius:6px;line-height:26px}
+.rank-choice span,.rank-person span{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank-choice strong{color:#315ab7;min-width:65px;text-align:right}
+.rank-choice small{color:#516488}
+.rank-choice.won{border-color:#5ac0a0;background:#e7fcf2;box-shadow:0 2px #addfcd}
+.rank-choice.won b{background:#148265}
+.rank-choice.won strong,#rank-room .pass{color:#087452}
+.rank-leaders{max-height:385px;overflow:auto}
+.rank-person,.rank-job{padding:10px 7px;border-bottom:1px dashed #d7c8a5;font-size:15px}
+.rank-person>b{color:#536482;text-align:center;width:24px}
+.rank-person:first-child>b{color:#8b4b00;border-radius:4px;background:#ffda57}
+.rank-person.is-me{background:#ffefb4;border-radius:7px}
+.rank-recent{margin-top:8px}
+.rank-job>*{flex:1}
+.rank-job span,.rank-job strong{text-align:right}
+.rank-job time,.rank-job span{color:#536482}
+#rank-room .fail{color:#b32237}
+@media(max-width:690px){
+ #rank-room header,.rank-body{padding:12px}
+ #rank-room header,#rank-room h2,.rank-choice,.rank-job{gap:6px}
+ #rank-room h2{font-size:16px}
+ #rank-room h2>:first-child{display:none}
+ #rank-room header .site-btn{font-size:13px;padding:5px 7px}
+ .rank-columns{grid-template-columns:1fr;gap:8px}
+ .rank-choice{font-size:14px;padding:7px}
+ .rank-banner b{font-size:17px}
+ .rank-job{font-size:12px;padding:8px 0}
+ .rank-job time,.rank-job b{flex:1.5}
+}

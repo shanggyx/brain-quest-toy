@@ -21,12 +21,7 @@ int main() {
  try{
   const p=await b.newPage();
   await p.goto(require('node:url').pathToFileURL(require('node:path').resolve(__dirname,'index.html')).href);
-  // Recreate the reported challenge using the normal editor and submit button.
-  await p.evaluate(()=>{
-   CodeStage.choose=()=>150;
-   route=[3];refreshPlan()
-  });
-  await p.click('[data-act=start]');
+  await require('./legacy-challenge.cjs')(p,150,'整箱配送 · 择时交易');
   await p.click('[data-oj=cpp]');
   await p.fill('#src',source);
   await p.click('[data-oj=submit]');

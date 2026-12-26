@@ -75,7 +75,7 @@ const url=require('node:url').pathToFileURL(require('node:path').join(__dirname,
   await click('next');
   for(let i=0;i<2;i++){
     assert.equal(await read('phase'),'watch');await expire();assert.equal(await read('phase'),'recall');
-    const seq=await read('pattern.slice()');assert.equal(seq.length,5+i);
+    const seq=await read('pattern.slice()');assert.equal(seq.length,7+i);
     if(win){for(const k of seq)await p.keyboard.press(String(i?k:k+1))}
     else if(!i)await expire();
     else await p.click('[data-choice="'+((seq[await read("typed.length")]+1)%4)+'"]');
@@ -105,8 +105,9 @@ const url=require('node:url').pathToFileURL(require('node:path').join(__dirname,
  assert(await read('phase==="answer" && run.total===0'));await p.keyboard.press('q');
  assert.equal(await p.locator('.cut').count(),2);
  for(let i=0;i<3;i++){await answer();await click('next')}
- await click('next');await expire();await p.keyboard.press(await read('String(pattern[0]+1)'));
- await p.keyboard.press(await read('String(pattern[1]+1)'));await p.keyboard.press(await read('String(pattern[2]+1)'));await click('cast');
+ await click('next');await expire();
+ for(const n of await read('pattern.slice(0,-2)'))await p.keyboard.press(String(n+1));
+ await click('cast');
  assert(await read('phase==="feedback"&&run.hits===4'));await leave();
  await choose('ember');
  for(let i=0;i<3;i++){await answer();await click('next')}

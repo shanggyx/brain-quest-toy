@@ -77,14 +77,13 @@ const Checkpoint=(()=>{
   write()
  }
  function park(){
-  if(!write()){
-   $('#pause-notice').textContent='无法完整保存。请检查浏览器存储空间，或先复制代码和自测输入。';return
-  }
-  active=false;quit()
+  if(!write())return false;
+  active=false;
+  return true
  }
  function startNew(){
   if(!load())return start();
-  show('开始新一局？','<p>开始后会覆盖上一局的存档，包括代码和剩余时间。</p><button class="small" data-act="replace">确认开始新一局</button>','保留上一局')
+  show('开始新一局？','<p>只会覆盖当前存档里未完成的这一局，包括本局代码和剩余时间。战绩、错题和 ACM 练习草稿会保留。</p><button class="small" data-act="replace">确认开始新一局</button>','保留上一局')
  }
  function listen(){
   // Save after the game handlers, including keyboard shortcuts and custom editor input.

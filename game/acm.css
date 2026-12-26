@@ -30,6 +30,15 @@
 .desk{width:min(1380px,100%);margin:auto}
 .oj-top{padding:10px 16px;background:#fffbef;margin-bottom:17px}
 .oj-top strong{font-size:18px}
+.oj-top>.oj-flex:first-child{min-width:0}
+.oj-top>.oj-flex:first-child>strong{overflow-wrap:anywhere}
+#editor-keys .home-link{margin-left:auto}
+@media(max-width:760px){
+ .oj-top{flex-wrap:wrap}
+ .oj-top>.oj-flex:last-child{margin-left:auto}
+ .oj-top .home-link span,#editor-keys .home-link span{display:none}
+}
+@media(max-width:400px){.trial .oj-top>.oj-flex:first-child{flex-wrap:wrap}}
 #remaining{background:#233756;color:#93ffcc;padding:6px 11px;border-radius:7px;font:bold 18px/1.25 Consolas,monospace}
 #remaining.due{color:#ffad9a}
 .columns{display:grid;gap:16px;grid-template-columns:minmax(0,43fr) minmax(0,57fr)}

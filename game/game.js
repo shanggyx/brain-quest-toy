@@ -21,7 +21,7 @@ let guideReturn=null,previewHero;
 function roster(fromGuide=false){
  guideReturn=fromGuide?modal.scrollTop:null;
  candidate=fromGuide?previewHero:hero;
- modal.innerHTML=`<div class="roster-head"><h2 id="dialogtitle">选择角色</h2><button data-act="close" aria-label="${fromGuide?'返回闯关指南':'取消'}" class="dismiss">${fromGuide?'‹':'×'}</button></div>
+ modal.innerHTML=`<div class="roster-head"><h2 id="dialogtitle">选择角色</h2>${homeButton()}<button data-act="close" aria-label="${fromGuide?'返回闯关指南':'取消'}" class="dismiss">${fromGuide?'‹':'×'}</button></div>
  <div class="roster">${Object.entries(heroes).map(([id,name])=>`<button class="portrait" data-hero="${id}" aria-pressed="${id===candidate}">${I(id,90)}${name}</button>`).join('')}</div>
  <div class="skill-card" aria-live="polite">${skillCard(candidate)}</div>
  <button class="primary" data-act="equip">使用${heroes[candidate]}</button>
@@ -133,12 +133,31 @@ function enableSorting(){
  for(const type of ['pointerup','pointercancel','lostpointercapture'])grid.addEventListener(type,end);
  grid.addEventListener('click',e=>{if(skipClick&&e.detail){skipClick=false;e.stopPropagation();e.preventDefault()}},true)
 }
+function homeButton(style=''){
+ const title=run&&!review&&phase!=='result'?'保存并返回首页':'返回首页';
+ return `<button type="button" class="home-link ${style}" data-act="home" aria-label="返回首页" title="${title}"><svg aria-hidden="true" viewBox="0 0 16 16" width="17" height="17" fill="currentColor" shape-rendering="crispEdges"><path d="M7 1h2v1h1v1h1v1h1V2h2v5h1v1h1v2h-2v5H9v-5H7v5H2v-5H0V8h1V7h1V6h1V5h1V4h1V3h1V2h1z"/></svg><span>首页</span></button>`
+}
+function returnHome(){
+ // Preserve a parked challenge while leaving practice or browsing a result.
+ if(run&&!review&&phase!=='result'&&!Checkpoint.park()){
+  const notice='无法完整保存。请检查浏览器存储空间，或先复制代码和自测输入。';
+  if(modal.open&&$('#pause-notice'))$('#pause-notice').textContent=notice;
+  else show('无法保存进度','<p>'+notice+'</p>','留在本页');
+  return
+ }
+ Timing.stop();
+ guideReturn=null;after=null;paused=false;
+ if(modal.open)modal.close();
+ app.style.visibility='';Music.pause(false);
+ if(phase==='acm'||phase==='arena')Arena.leave();
+ home()
+}
 function home(){
  Music.scene(-1);
  $('.burst')?.remove();
  timer=null;run=null;phase='home';review=false;
  app.innerHTML=`
- <header class="top menu"><div class="actions"><button class="tool" data-act="records" aria-label="闯关战绩">${I("trophy")}<span>战绩</span></button><button class="tool" data-act="slots" aria-label="切换本机存档"><span>存档</span>${Saves.slot}</button>${Music.button()}</div>
+ <header class="top menu"><div class="actions"><button class="tool" data-act="records" aria-label="闯关战绩">${I("trophy")}<span>战绩</span></button><button class="tool" data-act="slots" aria-label="切换本机存档" title="当前使用存档 ${Saves.slot}，点击查看各档进度和练习记录"><span>当前存档</span>${Saves.slot}</button>${Music.button()}</div>
  <div class="actions"><button class="tool" data-act="roster" title="当前角色 · ${heroes[hero]}">${I(hero,28)}换角色</button><button class="tool" data-act="book">${I('note',23)}错题本</button>
  <button class="tool" data-act="help" aria-label="玩法说明"><span class="help">?</span><span class="hide">玩法说明</span></button></div></header>
  <section class="home"><div class="title"><h1 aria-label="脑力大冒险">${I('star',50)}<canvas id="logo"></canvas>${I('star',50)}</h1>
@@ -160,7 +179,7 @@ function home(){
  ART.logo($('#logo'));window.scrollTo(0,0)
 }
 function show(title,content,label='知道了'){
- modal.innerHTML=`<h2 id="dialogtitle">${title}</h2>${content}<button class="primary" data-act="close">${label}</button>`;
+ modal.innerHTML=`<div class="roster-head"><h2 id="dialogtitle">${title}</h2>${paused?'':homeButton()}</div>${content}<button class="primary" data-act="close">${label}</button>`;
  modal.showModal();modal.scrollTop=0
 }
 function previewSkill(id){
@@ -174,7 +193,8 @@ function help(id=hero){
  previewHero=id;
  show('闯关指南',`<p>带着 3 颗爱心，陪${heroes[hero]}登上城堡。选择题或记忆组答错、超时扣 1 颗，爱心耗尽即结束。</p>
  <ol>${stageOrder.map(i=>'<li>'+Rules.describe(i,plan.parts[i])+'</li>').join('')}</ol>
- <p>点击「题量与计时」调整当前组合的规则。闪现记忆交替出现图案和数字。ACM 每题都要提交完整程序，超时未通过会结束挑战。冲刺答完自动切题。</p>
+ <p>点击「题量与计时」调整当前组合的规则。闪现记忆默认交替出现图案和数字，可在「记忆内容」里选择字母题。从第 3 组起，每两组多记一格，最多 14 格。分行时从左到右，先上后下。冲刺答完自动切题。</p>
+ <p>ACM 需要提交完整程序，超时未通过会结束挑战。每局可花 1 颗心跳过一题，至少要有 2 颗心才能使用。跳过会清空连击，本题不得分、不计通过。如果整局只有一道编程题且没有其他关卡，就换一道同难度题，时间和技能状态不重置。</p>
  <p>本关与整局只在作答时计时。读解析、切关和暂停时不扣时间。关卡或整局超时将结束挑战。</p>
  <p><b>通用道具</b>　每题可查看思路提示。换题、排除一个错项、查看答案首位各有一次机会，整局共用。换题保留时间和已排除的数量，原题线索不会转移。文字题显示开头。快捷键依次是 H、R、X、F。</p>
  <p>拖动模块或按 Alt 加方向键调整顺序。高考、考研和考公可多选。全不选时，限时答题和题海冲刺暂时关闭。「ACM 编程」要写完整程序，另有独立的「ACM 练习」可看题解。</p>
@@ -186,8 +206,8 @@ function help(id=hero){
  <div class="skill-card" aria-live="polite">${skillCard(id)}</div>
  <button class="guide-back" data-act="chooseHero">前往换角色 · ${heroes[id]} ›</button>
  </section>
- <p>点击头像查看技能。答题和记忆时按 Q 发动主动技能。ACM 关用页面上的专属技能按钮，键盘留给编辑器。重练不触发技能。</p>
- <p>知识题按 A–D 或 1–4，图案按 1–8，数字按 0–9。空格继续。战绩和知识类错题保存在本机。</p>
+ <p>点击头像查看技能。主动技能按 Q，字母记忆时改按 1。ACM 关用页面上的专属技能按钮，键盘留给编辑器。重练不触发技能。</p>
+ <p>知识题按 A–D 或 1–4，图案按 1–8，数字按 0–9，也可用数字小键盘。字母按 A–Z，不区分大小写，按 2 查看提示。空格继续。战绩和知识类错题保存在本机。</p>
  <details><summary>选择题来源与难度</summary>
  <p>高考选自 OpenLMLab 的 GAOKAO-Bench，考研选自 roizenken-design 的 kaoyan-quiz（408），考公选自 ProfessorZhi 的 gwy-zhenti（国考行测，粉笔整理版）。历年整理题保留原选项顺序，个别题目调整了排版和解析。另有原创模拟题。</p>
  <p>入门侧重基础概念，进阶侧重应用，挑战侧重多步推理与多条件计算。难度为游戏内估计。历年资料可能有录入误差，涉及旧知识点请结合题目年份理解。</p></details>`)
@@ -268,7 +288,7 @@ function hud(){
 }
 function board(content,hasPath=true){
  Music.scene(phase==='result'?-1:run.stage);
- app.innerHTML=`<header class="top"><div class="tool" id="hud">${hud()}</div><div class="actions">${Music.button()}<button class="tool" data-act="pause">${review?'退出练习':'Ⅱ　暂停'}</button></div></header>
+ app.innerHTML=`<header class="top"><div class="tool" id="hud">${hud()}</div><div class="actions">${Music.button()}${homeButton('tool')}${review?'':'<button class="tool" data-act="pause">Ⅱ 暂停</button>'}</div></header>
  <section class="board">${hasPath&&!review?path():''}${!review&&phase!=='between'?Timing.strip():''}<div class="panel">${content}</div>${skillDock()}</section>`;window.scrollTo(0,0)
 }
 function clock(label){
@@ -413,16 +433,23 @@ function between(){
  phase='between';confetti(18);
  const n=run.step+1,id=run.route[n];
  const info=Rules.describe(id,Rules.part(id))+(id===3?'<br>'+codePowers[hero].hint:'');
- board(`<section class="mid">${I('flag',64)}<h2>第 ${n} 关通过！</h2><p>下一关 · ${names[id]}</p>
+ const skipped=run.stage===3&&run.codeSkipped&&Rules.part(3).count===1;
+ board(`<section class="mid">${I('flag',64)}<h2>第 ${n} 关${skipped?'已跳过':'通过！'}</h2><p>下一关 · ${names[id]}</p>
  <b>${info}</b>
  <button class="primary" data-act="next">进入第 ${n+1} 关　→</button></section>`);
  after=()=>enterStage(n)
 }
+function noteCode(p,status){
+ const line=p.name+' · '+status;
+ run.codeSummary=run.codeSummary?run.codeSummary+' ｜ '+line:line
+}
 function codeResult(p,hits,passed,reason){
- const line=p.name+' · '+(!passed?'未通过':hits===10?'全部通过':'技能通关');
- run.codeSummary=run.codeSummary?run.codeSummary+' ｜ '+line:line;
+ noteCode(p,!passed?'未通过':hits===10?'全部通过':'技能通关');
  if(!passed){run.total++;finish(false,reason||'编程时间到');return}
- record(true);run.index++;
+ record(true);nextCode()
+}
+function nextCode(){
+ run.index++;
  if(run.index<Rules.part(3).count)Arena.challenge(level);
  else between()
 }
@@ -430,54 +457,54 @@ const memoryIcons=[
  ['star','星星'],['gem','宝石'],['heart','爱心'],['coin','金币'],
  ['book','书本'],['flag','旗帜'],['dice','骰子'],['trophy','奖杯']
 ];
-const memoryLevels=[
- {counts:[5,6],watch:3,recall:10},
- {counts:[6,7],watch:2.5,recall:9},
- {counts:[7,8],watch:2,recall:8}
-];
 let memoryRound;
 function memorySequence(size,count){
- // Sample with replacement, but avoid three identical neighbours and
- // sequences dominated by just one or two distinct items.
+ // Keep the sequence varied even after exhausting a small set of symbols.
+ if(!Number.isInteger(size)||size<1)throw RangeError('记忆元素不足');
  const choices=Array.from({length:size},(_,i)=>i),out=[],seen=new Set();
  while(out.length<count){
-  const needNew=out.length-seen.size>=2;
-  const available=choices.filter(i=>(!needNew||!seen.has(i))&&!(out.at(-1)===i&&out.at(-2)===i));
+  const needNew=seen.size<size&&out.length-seen.size>=2;
+  const available=choices.filter(i=>(!needNew||!seen.has(i))&&(size===1||out.at(-1)!==i||out.at(-2)!==i));
   const item=pick(available);out.push(item);seen.add(item)
  }
  return out
 }
-function memoryName(n,digits){return digits?String(n):memoryIcons[n][1]}
-function memoryAnswer(items,digits){
- return items.map(n=>memoryName(n,digits)).join(digits?' ':' → ')||'未作答'
+const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const memoryKinds={pictures:'图案',digits:'数字',letters:'字母'};
+function memoryName(n,type){
+ return type==='letters'?alphabet[n]:type==='digits'?String(n):memoryIcons[n][1]
+}
+function memoryAnswer(items,type){
+ return items.map(n=>memoryName(n,type)).join(type==='pictures'?' → ':' ')||'未作答'
 }
 function slots(items,miss=-1){
- const {digits}=memoryRound;
+ const {type}=memoryRound;
  return pattern.map((_,i)=>{
   const n=items[i],empty=n==null;
   const state=i===miss?'miss':!empty?'shown':i===items.length?'current':'';
-  const name=empty?'空':memoryName(n,digits);
-  return `<div class="slot ${state}" aria-label="第 ${i+1} 格，${name}">${empty?'?':digits?n:I(memoryIcons[n][0],44)}</div>`
+  const name=empty?'空':memoryName(n,type);
+  return `<div class="slot ${state}" aria-label="第 ${i+1} 格，${name}">${empty?'?':type==='pictures'?I(memoryIcons[n][0],44):name}</div>`
  }).join('')
 }
 function memory(saved=null){
  const recap=saved?.phase==='feedback',index=run.index-(recap?1:0);
- const {counts}=memoryLevels[level],digits=index%2===1;
- const mem=Rules.part(1),count=mem.count,watch=digits?mem.digitWatch??mem.watch:mem.watch,seconds=Rules.seconds(1,index);
- const kind=digits?'数字':'图案',length=counts[index%2];
- const keys=digits?[1,2,3,4,5,6,7,8,9,0]:memoryIcons.map((_,i)=>i);
- memoryRound={digits,kind};
+ const mem=Rules.part(1),type=Rules.memoryType(mem,index),pictures=type==='pictures',letters=type==='letters';
+ const count=mem.count,watch=pictures?mem.watch:mem.digitWatch??mem.watch,seconds=Rules.seconds(1,index);
+ const kind=memoryKinds[type],length=saved?.memory.pattern.length??Rules.memoryLength(mem,index);
+ const keys=pictures?memoryIcons.map((_,i)=>i):letters?Array.from('QWERTYUIOPASDFGHJKLZXCVBNM',c=>alphabet.indexOf(c)):[1,2,3,4,5,6,7,8,9,0];
+ memoryRound={type,size:keys.length};
  phase='watch';typed=saved?.memory.typed??[];pattern=saved?.memory.pattern??memorySequence(keys.length,length);
- const tip=digits?'分成两段来读，开头的 0 也要记住。':'把相邻的图案串成小故事，注意同一个图案可能出现两次。';
+ const tip=pictures?'把相邻的图案串成小故事，注意同一个图案可能出现两次。':letters?'每两三个字母读成一组，按原顺序输入，不区分大小写。':'分成两段来读，开头的 0 也要记住。';
+ const shortcut=pictures?'点击图案或按数字键 1–8':letters?'键盘 A–Z · 不区分大小写':'键盘 0–9 · 支持数字小键盘';
  const label='第 '+(index+1)+' / '+count+' 组 · ';
- const tiles=keys.map(i=>`<button class="tile" data-choice="${i}" aria-label="${memoryName(i,digits)}" disabled>${digits?i:'<kbd>'+(i+1)+'</kbd>'+I(memoryIcons[i][0],36)+memoryIcons[i][1]}</button>`).join('');
+ const tiles=keys.map(i=>`<button class="tile" data-choice="${i}" aria-label="${memoryName(i,type)}" disabled>${pictures?'<kbd>'+(i+1)+'</kbd>'+I(memoryIcons[i][0],36)+memoryIcons[i][1]:memoryName(i,type)}</button>`).join('');
  board(clock(label+'观察')+`
- <div class="memory-tip"><span>${levels[level].name} · ${kind}记忆</span><button data-act="memoHint" aria-expanded="false">? 提示</button></div>
+ <div class="memory-tip"><span>${levels[level].name} · ${kind}记忆</span><button data-act="memoHint" aria-expanded="false">提示 [${letters?'2':'H'}]</button></div>
  <div class="memo-text" hidden>${tip}</div>
- <h2 class="center" id="cue">记住这 ${length} ${digits?'位数字':'个图案'}</h2>
- <div class="slots">${slots(pattern)}</div>
- <div class="tiles ${digits?'digits':'pictures'}">${tiles}</div>
- <div class="memory-keys">${digits?'可直接按数字键 0–9':'点击图案或按数字键 1–8'} · 元素可重复</div>
+ <h2 class="center" id="cue">记住这 ${length} ${type==='digits'?'位':'个'}${kind}</h2>
+ <div class="slots${length>8?' long':''}" style="--columns:${Math.ceil(length/2)}">${slots(pattern)}</div>
+ <div class="tiles ${type}">${tiles}</div>
+ <div class="memory-keys">${shortcut} · 元素可重复</div>
  <div id="feed" aria-live="polite"></div>`);
  if(saved?.memory.hint)memoHint();
  if(recap)return showMemory(run.response.ok,run.response.late);
@@ -494,13 +521,27 @@ function memory(saved=null){
  if(saved?.phase==='recall')reveal(true);
  else begin(watch*1000,()=>reveal(),saved?.time)
 }
-function memoryKey(k){
- if(memoryRound.digits)return /^[0-9]$/.test(k)?Number(k):-1;
- if(/^[1-8]$/.test(k))return Number(k)-1;
- return /^[a-d]$/.test(k)?'abcd'.indexOf(k):-1
+function memoryKey(e){
+ // An IME may report "Process" instead of the physical key.
+ const k=e.key.length===1?e.key.toUpperCase():/^(Digit|Numpad)\d$|^Key[A-Z]$/.test(e.code)?e.code.slice(-1):'';
+ const letters=memoryRound.type==='letters';
+ if(k===(letters?'1':'Q')){e.preventDefault();cast();return}
+ if(k===(letters?'2':'H')){e.preventDefault();memoHint();return}
+ if(!k)return;
+ let i=-1;
+ if(letters)i=alphabet.indexOf(k);
+ else if(memoryRound.type==='digits')i=/^\d$/.test(k)?Number(k):-1;
+ else if(/^[1-8]$/.test(k))i=Number(k)-1;
+ else if(/^[A-D]$/.test(k))i='ABCD'.indexOf(k);
+ if(i<0)return;
+ e.preventDefault();
+ if(phase!=='recall')return;
+ const tile=$('.tile[data-choice="'+i+'"]');
+ tile?.animate?.([{background:'#ffdf63',transform:'translateY(3px)'},{background:'#fff',transform:'none'}],160);
+ recall(i)
 }
 function recall(i){
- if(phase!=='recall'||i<0||i>=(memoryRound.digits?10:memoryIcons.length))return;
+ if(phase!=='recall'||i<0||i>=memoryRound.size)return;
  if(timer.end<=performance.now()||Timing.reason()){tick();return}
  const ok=pattern[typed.length]===i;typed.push(i);
  if(!ok||typed.length===pattern.length)memoryEnd(ok,false);
@@ -508,16 +549,16 @@ function recall(i){
 }
 function memoryEnd(ok,late){
  Timing.stop();timer=null;run.index++;record(ok);run.response={ok,late};
- if(!ok)run.log.push({sequence:pattern.slice(),digits:memoryRound.digits,choice:memoryAnswer(typed,memoryRound.digits)});
+ if(!ok)run.log.push({sequence:pattern.slice(),memoryType:memoryRound.type,choice:memoryAnswer(typed,memoryRound.type)});
  showMemory(ok,late)
 }
 function showMemory(ok,late){
- const {digits}=memoryRound,miss=ok?-1:late?typed.length:typed.length-1;
+ const {type}=memoryRound,miss=ok?-1:late?typed.length:typed.length-1;
  $('#cue').textContent='正确顺序';$('.slots').innerHTML=slots(pattern,miss);
  $('.tiles').hidden=true;$('.memory-keys').hidden=true;
  $('.labels span').textContent='第 '+run.index+' / '+Rules.part(1).count+' 组 · 复盘';
- const answer=memoryAnswer(typed,digits);
- const note=ok?'顺序完全正确！':'第 '+(miss+1)+' 格应为 '+memoryName(pattern[miss],digits)+'。你的顺序为 '+answer;
+ const answer=memoryAnswer(typed,type);
+ const note=ok?'顺序完全正确！':'第 '+(miss+1)+' 格应为 '+memoryName(pattern[miss],type)+'。你的顺序为 '+answer;
  feedback(ok,late?'时间到':null,note,()=>run.index===Rules.part(1).count?between():memory())
 }
 function confetti(n){
@@ -541,7 +582,7 @@ function finish(won,reason){
  if(won)confetti(46);window.scrollTo(0,0)
 }
 function log(){
- show('本局错题',run.log.map(({q,choice,sequence,digits})=>`<div class="review">${q?tags(q):''}<b>${q?escapeHTML(q.text):digits?'数字记忆':'图案记忆'}</b>${q?codeBlock(q):''}<p class="bad">你的答案　${escapeHTML(choice)}</p><p class="good">正确答案　${q?escapeHTML(q.opts[0]):memoryAnswer(sequence,digits)}</p>${q?escapeHTML(q.why):''}</div>`).join(''),'返回战绩')
+ show('本局错题',run.log.map(({q,choice,sequence,digits,memoryType=digits?'digits':'pictures'})=>`<div class="review">${q?tags(q):''}<b>${q?escapeHTML(q.text):memoryKinds[memoryType]+'记忆'}</b>${q?codeBlock(q):''}<p class="bad">你的答案　${escapeHTML(choice)}</p><p class="good">正确答案　${q?escapeHTML(q.opts[0]):memoryAnswer(sequence,memoryType)}</p>${q?escapeHTML(q.why):''}</div>`).join(''),'返回战绩')
 }
 function next(){if(phase==='feedback'||phase==='between'){const fn=after;after=null;fn()}}
 function memoHint(){const tip=$('.memo-text');tip.hidden=!tip.hidden;$('[data-act=memoHint]').setAttribute('aria-expanded',String(!tip.hidden))}
@@ -549,7 +590,7 @@ function quit(){
  if(!review)Checkpoint.clear();
  close();if(phase==='acm')Arena.leave();home()
 }
-const handlers={settings:Rules.settings,records:Records.open,chooseHero:()=>roster(true),resume:Checkpoint.restore,park:Checkpoint.park,replace:()=>{close();start()},allBanks:()=>selectBanks(banks),noBanks:()=>selectBanks([]),acm:()=>Arena.lobby(),memoHint,start:Checkpoint.startNew,cast,roster,equip,book,help,practice:()=>{close();start(true)},pause,close,quit,next,log};
+const handlers={home:returnHome,settings:Rules.settings,records:Records.open,chooseHero:()=>roster(true),resume:Checkpoint.restore,park:returnHome,replace:()=>{close();start()},allBanks:()=>selectBanks(banks),noBanks:()=>selectBanks([]),acm:()=>Arena.lobby(),memoHint,start:Checkpoint.startNew,cast,roster,equip,book,help,practice:()=>{close();start(true)},pause,close,quit,next,log};
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  let d=b.dataset;
@@ -575,13 +616,13 @@ document.addEventListener('click',e=>{
  else if(handlers[d.act])handlers[d.act]()
 });
 document.addEventListener('keydown',e=>{
- if(phase==='arena'||phase==='acm'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||modal.open||$('.slot-picker'))return;
+ if(document.body.classList.contains('website-modal')||phase==='arena'||phase==='acm'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||modal.open||$('.slot-picker'))return;
  const k=e.key.toLowerCase(),i='1234abcd'.indexOf(k);
- if(k==='escape')pause();
+ if(k==='escape'){e.preventDefault();pause()}
+ else if(phase==='watch'||phase==='recall')memoryKey(e);
  else if(k==='q')cast();
  else if(k==='h'&&$('#cue'))memoHint();
  else if(['h','r','x','f'].includes(k))useAid({h:'hint',r:'swap',x:'cut',f:'head'}[k]);
- else if(phase==='recall')recall(memoryKey(k));
  else if(phase==='answer'&&i>=0&&i<8&&k.length===1)answer(i%4);
  else if(k===' '&&['feedback','between'].includes(phase)){e.preventDefault();next()}
 });

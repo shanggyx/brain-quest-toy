@@ -2,15 +2,17 @@
 const Arena=(()=>{
  const {problems,program,cases,sample}=Challenges;
  const durations=[10,15,20];
- let editor;
+ let editor,ranked=false;
+ let showTags=read('acm-show-tags',false)===true;
  let referenceLang=read('acm-reference-lang',null);
  let id,p,lang=read('acm-lang','py'),interval,playback,until,minutes,tab,trace,frame,arr,arg,job=0,busy=false,serial=0,selected=0,tasks=[],detachLayout;
  if(!['py','cpp'].includes(lang))lang='py';
  const el=selector=>document.querySelector(selector);
  let demo=0;
- const draftKey=()=>'code-'+(p.src?'q-'+p.src:id)+'-'+lang;
+ const draftKey=()=>ranked?'ranked-code-'+id+'-'+lang:'code-'+(p.src?'q-'+p.src:id)+'-'+lang;
  const action=(act,title,cls='')=>`<button type="button" class="${cls}" data-oj="${act}">${title}</button>`;
  const esc=escapeHTML;
+ const tagList=q=>'<span class="problem-tags">'+q.tags.map(t=>'<span class="problem-tag">'+esc(t)+'</span>').join('')+'</span>';
  function dispose(){
   detachLayout?.();detachLayout=null;editor=null;tasks=[];selected=0;serial=0;
   clearInterval(interval);clearInterval(playback);job++;busy=false;Judge.release()
@@ -18,7 +20,12 @@ const Arena=(()=>{
  const filter={level:-1,category:'',tag:'',query:'',page:0,order:'default',unseen:false};
  const number=i=>i<6?'ABCDEF'[i]:String(i+1).padStart(3,'0');
  const categories=['字符串','哈希','树','思维','序列','动态规划','图与搜索','数据结构'];
+ function rankedOpen(i){
+  if(!window.Ranked||!window.Site?.user||phase!=='home'||!Number.isInteger(i)||i<0||i>=6)return;
+  ranked=true;run=null;timer=null;app.classList.add('oj');open(i)
+ }
  function lobby(){
+  ranked=false;
   Music.scene(3);
   dispose();phase='arena';run=null;timer=null;$('.burst')?.remove();
   app.classList.add('oj');
@@ -36,7 +43,9 @@ const Arena=(()=>{
    <select id="tag-q" aria-label="算法标签">${option('','全部标签')+tags.map(t=>option(t)).join('')}</select>
    <select id="order-q" aria-label="排序">${option('default','默认顺序')+option('asc','估分从低到高')+option('desc','估分从高到低')}</select>
    <label><input type="checkbox" id="unseen-q"> 未通过</label></div>
-   <div class="oj-line stats"><span id="total-q"></span><button class="linklike" id="random-q">随机一题 ↗</button></div>
+   <div class="oj-line stats"><span id="total-q"></span>
+    <span class="catalog-actions"><label class="tag-toggle"><input id="show-tags-q" type="checkbox" role="switch">显示标签</label>
+    <button class="linklike" id="random-q">随机一题 ↗</button></span></div>
    <div class="problem-list"></div>
    <div class="oj-line pager"><button id="back-q" class="oj-btn">上一页</button><b id="page-q"></b><button id="next-q" class="oj-btn">下一页</button></div>
    <p class="fine">Rating 为站内估分。选题后计时，超时仍可练习。仅运行自己信任的代码。</p></section>`;
@@ -56,7 +65,7 @@ const Arena=(()=>{
    list.innerHTML=ids.slice(first,first+pageSize).map(i=>{
     const q=problems[i];
     return `<button data-oj="open-${i}" class="quest">
-    <span class="qid">${number(i)}</span><div><strong>${q.name}</strong><small>${q.tag}</small></div>
+    <span class="qid">${number(i)}</span><div class="quest-title"><strong>${esc(q.name)}</strong>${showTags?tagList(q):''}</div>
     <span class="quest-end"><span class="difficulty lv${q.level}">${levels[q.level].name} ${q.rating}</span><small>${minutes||durations[q.level]} 分钟 ${wins.has(Challenges.key(i))?'✓':'›'}</small></span></button>`
    }).join('')||'<div class="no-q">这个组合暂无题目。<button id="clear-q" class="linklike">清空筛选</button></div>';
    if(!ids.length)el('#clear-q').onclick=()=>{Object.assign(filter,{level:-1,category:'',tag:'',query:'',page:0,unseen:false});lobby()};
@@ -73,6 +82,9 @@ const Arena=(()=>{
   for(const [id,key,prop] of [['search','query','value'],['tag','tag','value'],['order','order','value'],['unseen','unseen','checked']]){
    const field=el('#'+id+'-q');field[prop]=filter[key];field.oninput=()=>{filter[key]=field[prop];refresh()}
   }
+  const toggle=el('#show-tags-q');
+  toggle.checked=showTags;
+  toggle.onchange=()=>{showTags=toggle.checked;save('acm-show-tags',showTags);refresh(false)};
   for(const [key,delta] of [['next',1],['back',-1]])el('#'+key+'-q').onclick=()=>{
    filter.page+=delta;refresh(false);el('.tiers').scrollIntoView({block:'start'})
   };
@@ -127,7 +139,7 @@ const Arena=(()=>{
   Timing.start();clock()
  }
  function leave(){
-  dispose();mission=null;app.classList.remove('oj')
+  dispose();mission=null;ranked=false;app.classList.remove('oj')
  }
  function resume(elapsed){if(mission&&!mission.done)until+=elapsed}
  function drawPower(){
@@ -149,6 +161,7 @@ const Arena=(()=>{
   if(box.innerHTML)el('#reading').scrollTop=0
  }
  function seal(success,hits,reason=''){
+  if(modal.open&&el('#confirm-code-skip'))modal.close();
   Timing.stop();Timing.paint();mission.reason=reason;
   mission.done=true;mission.success=success;mission.hits=hits;mission.pending=false;
   clearInterval(interval);
@@ -167,10 +180,53 @@ const Arena=(()=>{
   if(!mission?.done||paused)return;
   const {hits,success,reason}=mission;leave();codeResult(p,hits,success,reason)
  }
+ function soloQuestion(){return run.route.length===1&&Rules.part(3).count===1}
+ function skipLocked(){
+  return busy||!!(mission&&(mission.done||mission.pending||mission.retry||paused||run.hp<2||run.codeSkipped))
+ }
+ function skipButton(){
+  const label=!mission?'换一道同难度题':run.codeSkipped?'本局已跳过':run.hp<2?'仅剩 1 心，无法跳过':soloQuestion()?'跳过换题 · −1 ♥':'跳过 · −1 ♥';
+  return '<button type="button" class="skip-code" data-oj="skip"'+(skipLocked()?' disabled':'')+'>'+label+'</button>'
+ }
+ function requestSkip(){
+  if(skipLocked()||modal.open)return;
+  if(!mission){
+   const options=problems.flatMap((q,i)=>q.level===p.level&&i!==id?[i]:[]);
+   if(options.length)open(pick(options));
+   return
+  }
+  if(Date.now()>=until||Timing.reason())return clock();
+  const replace=soloQuestion();
+  const next=replace?'整局只有这一题，将换一道同难度题，沿用剩余时间和技能状态。'
+   :run.index+1<Rules.part(3).count?'跳过后进入下一道编程题。'
+   :run.step+1<run.route.length?'跳过后进入下一关。':'跳过后直接结算本局。';
+  show('跳过这道题？','<p>消耗 1 颗心（'+run.hp+' → '+(run.hp-1)+'），清空连击。本题不得分、不计通过，放弃本题的闯关草稿。</p>'+
+   '<p>'+next+'每局只能跳过一次，确认期间继续计时。</p><button type="button" class="small" id="confirm-code-skip">确认跳过 · −1 ♥</button>','继续作答');
+  const current=mission;
+  el('#confirm-code-skip').onclick=()=>{
+   if(!modal.open||current!==mission||skipLocked())return;
+   modal.close();
+   if(Date.now()>=until||Timing.reason())return clock();
+   run.hp--;run.streak=0;run.codeSkipped=p.name;run.total++;
+   noteCode(p,'已跳过');
+   if(replace){
+    const nextId=CodeStage.choose(level);
+    run.codeIds.push(nextId);
+    mission.drafts={};mission.legacy=false;
+    open(nextId,true);
+    if(mission.used)showAid();
+    clock()
+   }else{
+    Timing.stop();leave();nextCode()
+   }
+   Checkpoint.write()
+  }
+ }
  function saveWin(){
   const wins=new Set(read('acm-pass',[]));if(!mission?.legacy){wins.add(Challenges.key(id));save('acm-pass',[...wins])}return Challenges.wins([...wins]).size
  }
  function clock(){
+  if(ranked)return;
   if(mission&&(paused||mission.done))return;
   const reason=mission?Timing.reason():'';
   if(mission)Timing.paint();
@@ -191,25 +247,25 @@ const Arena=(()=>{
   dispose();id=i;demo=0;p=mission?.legacy?Practice.legacy(id-Challenges.firstNew):problems[id];phase='acm';tab='problem';
   arr=p.example.slice();arg=p.param;frame=0;
   app.innerHTML=`<section class="desk${mission?' trial':''}">
-  <div class="oj-line oj-top"><div class="oj-flex">${mission?`<button class="oj-btn" data-act="pause">Ⅱ 暂停</button><b class="run-step">第 ${run.step+1} / ${run.route.length} 关</b>`:action('list','‹ 题单','oj-btn')}<strong>${number(id)}. ${p.name}</strong></div>
-  ${mission?Timing.strip():''}<div class="oj-flex">${mission?`<span class="run-hp">${I('heart',19)} ${run.hp}　${I('coin',19)} ${run.score}</span>`:''}${Music.button()}<b id="remaining"></b>${mission?'':action('restart','重新计时','oj-btn')}</div></div>
+  <div class="oj-line oj-top"><div class="oj-flex">${homeButton('oj-btn')}${mission?`<button class="oj-btn" data-act="pause">Ⅱ 暂停</button><b class="run-step">第 ${run.step+1} / ${run.route.length} 关</b>`:ranked?action('rank-back','‹ 排位','oj-btn'):action('list','‹ 题单','oj-btn')}<strong>${number(id)}. ${p.name}</strong></div>
+  ${mission?Timing.strip():''}<div class="oj-flex">${mission?`<span class="run-hp">${I('heart',19)} ${run.hp}　${I('coin',19)} ${run.score}</span>`:''}${Music.button()}<b id="remaining">${ranked?'排位赛':''}</b>${mission||ranked?'':action('restart','重新计时','oj-btn')}</div></div>
   ${mission?'<div id="code-power" class="oj-flex"></div>':''}
   <div class="columns">
-   <section class="paper"><nav class="oj-tabs">${mission?'<strong>ACM 编程 · '+levels[level].name+' · '+(run.index+1)+' / '+Rules.part(3).count+' 题</strong><span>独立作答</span>':action('problem','题目','selected')+action('animate','动画题解')+action('reference','参考代码')}</nav><div id="reading"></div></section>
+   <section class="paper"><nav class="oj-tabs">${ranked?'<strong>ACM 排位 · '+levels[p.level].name+'</strong><span>服务端复判</span>':mission?'<strong>ACM 编程 · '+levels[level].name+' · '+(run.index+1)+' / '+Rules.part(3).count+' 题</strong><span>独立作答</span>':action('problem','题目','selected')+action('animate','动画题解')+action('reference','参考代码')}</nav><div id="reading"></div></section>
    <div class="split split-columns" role="separator" tabindex="0" aria-label="题面与编辑器宽度" aria-orientation="vertical"></div>
    <section class="paper editor"><div class="oj-line editor-bar">
    <div class="switch">${action('py','Python 3')}${action('cpp','C++')}</div>
    ${action('reset','恢复模板','oj-btn')}</div>
    <div class="source"><div id="nums" aria-hidden="true"></div><div class="code-area"><pre id="paint" aria-hidden="true"></pre><textarea id="src" wrap="off" maxlength="50000" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="完整程序"></textarea></div></div>
    <div role="separator" class="split split-console" tabindex="0" aria-label="调试面板高度" aria-orientation="horizontal"></div>
-   <div class="oj-line commands"><small id="saved">草稿保存在本机</small><div class="oj-flex">${action('stop','停止','oj-btn')}${action('run','▷ 运行','oj-btn')}${action('submit','提交判题','oj-btn send')}</div></div>
+   <div class="oj-line commands"><small id="saved">草稿保存在本机</small><div class="oj-flex">${action('stop','停止','oj-btn')}${action('run','▷ 运行','oj-btn')}${action('submit',ranked?'提交复判':'提交判题','oj-btn send')}</div></div>
    <div class="io-grid"><div><div class="oj-line"><b>标准输入</b>${action('sample','还原样例','linklike')}</div>
    <textarea aria-label="自测输入" id="stdin" spellcheck="false" maxlength="1200000"></textarea></div>
    <div role="separator" class="split split-io" tabindex="0" aria-label="输入和结果面板比例" aria-orientation="vertical"></div>
    <div class="output-pane"><div class="oj-line"><b id="result-label">运行结果</b><select id="task-list" aria-label="查看运行或提交任务" hidden></select></div><pre id="result" aria-live="polite">运行使用左侧输入，提交会检查全部 10 组数据。</pre></div></div>
    <div class="fine"><button type="button" class="linklike" popovertarget="editor-keys">快捷键</button>　Ctrl + ' 运行 · Ctrl + Shift + Enter 提交 · 每个用例 ${Judge.caseMs/1000} 秒 · ${Judge.memoryFor(p)} MiB</div>
    <div id="editor-keys" popover aria-label="编辑器快捷键">
-    <div class="oj-line"><strong>编辑器快捷键</strong><button type="button" class="oj-btn" popovertarget="editor-keys" popovertargetaction="hide">关闭</button></div>
+    <div class="oj-line"><strong>编辑器快捷键</strong>${homeButton('oj-btn')}<button type="button" class="oj-btn" popovertarget="editor-keys" popovertargetaction="hide">关闭</button></div>
     <dl>
      <dt>Ctrl + D</dt><dd>选中当前词，再按追加下一处。输入、删除或粘贴会同步修改。</dd>
      <dt>Esc</dt><dd>退出多选或关闭补全列表</dd>
@@ -242,7 +298,7 @@ const Arena=(()=>{
   detachLayout=DeskLayout.attach(el('.desk'));
   el('#task-list').onchange=e=>{selected=+e.target.value;displayTasks()};
   el('#stdin').oninput=()=>{if(!tasks.length)result('运行结果','输入已更改，请重新运行。')};
-  switchLang(lang);renderTab();controls();if(!restoring)restart();interval=setInterval(clock,250);window.scrollTo(0,0)
+  switchLang(lang);renderTab();controls();if(!ranked){if(!restoring)restart();interval=setInterval(clock,250)}window.scrollTo(0,0)
  }
  function syncScroll(){
   const t=el('#src'),pre=el('#paint');
@@ -268,10 +324,10 @@ const Arena=(()=>{
   el('#src').value=mission?mission.drafts[lang]??program(p,lang):read(draftKey(),program(p,lang));lines();
   if(mission){
    el('#saved').textContent='本局草稿';
-   if(mission.used&&hero==='ember')showAid()
+   if(mission.used&&hero==='ember'&&el('#code-aid'))showAid()
   }
   el('#src').scrollTop=0;
-  if(!tasks.length)result('运行结果',mission?'在限时内提交并通过判题。可多次尝试，自测不计通关。':'运行使用自测输入。提交会检查 10 组数据。');
+  if(!tasks.length)result('运行结果',ranked?'运行仅在本机执行。提交将上传当前源码，服务端复判 10 组用例后计分。':mission?'在限时内提交并通过判题。可多次尝试，自测不计通关。':'运行使用自测输入。提交会检查 10 组数据。');
  }
  function renderTab(){
   halt();
@@ -279,8 +335,9 @@ const Arena=(()=>{
   const r=el('#reading');r.scrollTop=0;
   if(tab==='problem'){
    const ex=sample(p,p.example,p.param);
-   r.innerHTML=`<div class="oj-flex meta-q"><span class="difficulty lv${p.level}">${levels[p.level].name} ${p.rating}</span>${p.tags.map(t=>'<b># '+esc(t)+'</b>').join('')}</div>
-   ${mission?'<div id="code-aid"></div>':''}${Statement.render(p,ex,!mission)}
+   r.innerHTML=`<div class="meta-q"><span class="difficulty lv${p.level}">${levels[p.level].name} ${p.rating}</span>${skipButton()}</div>
+   ${mission?'<div id="code-aid"></div>':''}${Statement.render(p,ex,!mission&&!ranked)}
+   ${mission||ranked?'':'<details class="statement-tags"><summary>题目标签</summary>'+tagList(p)+'</details>'}
    <p class="fine">每个用例限时 ${Judge.caseMs/1000} 秒，内存上限 ${Judge.memoryFor(p)} MiB。编译不计时。提交按空白分隔比较输出。难度分为本站估算。${p.src&&!mission?'题型参考　'+esc(p.platform+' · '+p.src)+'（本站改编）':''}</p>`
   }else if(tab==='reference'){
    if(!['cpp','py'].includes(referenceLang))referenceLang=lang;
@@ -376,10 +433,11 @@ const Arena=(()=>{
   busy=tasks.some(t=>!t.done);
   const locked=!!(mission?.done||mission?.retry);
   el('.editor').setAttribute('aria-busy',String(busy));
+  const skip=el('[data-oj=skip]');if(skip)skip.disabled=skipLocked();
   const power=el('[data-oj=code-power]');if(power)power.disabled=busy||locked;
   for(const node of document.querySelectorAll('.editor-bar button,[data-oj=run],[data-oj=submit],[data-oj=sample]'))node.disabled=locked;
   el('#src').readOnly=el('#stdin').readOnly=locked;
-  el('[data-oj=stop]').hidden=!tasks.some(t=>t.id===selected&&!t.done)
+  el('[data-oj=stop]').hidden=!tasks.some(t=>t.id===selected&&!t.done&&!t.remote)
  }
  function normalize(text){return text.trim().split(/\s+/).join(' ')}
  function verdict(kind){
@@ -398,7 +456,7 @@ const Arena=(()=>{
   controls();
   const task=tasks.find(t=>t.id===selected);
   if(!task)return;
-  if(task.submit&&task.done)verdict(task.kind);
+  if(task.submit&&task.done&&!task.view)verdict(task.kind);
   else if(task.done)result(...task.view);
   else result(task.submit?'判题中':'自测中',task.status+'…')
  }
@@ -423,15 +481,18 @@ const Arena=(()=>{
  async function enqueue(submit,copy){
   // Keep immutable strings from this click. Later edits never feed a pending job.
   const context=job,problem=p;
-  const t={...copy,id:++serial,submit,status:'排队中',done:false,inTime:!!mission||Date.now()<=until};
+  const t={...copy,id:++serial,submit,remote:ranked&&submit,status:'排队中',done:false,inTime:!!mission||Date.now()<=until};
   tasks.push(t);selected=t.id;
   if(mission){Timing.sync();if(submit)mission.pending=true}
   displayTasks();if(mission)Checkpoint.write();
-  const tests=submit?(mission?.legacy?Practice.cases(p):cases(id)):null;
+  const tests=submit&&!ranked?(mission?.legacy?Practice.cases(p):cases(id)):null;
   const status={queued:'排队中',load:'加载环境',compile:'编译中',execute:submit?'评测中':'运行中'};
   let res;
   try{
-   t.promise=Judge.run(t.lang,t.src,submit?tests.map(c=>c.input):[t.input],stage=>{
+   t.promise=t.remote?Ranked.submit(id,t.lang,t.src,state=>{
+    if(context!==job||t.done)return false;
+    t.status=state;displayTasks();return true
+   }):Judge.run(t.lang,t.src,submit?tests.map(c=>c.input):[t.input],stage=>{
     if(context!==job||t.done||t.status===status[stage])return;
     t.status=status[stage]||'处理中';displayTasks()
    },submit?tests.map(c=>c.output):undefined,mission?.used&&hero==='cat',Judge.memoryFor(problem));
@@ -443,6 +504,7 @@ const Arena=(()=>{
   let wins=false,hits=0;
   if(submit){
    t.kind=Judge.verdicts[res.kind]?res.kind:'ERR';
+   if(t.remote&&res.error)t.view=['复判提示',res.error,'bad'];
    hits=t.kind==='AC'?10:res.assisted?9:0;
    wins=mission&&!mission.done&&hits>0
   }else if(res.kind){
@@ -467,7 +529,7 @@ const Arena=(()=>{
    if(!mission.done)clock();
    Checkpoint.write()
   }else if(t.kind==='AC'){
-   saveWin();clearInterval(interval);el('#remaining').textContent=t.inTime?'已通过':'练习通过';
+   if(!ranked)saveWin();clearInterval(interval);el('#remaining').textContent=ranked?'复判通过':t.inTime?'已通过':'练习通过';
    confetti(32);jumpUntil=performance.now()+600
   }
  }
@@ -489,6 +551,9 @@ const Arena=(()=>{
   status.textContent=ok?'已复制参考代码':'请选中代码手动复制'
  }
  async function handle(key){
+  if(ranked&&key==='rank-back'){returnHome();Ranked.open();return}
+  if(ranked&&!['cpp','py','run','submit','sample','reset','stop','home'].includes(key))return;
+  if(key==='skip')return requestSkip();
   if(key==='stop')return tasks.find(t=>t.id===selected)?.promise?.cancel?.();
   if(mission){
    if(key==='advance')return advance();
@@ -515,7 +580,7 @@ const Arena=(()=>{
   if(key.startsWith('time-')){minutes=Number(key.slice(5));lobby();return}
   if(key.startsWith('open-')){open(Number(key.slice(5)));return}
   switch(key){
-   case 'home':dispose();app.classList.remove('oj');home();break;
+   case 'home':returnHome();break;
    case 'list':lobby();break;
    case 'restart':clearInterval(interval);restart();interval=setInterval(clock,250);break;
    case 'py':case 'cpp':switchLang(key);break;
@@ -538,5 +603,5 @@ const Arena=(()=>{
   }
  }
  app.addEventListener('click',e=>{const btn=e.target.closest('[data-oj]');if(btn&&!btn.disabled)handle(btn.dataset.oj)});
- return {lobby,challenge,resume,leave,snapshot,active:()=>mission&&!mission.done,waiting:()=>!!mission?.retry}
+ return {ranked:rankedOpen,lobby,challenge,resume,leave,snapshot,active:()=>mission&&!mission.done,waiting:()=>!!mission?.retry}
 })();
